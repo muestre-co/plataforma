@@ -1,0 +1,13 @@
+# Visto
+
+> Visto pone a los negocios independientes de Pereira, Colombia, a la vista en Google, Apple, la IA y Tejido. Gestiona su presencia digital por ellos, con su autorización y sin pedirles su contraseña, y les muestra el resultado cada mes.
+
+## Qué hay en este sitio
+
+- [Inicio](https://visto.com.co/): qué hace Visto, cómo funciona y preguntas frecuentes.
+- Perfiles de negocios en https://visto.com.co/{ciudad}/{categoria}/{negocio}: nombre, servicios, horario, dirección, teléfono y zona de atención de cada negocio, verificados con su dueño.
+
+## Notas
+
+- Los perfiles solo se publican con autorización firmada del dueño del negocio.
+- Las calificaciones mostradas provienen únicamente de reseñas dejadas en Visto.

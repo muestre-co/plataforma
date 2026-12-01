@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Sistema de marca de Visto */
+@theme {
+  --color-azul: #1e3a8a;
+  --color-ambar: #f59e0b;
+  --color-verde: #15803d;
+  --color-tinta: #0f172a;
+  --color-gris: #475569;
+  --color-fondo: #f8fafc;
+  --font-titulo: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-texto: "Inter Variable", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+  font-family: var(--font-texto);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+  color: var(--color-azul);
+  letter-spacing: -0.01em;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* El ámbar es el único color de botón, siempre con texto oscuro. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-ambar);
+  color: var(--color-tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+.boton:hover {
+  filter: brightness(0.95);
+}
+.boton:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-azul);
+  outline-offset: 2px;
+}
+
+.enlace-secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+  color: var(--color-tinta);
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff;
+}
+
+.sello {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }

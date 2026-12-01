@@ -1,0 +1,96 @@
+// Datos estructurados schema.org en JSON-LD. Se insertan en el HTML del servidor,
+// porque los rastreadores de IA no ejecutan JavaScript.
+import { SITIO, urlAbsoluta } from "./sitio";
+import { type Negocio, rutaNegocio } from "./negocios";
+
+type JsonLd = Record<string, unknown>;
+
+export function schemaOrganizacion(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": urlAbsoluta("/#organizacion"),
+    name: SITIO.nombre,
+    url: SITIO.url,
+    slogan: SITIO.eslogan,
+    description: SITIO.descripcion,
+    areaServed: { "@type": "City", name: SITIO.ciudadBase },
+  };
+}
+
+export function schemaNegocio(n: Negocio): JsonLd {
+  const url = urlAbsoluta(rutaNegocio(n));
+  const datos: JsonLd = {
+    "@context": "https://schema.org",
+    "@type": n.categoria.tipoSchema,
+    "@id": `${url}#negocio`,
+    name: n.nombre,
+    description: n.resumen,
+    url,
+    telephone: n.telefono,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: n.direccion.calle,
+      addressLocality: n.ciudad.nombre,
+      addressRegion: n.ciudad.departamento,
+      addressCountry: "CO",
+      ...(n.direccion.codigoPostal ? { postalCode: n.direccion.codigoPostal } : {}),
+    },
+    geo: { "@type": "GeoCoordinates", latitude: n.geo.lat, longitude: n.geo.lng },
+    areaServed: n.zonaServicio.map((nombre) => ({ "@type": "City", name: nombre })),
+    openingHoursSpecification: n.horarios.map((h) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: h.dias,
+      opens: h.abre,
+      closes: h.cierra,
+    })),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Servicios",
+      itemListElement: n.servicios.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: s },
+      })),
+    },
+    dateModified: n.actualizado,
+  };
+  if (n.enlaces.length > 0) datos.sameAs = n.enlaces;
+  // Estrellas: solo con reseñas dejadas en Visto (regla 4). Aún no hay, así que no se emiten.
+  return datos;
+}
+
+export function schemaMigas(n: Negocio): JsonLd {
+  // Las páginas de ciudad y categoría se agregan a la ruta cuando existan.
+  const pasos = [
+    { nombre: "Inicio", ruta: "/" },
+    { nombre: n.nombre, ruta: rutaNegocio(n) },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: pasos.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.nombre,
+      item: urlAbsoluta(p.ruta),
+    })),
+  };
+}
+
+export function schemaPreguntas(n: Negocio): JsonLd | null {
+  if (n.preguntas.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: n.preguntas.map((q) => ({
+      "@type": "Question",
+      name: q.pregunta,
+      acceptedAnswer: { "@type": "Answer", text: q.respuesta },
+    })),
+  };
+}
+
+// Serializa sin permitir que un texto cierre la etiqueta <script>.
+export function jsonLdSeguro(datos: JsonLd): string {
+  return JSON.stringify(datos).replace(/</g, "\\u003c");
+}
