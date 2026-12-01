@@ -55,7 +55,7 @@ export function schemaNegocio(n: Negocio): JsonLd {
     dateModified: n.actualizado,
   };
   if (n.enlaces.length > 0) datos.sameAs = n.enlaces;
-  // Estrellas: solo con reseñas dejadas en Visto (regla 4). Aún no hay, así que no se emiten.
+  // Estrellas: solo con reseñas dejadas en Muestre (regla 4). Aún no hay, así que no se emiten.
   return datos;
 }
 

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${n.nombre}: ${n.categoria.nombre} en ${n.ciudad.nombre}`,
     description: n.resumen,
     alternates: { canonical: rutaNegocio(n) },
-    // Perfiles de muestra o incompletos quedan fuera del índice (regla 4).
+    // Perfiles de ejemplo o incompletos quedan fuera del índice (regla 4).
     robots: perfilCompleto(n) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title: n.nombre, description: n.resumen, url: rutaNegocio(n), type: "website" },
   };
@@ -80,7 +80,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
       {n.demo && (
         <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-tinta">
-          Este es un perfil de muestra para ver cómo se verá su negocio en Visto. Los datos no son reales.
+          Este es un perfil de ejemplo para ver cómo se verá su negocio en Muestre. Los datos no son reales.
         </p>
       )}
 

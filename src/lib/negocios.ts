@@ -43,7 +43,7 @@ export interface Negocio {
   verificado: boolean;
   // Autorización firmada del dueño (regla 1). Sin ella el perfil no se publica.
   autorizado: boolean;
-  // Perfil de muestra: nunca se indexa.
+  // Perfil de ejemplo: nunca se indexa.
   demo?: boolean;
 }
 
@@ -88,7 +88,7 @@ const NEGOCIOS: Negocio[] = [
   },
 ];
 
-// Un perfil se puede mostrar si es de muestra o si el dueño lo autorizó.
+// Un perfil se puede mostrar si es de ejemplo o si el dueño lo autorizó.
 function visible(n: Negocio): boolean {
   return n.demo === true || n.autorizado;
 }

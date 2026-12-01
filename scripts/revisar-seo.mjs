@@ -47,17 +47,17 @@ try {
   revisar(/rel="canonical"/.test(inicio.html), "Inicio sin canonical");
   revisar(jsonLd(inicio.html).some((d) => d["@type"] === "Organization"), "Inicio sin JSON-LD Organization");
 
-  // Perfil de muestra
+  // Perfil de ejemplo
   const perfil = await pedir("/pereira/electricistas/electricos-ejemplo");
-  revisar(perfil.estado === 200, "Perfil de muestra no responde 200");
+  revisar(perfil.estado === 200, "Perfil de ejemplo no responde 200");
   revisar((perfil.html.match(/<h1[\s>]/g) ?? []).length === 1, "Perfil debe tener un solo h1");
   revisar(perfil.html.includes("Eléctricos Ejemplo"), "El nombre del negocio no viene en el HTML");
   revisar(perfil.html.includes("Revisión eléctrica después del sismo"), "Los servicios no vienen en el HTML");
   const datos = jsonLd(perfil.html);
   revisar(datos.some((d) => d["@type"] === "Electrician" && d.address && d.openingHoursSpecification), "Perfil sin JSON-LD LocalBusiness completo");
   revisar(datos.some((d) => d["@type"] === "BreadcrumbList"), "Perfil sin BreadcrumbList");
-  revisar(!datos.some((d) => d.aggregateRating), "Hay estrellas sin reseñas de Visto");
-  revisar(/<meta name="robots" content="noindex/.test(perfil.html), "El perfil de muestra debe ser noindex");
+  revisar(!datos.some((d) => d.aggregateRating), "Hay estrellas sin reseñas de Muestre");
+  revisar(/<meta name="robots" content="noindex/.test(perfil.html), "El perfil de ejemplo debe ser noindex");
   revisar(/href="tel:/.test(perfil.html), "Falta el botón de llamar");
 
   // robots.txt y sitemap
@@ -66,7 +66,7 @@ try {
   revisar(/OAI-SearchBot/.test(robots.html) && /Claude-SearchBot/.test(robots.html), "robots.txt no nombra a los rastreadores de IA");
   const mapa = await pedir("/sitemap.xml");
   revisar(mapa.estado === 200, "sitemap.xml no responde");
-  revisar(!mapa.html.includes("electricos-ejemplo"), "El perfil de muestra no debe estar en el sitemap");
+  revisar(!mapa.html.includes("electricos-ejemplo"), "El perfil de ejemplo no debe estar en el sitemap");
 
   const llms = await pedir("/llms.txt");
   revisar(llms.estado === 200, "Falta llms.txt");

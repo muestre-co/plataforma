@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3"
           >
             <Link href="/" className="font-[family-name:var(--font-titulo)] text-2xl font-extrabold text-azul no-underline">
-              Visto
+              Muestre
             </Link>
             <Link href="/#diagnostico" className="boton text-sm">
               Diagnóstico gratis

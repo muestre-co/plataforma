@@ -1,6 +1,6 @@
-# Visto
+# Muestre
 
-Plataforma de Visto: el directorio de negocios de Pereira, los perfiles públicos y, más adelante, el panel de clientes y Tejido.
+Plataforma de Muestre: el directorio de negocios de Pereira, los perfiles públicos y, más adelante, el panel de clientes y Tejido.
 
 **Tecnología:** Next.js con TypeScript, Vercel (servidor), Supabase (base de datos, inicio de sesión y fotos), Resend (correos), Cloudflare (DNS) y Sentry (errores). Detalle en la pestaña "Arquitectura técnica" del plan.
 
@@ -8,8 +8,8 @@ Plataforma de Visto: el directorio de negocios de Pereira, los perfiles público
 
 - Todo lo público se arma en el servidor: los rastreadores de IA no ejecutan JavaScript.
 - Cada perfil lleva datos estructurados (schema.org en JSON-LD) que coinciden con lo que se ve.
-- Un perfil solo se publica con autorización firmada del dueño, y solo entra al índice si está completo. Los perfiles de muestra nunca se indexan.
-- Estrellas solo con reseñas dejadas en Visto.
+- Un perfil solo se publica con autorización firmada del dueño, y solo entra al índice si está completo. Los perfiles de ejemplo nunca se indexan.
+- Estrellas solo con reseñas dejadas en Muestre.
 - Colores y letras del sistema de marca: ámbar solo para botones, con texto oscuro.
 
 ## Comandos
@@ -25,7 +25,7 @@ npm run revisar:seo  # después de build: revisa HTML, JSON-LD, robots y sitemap
 
 | Variable | Para qué |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Dirección pública del sitio (por defecto https://visto.com.co) |
+| `NEXT_PUBLIC_SITE_URL` | Dirección pública del sitio (por defecto https://muestre.com.co) |
 | `INDEXNOW_KEY` | Clave para avisar a Bing de cada perfil nuevo o cambiado |
 
 Las claves se guardan en Vercel, nunca en el código.

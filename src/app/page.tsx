@@ -15,7 +15,7 @@ const pasos = [
   {
     titulo: "Lo ponemos a la vista",
     texto:
-      "Con su autorización, dejamos su perfil completo y verificado en Google, Apple, Bing y Visto. Nunca le pedimos su contraseña.",
+      "Con su autorización, dejamos su perfil completo y verificado en Google, Apple, Bing y Muestre. Nunca le pedimos su contraseña.",
   },
   {
     titulo: "Le mostramos el resultado cada mes",
@@ -36,7 +36,7 @@ const preguntas = [
       "No prometemos ventas. Prometemos lo que se puede medir: que su negocio aparezca completo y verificado, y le mostramos cada mes cuántas personas lo encontraron.",
   },
   {
-    pregunta: "¿Para qué negocios es Visto?",
+    pregunta: "¿Para qué negocios es Muestre?",
     respuesta:
       "Para negocios independientes de Pereira: oficios, contratistas, ferreterías y comercios de barrio que pierden clientes por no aparecer en internet.",
   },
@@ -49,7 +49,7 @@ export default function Inicio() {
         <div className="mx-auto max-w-5xl px-4 py-14 sm:py-20">
           <p className="sello bg-green-50 text-verde">Pereira, Colombia</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
-            Que ningún cliente lo deje en visto.
+            Muestre su negocio donde hoy lo buscan.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-gris">{SITIO.descripcion}</p>
           <div className="mt-8 flex flex-wrap gap-3">
