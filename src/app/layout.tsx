@@ -10,7 +10,7 @@ import { schemaOrganizacion } from "@/lib/schema";
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO.url),
   title: {
-    default: `${SITIO.nombre}: ${SITIO.eslogan}`,
+    default: SITIO.titulo,
     template: `%s | ${SITIO.nombre}`,
   },
   description: SITIO.descripcion,

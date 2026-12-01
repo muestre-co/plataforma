@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITIO } from "@/lib/sitio";
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITIO.nombre}: ${SITIO.eslogan} Negocios de Pereira en Google, Apple y la IA` },
+  title: { absolute: `${SITIO.titulo} | Negocios de Pereira` },
   alternates: { canonical: "/" },
 };
 

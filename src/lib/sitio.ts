@@ -1,7 +1,9 @@
 // Datos de Muestre que se usan en todo el sitio.
 export const SITIO = {
   nombre: "Muestre",
-  eslogan: "Su negocio, a la vista.",
+  eslogan: "Muestre su negocio.",
+  // Título para buscadores: el eslogan ya trae el nombre, así que no se repite.
+  titulo: "Muestre su negocio en Google, Apple y la IA",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://muestre.com.co").replace(/\/$/, ""),
   ciudadBase: "Pereira",
   descripcion:
