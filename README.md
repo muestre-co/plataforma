@@ -50,3 +50,14 @@ Para probar las migraciones en local: `DB_URL=postgres://usuario@localhost/postg
 | `INDEXNOW_KEY` | Clave para avisar a Bing de cada perfil nuevo o cambiado |
 
 Las claves se guardan en Vercel, nunca en el código.
+
+## Probar el ingreso en su computador
+
+1. `npm install`
+2. Copie `.env.example` como `.env.local` y pegue la llave pública (`sb_publishable_...`) del proyecto muestre-pruebas.
+3. En Supabase → Authentication → URL Configuration, agregue `http://localhost:3000/**` en Redirect URLs.
+4. En Supabase → Authentication → Emails, ponga `{{ .Token }}` en las plantillas "Magic link" y "Confirm signup".
+5. `npm run dev` y abra http://localhost:3000/entrar
+6. Para aprobar un reclamo de prueba: en el editor SQL, `select id, nombre_negocio from reclamos where estado = 'pendiente';` y luego `select aprobar_reclamo(<id>);`
+
+La llave secreta nunca va en `.env.local` ni en GitHub: solo en Vercel.
