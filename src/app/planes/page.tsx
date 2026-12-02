@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PLANES, SITIO_WEB, pesos } from "@/lib/planes";
+import { JsonLd } from "@/components/JsonLd";
+import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
+
+export const metadata: Metadata = {
+  title: "Planes y precios",
+  description:
+    "Planes de Muestre para negocios de Pereira: Gratis, Visible, Crece y Líder, con IVA incluido. Cancele o pause cuando quiera.",
+  alternates: { canonical: "/planes" },
+};
+
+const preguntas = [
+  {
+    pregunta: "¿El precio incluye IVA?",
+    respuesta: "Sí. Todos los precios de esta página incluyen IVA.",
+  },
+  {
+    pregunta: "¿Cuánto ahorro con el plan anual?",
+    respuesta: "El plan anual equivale a dos meses gratis frente a pagar mes a mes.",
+  },
+  {
+    pregunta: "¿Puedo cancelar o pausar?",
+    respuesta:
+      "Sí. Cancela sin multa y sin llamadas para convencerlo, o pausa su plan de uno a tres meses. Le avisamos cinco días antes de cada primer cobro.",
+  },
+  {
+    pregunta: "¿Qué pasa con mi perfil si cancelo?",
+    respuesta: "Su perfil sigue siendo suyo. Vuelve al plan Gratis y conserva el control de sus cuentas de Google y Apple.",
+  },
+];
+
+export default function Planes() {
+  return (
+    <>
+      <JsonLd
+        datos={schemaServicio({
+          nombre: "Planes de Muestre",
+          descripcion: "Presencia digital en Google, Apple y la IA, y conexión con otros negocios en Tejido.",
+          ruta: "/planes",
+          ofertas: PLANES.filter((p) => p.mes).map((p) => ({ nombre: `Plan ${p.nombre} (mes)`, precio: p.mes! })),
+        })}
+      />
+      <JsonLd datos={schemaMigasRuta([{ nombre: "Inicio", ruta: "/" }, { nombre: "Planes", ruta: "/planes" }])} />
+      <JsonLd datos={schemaPreguntasLista(preguntas)} />
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Planes y precios</h1>
+          <p className="mt-4 max-w-2xl text-lg text-gris">
+            Empiece gratis. Pague solo si quiere que hagamos el trabajo por usted. Precios con IVA incluido; el plan
+            anual equivale a dos meses gratis.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {PLANES.map((p) => (
+            <li
+              key={p.id}
+              className={`flex flex-col rounded-2xl bg-white p-6 ${p.destacado ? "border-2 border-ambar" : "border border-slate-200"}`}
+            >
+              {p.destacado && <span className="sello mb-3 self-start bg-amber-100 text-tinta">El más completo para empezar</span>}
+              <h2 className="text-2xl font-bold">{p.nombre}</h2>
+              <p className="mt-1 text-sm text-gris">{p.paraQuien}</p>
+              <p className="mt-4">
+                <span className="text-3xl font-extrabold text-tinta">{p.mes ? pesos(p.mes) : "$0"}</span>
+                {p.mes ? <span className="text-gris"> al mes</span> : null}
+              </p>
+              {p.anio ? <p className="text-sm text-gris">o {pesos(p.anio)} al año</p> : <p className="text-sm text-gris">Para siempre</p>}
+              <ul className="mt-5 space-y-2 text-sm">
+                {p.incluye.map((i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden="true" className="font-bold text-verde">✓</span>
+                    <span>{i}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-6">
+                <Link href="/#diagnostico" className={`${p.destacado ? "boton" : "enlace-secundario"} w-full`}>
+                  {p.mes ? "Pedir diagnóstico" : "Reclamar mi perfil"}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-xl font-bold">Sitio web propio (adicional)</h2>
+          <p className="mt-2 text-gris">
+            Montaje de {pesos(SITIO_WEB.montajeDesde)} a {pesos(SITIO_WEB.montajeHasta)} y {pesos(SITIO_WEB.mes)} al mes de
+            alojamiento y mantenimiento, IVA incluido. Plantilla por sector, su dominio, conectado a su perfil y
+            preparado para Google y la IA. Disponible con cualquier plan pago.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-14">
+        <h2 className="text-2xl font-bold">Preguntas sobre los planes</h2>
+        <dl className="mt-6 space-y-6">
+          {preguntas.map((q) => (
+            <div key={q.pregunta}>
+              <dt className="text-lg font-semibold">{q.pregunta}</dt>
+              <dd className="mt-1 text-gris">{q.respuesta}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </>
+  );
+}

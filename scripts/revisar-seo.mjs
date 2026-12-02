@@ -47,6 +47,33 @@ try {
   revisar(/rel="canonical"/.test(inicio.html), "Inicio sin canonical");
   revisar(jsonLd(inicio.html).some((d) => d["@type"] === "Organization"), "Inicio sin JSON-LD Organization");
 
+  revisar(jsonLd(inicio.html).some((d) => d["@type"] === "FAQPage"), "Inicio sin JSON-LD FAQPage");
+  revisar(/<form/.test(inicio.html) && inicio.html.includes('name="whatsapp"'), "El formulario de diagnóstico no viene en el HTML");
+
+  // Páginas de sector, planes y Tejido: contenido en el HTML, un h1, canonical y datos estructurados
+  const SECTORES = [
+    "construccion-y-oficios",
+    "ferreterias-y-materiales",
+    "hoteles-y-restaurantes",
+    "limpieza-y-mantenimiento",
+    "contadores-y-abogados",
+    "comercio-y-distribucion",
+  ];
+  for (const ruta of [...SECTORES.map((s) => `/sectores/${s}`), "/planes", "/tejido"]) {
+    const p = await pedir(ruta);
+    revisar(p.estado === 200, `${ruta} no responde 200`);
+    revisar((p.html.match(/<h1[\s>]/g) ?? []).length === 1, `${ruta} debe tener un solo h1`);
+    revisar(new RegExp(`rel="canonical" href="[^"]*${ruta}"`).test(p.html), `${ruta} sin canonical propio`);
+    const d = jsonLd(p.html);
+    revisar(d.some((x) => x["@type"] === "Service"), `${ruta} sin JSON-LD Service`);
+    revisar(d.some((x) => x["@type"] === "BreadcrumbList"), `${ruta} sin BreadcrumbList`);
+    revisar(!/<meta name="robots" content="noindex/.test(p.html), `${ruta} no debe ser noindex`);
+  }
+  const planes = await pedir("/planes");
+  revisar(planes.html.includes("99.900"), "Los precios no vienen en el HTML de /planes");
+  const sectorFalso = await pedir("/sectores/no-existe");
+  revisar(sectorFalso.estado === 404, "Un sector inexistente debe dar 404");
+
   // Perfil de ejemplo
   const perfil = await pedir("/pereira/electricistas/electricos-ejemplo");
   revisar(perfil.estado === 200, "Perfil de ejemplo no responde 200");
@@ -67,6 +94,7 @@ try {
   const mapa = await pedir("/sitemap.xml");
   revisar(mapa.estado === 200, "sitemap.xml no responde");
   revisar(!mapa.html.includes("electricos-ejemplo"), "El perfil de ejemplo no debe estar en el sitemap");
+  revisar(mapa.html.includes("/sectores/hoteles-y-restaurantes") && mapa.html.includes("/tejido"), "El sitemap no tiene sectores o Tejido");
 
   const llms = await pedir("/llms.txt");
   revisar(llms.estado === 200, "Falta llms.txt");

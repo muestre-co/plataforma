@@ -1,10 +1,13 @@
 # Muestre
 
-> Muestre pone a los negocios independientes de Pereira, Colombia, a la vista en Google, Apple, la IA y Tejido. Gestiona su presencia digital por ellos, con su autorización y sin pedirles su contraseña, y les muestra el resultado cada mes.
+> Muestre pone a los negocios independientes de Pereira y Dosquebradas, Colombia, de varios sectores, a la vista en Google, Apple, la IA y Tejido. Gestiona su presencia digital por ellos, con su autorización y sin pedirles su contraseña, y les muestra el resultado cada mes.
 
 ## Qué hay en este sitio
 
-- [Inicio](https://muestre.com.co/): qué hace Muestre, cómo funciona y preguntas frecuentes.
+- [Inicio](https://muestre.com.co/): qué hace Muestre, cómo funciona, sectores, programa de empresas fundadoras y preguntas frecuentes.
+- [Planes y precios](https://muestre.com.co/planes): Gratis, Visible (44.900 al mes), Crece (99.900 al mes) y Líder (219.900 al mes), con IVA incluido.
+- [Tejido](https://muestre.com.co/tejido): la red de negocios verificados de Muestre para pedirse cotizaciones, ofrecerse beneficios y comprar juntos.
+- Páginas por sector en https://muestre.com.co/sectores/{sector}: construccion-y-oficios, ferreterias-y-materiales, hoteles-y-restaurantes, limpieza-y-mantenimiento, contadores-y-abogados y comercio-y-distribucion.
 - Perfiles de negocios en https://muestre.com.co/{ciudad}/{categoria}/{negocio}: nombre, servicios, horario, dirección, teléfono y zona de atención de cada negocio, verificados con su dueño.
 
 ## Notas

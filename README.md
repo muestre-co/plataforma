@@ -21,6 +21,15 @@ npm run build        # construir
 npm run revisar:seo  # después de build: revisa HTML, JSON-LD, robots y sitemap
 ```
 
+## Páginas públicas
+
+- `/` inicio: propuesta, seis sectores, Tejido, cómo funciona, planes, programa de fundadoras, lo que Muestre nunca hace, formulario de diagnóstico y preguntas frecuentes.
+- `/sectores/{sector}`: una página por sector (decisión 69: varios sectores desde el inicio). El contenido está en `src/lib/sectores.ts`.
+- `/planes`: precios con IVA incluido, tomados de `src/lib/planes.ts`.
+- `/tejido`: qué es la red, quién le compra a quién, etapas y reglas.
+
+El formulario de diagnóstico guarda en la tabla `solicitudes_diagnostico` de Supabase solo si existen `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Sin ellas responde que todavía no se reciben solicitudes y no guarda nada. Antes de activarlo hay que enlazar la política de datos que entreguen los abogados.
+
 ## Base de datos
 
 Las tablas viven en `supabase/migrations/`. Siguen las decisiones de arquitectura del 2 de diciembre de 2026:

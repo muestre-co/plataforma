@@ -1,12 +1,20 @@
 import type { MetadataRoute } from "next";
 import { listarNegocios, perfilCompleto, rutaNegocio } from "@/lib/negocios";
 import { urlAbsoluta } from "@/lib/sitio";
+import { SECTORES, rutaSector } from "@/lib/sectores";
 
 // Solo entran al mapa del sitio los perfiles completos y autorizados.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const negocios = (await listarNegocios()).filter(perfilCompleto);
   return [
     { url: urlAbsoluta("/"), changeFrequency: "weekly", priority: 1 },
+    { url: urlAbsoluta("/planes"), changeFrequency: "monthly", priority: 0.7 },
+    { url: urlAbsoluta("/tejido"), changeFrequency: "monthly", priority: 0.7 },
+    ...SECTORES.map((s) => ({
+      url: urlAbsoluta(rutaSector(s)),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...negocios.map((n) => ({
       url: urlAbsoluta(rutaNegocio(n)),
       lastModified: n.actualizado,

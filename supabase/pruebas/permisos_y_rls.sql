@@ -71,6 +71,12 @@ select pg_temp.debe((select count(*) from trabajos) = 0, 'la cola de trabajos es
 select pg_temp.debe((select count(*) from uso_ia) = 0, 'las respuestas guardadas del agente están cerradas para personas');
 select pg_temp.debe((select count(*) from webhooks_recibidos) = 0, 'los avisos de pago están cerrados para personas');
 do $$ begin
+  insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
+  values ('X','otro','Y','+573101234567', true, 'texto');
+  raise exception 'FALLÓ: una persona escribió directo en las solicitudes';
+exception when insufficient_privilege then raise notice 'ok: las solicitudes de diagnóstico solo las guarda el servidor';
+end $$;
+do $$ begin
   insert into negocios (slug, categoria_slug, nombre, autorizado) values ('falso','x','Falso', true);
   raise exception 'FALLÓ: una persona creó un negocio';
 exception when insufficient_privilege then raise notice 'ok: una persona no puede crear negocios';
@@ -120,6 +126,22 @@ do $$ begin
   insert into webhooks_recibidos (proveedor, id_externo) values ('wompi','tx-1');
   raise exception 'FALLÓ: el mismo pago se registró dos veces';
 exception when unique_violation then raise notice 'ok: el mismo aviso de pago se procesa una sola vez';
+end $$;
+
+-- Solicitudes de diagnóstico: exigen autorización y celular válido.
+insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
+values ('Hotel de prueba','hoteles-y-restaurantes','Liz','+573101234567', true, 'texto');
+do $$ begin
+  insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
+  values ('Hotel','otro','Liz','+573101234567', false, 'texto');
+  raise exception 'FALLÓ: se guardó una solicitud sin autorización';
+exception when check_violation then raise notice 'ok: sin autorización no se guarda la solicitud';
+end $$;
+do $$ begin
+  insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
+  values ('Hotel','otro','Liz','12345', true, 'texto');
+  raise exception 'FALLÓ: se guardó un celular inválido';
+exception when check_violation then raise notice 'ok: el celular debe ser de Colombia y completo';
 end $$;
 
 -- Punto 5: tope de Claude.

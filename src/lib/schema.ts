@@ -94,3 +94,59 @@ export function schemaPreguntas(n: Negocio): JsonLd | null {
 export function jsonLdSeguro(datos: JsonLd): string {
   return JSON.stringify(datos).replace(/</g, "\\u003c");
 }
+
+export function schemaMigasRuta(pasos: { nombre: string; ruta: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: pasos.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.nombre,
+      item: urlAbsoluta(p.ruta),
+    })),
+  };
+}
+
+export function schemaPreguntasLista(preguntas: { pregunta: string; respuesta: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: preguntas.map((q) => ({
+      "@type": "Question",
+      name: q.pregunta,
+      acceptedAnswer: { "@type": "Answer", text: q.respuesta },
+    })),
+  };
+}
+
+// El servicio de Muestre para un sector, con los planes como ofertas.
+export function schemaServicio(opciones: {
+  nombre: string;
+  descripcion: string;
+  ruta: string;
+  publico?: string;
+  ofertas?: { nombre: string; precio: number }[];
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: opciones.nombre,
+    description: opciones.descripcion,
+    url: urlAbsoluta(opciones.ruta),
+    provider: { "@id": urlAbsoluta("/#organizacion") },
+    areaServed: { "@type": "City", name: SITIO.ciudadBase },
+    ...(opciones.publico ? { audience: { "@type": "BusinessAudience", name: opciones.publico } } : {}),
+    ...(opciones.ofertas
+      ? {
+          offers: opciones.ofertas.map((o) => ({
+            "@type": "Offer",
+            name: o.nombre,
+            price: o.precio,
+            priceCurrency: "COP",
+            valueAddedTaxIncluded: true,
+          })),
+        }
+      : {}),
+  };
+}

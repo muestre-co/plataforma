@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
+import { SECTORES, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaOrganizacion } from "@/lib/schema";
 
@@ -24,33 +25,91 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const MENU = [
+  { ruta: "/#sectores", texto: "Sectores" },
+  { ruta: "/tejido", texto: "Tejido" },
+  { ruta: "/planes", texto: "Planes" },
+];
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={SITIO.idioma}>
       <body className="min-h-dvh flex flex-col">
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+          Ir al contenido
+        </a>
         <JsonLd datos={schemaOrganizacion()} />
         <header className="border-b border-slate-200 bg-white">
-          <nav
-            aria-label="Principal"
-            className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3"
-          >
-            <Link href="/" className="font-[family-name:var(--font-titulo)] text-2xl font-extrabold text-azul no-underline">
-              Muestre
+          <nav aria-label="Principal" className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+            <Link href="/" className="shrink-0" aria-label="Muestre, inicio">
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}
+              <img src="/muestre-logo.svg" alt="Muestre" width={137} height={36} className="h-9 w-auto" />
             </Link>
+            <ul className="hidden items-center gap-6 text-sm font-semibold sm:flex">
+              {MENU.map((m) => (
+                <li key={m.ruta}>
+                  <Link href={m.ruta} className="text-tinta no-underline hover:text-azul">
+                    {m.texto}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <Link href="/#diagnostico" className="boton text-sm">
               Diagnóstico gratis
             </Link>
           </nav>
+          <ul className="flex justify-center gap-6 border-t border-slate-100 py-2 text-sm font-semibold sm:hidden">
+            {MENU.map((m) => (
+              <li key={m.ruta}>
+                <Link href={m.ruta} className="inline-flex min-h-11 items-center text-tinta no-underline">
+                  {m.texto}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </header>
         <main id="contenido" className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-5xl px-4 py-6 text-sm text-gris">
-            <p>
-              {SITIO.nombre} · {SITIO.ciudadBase}, Colombia · {SITIO.eslogan}
-            </p>
+        <footer className="bg-azul text-white">
+          <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-3">
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}
+              <img src="/muestre-logo-sobre-azul.svg" alt="Muestre" width={142} height={40} className="h-10 w-auto" />
+              <p className="mt-3 text-sm text-blue-100">
+                {SITIO.eslogan} Negocios independientes de {SITIO.ciudadBase} y Dosquebradas, a la vista en Google, Apple, la IA y Tejido.
+              </p>
+            </div>
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-white">Sectores</h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                {SECTORES.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={rutaSector(s)} className="text-blue-100 no-underline hover:text-white">
+                      {s.nombre}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-white">Muestre</h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <Link href="/tejido" className="text-blue-100 no-underline hover:text-white">Tejido, la red de Muestre</Link>
+                </li>
+                <li>
+                  <Link href="/planes" className="text-blue-100 no-underline hover:text-white">Planes y precios</Link>
+                </li>
+                <li>
+                  <Link href="/#diagnostico" className="text-blue-100 no-underline hover:text-white">Diagnóstico gratis</Link>
+                </li>
+              </ul>
+            </div>
           </div>
+          <p className="border-t border-white/15 px-4 py-4 text-center text-xs text-blue-100">
+            {SITIO.nombre} · {SITIO.ciudadBase}, Colombia · Nunca le pedimos su contraseña.
+          </p>
         </footer>
       </body>
     </html>
