@@ -21,6 +21,18 @@ npm run build        # construir
 npm run revisar:seo  # después de build: revisa HTML, JSON-LD, robots y sitemap
 ```
 
+## Base de datos
+
+Las tablas viven en `supabase/migrations/`. Siguen las decisiones de arquitectura del 2 de diciembre de 2026:
+
+- **Cada negocio ve solo lo suyo.** Seguridad por fila (RLS) en todas las tablas. Un dueño lee y edita su perfil, pero no puede ponerse el sello Verificado, autorizarse, cambiar su plan ni crear o borrar negocios: eso lo hace el servidor.
+- **Una sola tabla de eventos** (`eventos`) para el tablero y el informe mensual, sin datos personales. La vista `eventos_por_mes` resume por mes y respeta la seguridad por fila.
+- **Cola de trabajos** (`trabajos`) con reintentos y espera creciente. Tras 5 fallos queda `fallido` para revisión.
+- **Webhooks una sola vez** (`webhooks_recibidos`). La firma se valida en el código antes de guardar.
+- **Tope de gasto de Claude** (`uso_ia`, `limites_ia`, `puede_usar_ia`): USD 150 al mes en total y USD 3 por negocio, ajustables.
+
+Para probar las migraciones en local: `DB_URL=postgres://usuario@localhost/postgres supabase/pruebas/correr.sh`. El flujo de GitHub las corre en cada cambio.
+
 ## Variables de entorno
 
 | Variable | Para qué |

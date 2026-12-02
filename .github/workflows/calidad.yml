@@ -19,3 +19,21 @@ jobs:
       - run: npm run build
       - name: Revisión de visibilidad (HTML, datos estructurados, robots y sitemap)
         run: npm run revisar:seo
+
+  base-de-datos:
+    # Aplica las migraciones en un PostgreSQL limpio y prueba que cada negocio vea solo lo suyo.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pruebas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migraciones y pruebas de seguridad por fila
+        env:
+          DB_URL: postgres://postgres:pruebas@localhost:5432/postgres
+        run: supabase/pruebas/correr.sh

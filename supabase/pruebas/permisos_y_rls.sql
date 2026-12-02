@@ -1,0 +1,130 @@
+-- Pruebas de seguridad por fila. Si algo falla, el script se detiene con error.
+\set ON_ERROR_STOP on
+-- Como en Supabase: los roles tienen todos los permisos de tabla y solo RLS los frena.
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+
+-- Datos: dos negocios con dueños distintos, uno sin autorizar y uno de ejemplo.
+insert into negocios (id, slug, categoria_slug, nombre, autorizado) values
+ ('00000000-0000-0000-0000-00000000000a','ferreteria-a','ferreterias','Ferretería A', true),
+ ('00000000-0000-0000-0000-00000000000b','pinturas-b','pintores','Pinturas B', false);
+insert into negocios (slug, categoria_slug, nombre, autorizado, demo) values
+ ('ejemplo','electricistas','Ejemplo', true, true);
+insert into miembros values
+ ('00000000-0000-0000-0000-00000000000a','11111111-1111-1111-1111-111111111111','dueno'),
+ ('00000000-0000-0000-0000-00000000000b','22222222-2222-2222-2222-222222222222','dueno');
+insert into eventos (negocio_id, tipo, fuente) values
+ ('00000000-0000-0000-0000-00000000000a','vista_perfil','google'),
+ ('00000000-0000-0000-0000-00000000000a','clic_whatsapp','muestre'),
+ ('00000000-0000-0000-0000-00000000000b','vista_perfil','google');
+
+create function pg_temp.debe(cond boolean, que text) returns void language plpgsql as $$
+begin if not cond then raise exception 'FALLÓ: %', que; end if; raise notice 'ok: %', que; end $$;
+
+-- Visitante: solo el perfil publicable.
+set role anon;
+select pg_temp.debe((select count(*) from negocios) = 1, 'el visitante ve solo el perfil autorizado y real');
+select pg_temp.debe((select count(*) from eventos) = 0, 'el visitante no ve eventos');
+reset role;
+
+-- Dueño de B (perfil sin autorizar): ve su negocio y sus eventos, no los de A.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select pg_temp.debe((select count(*) from negocios where slug='pinturas-b') = 1, 'el dueño ve su perfil aunque no esté publicado');
+select pg_temp.debe((select count(*) from eventos) = 1, 'el dueño ve solo los eventos de su negocio');
+select pg_temp.debe((select coalesce(sum(total),0) from eventos_por_mes) = 1, 'el resumen mensual respeta la seguridad por fila');
+select pg_temp.debe((select count(*) from miembros) = 1, 'el dueño ve solo sus miembros');
+-- Intenta editar el negocio de A: no lo toca.
+update negocios set nombre = 'hackeado' where slug = 'ferreteria-a';
+reset role;
+select pg_temp.debe((select nombre from negocios where slug='ferreteria-a') = 'Ferretería A', 'un dueño no puede editar el negocio de otro');
+
+-- Dueño de B edita su resumen: sí. Intenta ponerse el sello Verificado: no.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+update negocios set resumen = 'Pintura de casas' where slug = 'pinturas-b';
+do $$ begin
+  update negocios set verificado = true where slug = 'pinturas-b';
+  raise exception 'FALLÓ: el dueño pudo ponerse el sello';
+exception when raise_exception then
+  if sqlerrm like 'FALLÓ%' then raise; end if;
+  raise notice 'ok: el dueño no puede ponerse el sello Verificado ni autorizarse solo';
+end $$;
+reset role;
+select pg_temp.debe((select resumen from negocios where slug='pinturas-b') = 'Pintura de casas', 'el dueño sí edita su resumen');
+
+-- Usuario sin negocio: no ve eventos ni perfiles privados.
+set role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333',false);
+select pg_temp.debe((select count(*) from eventos) = 0, 'una persona sin negocio no ve eventos');
+select pg_temp.debe((select count(*) from negocios) = 1, 'una persona sin negocio ve solo perfiles públicos');
+reset role;
+
+-- Tablas internas: cerradas para personas, aunque tengan permisos de tabla.
+set role service_role;
+insert into trabajos (tipo, datos) values ('correo','{}');
+insert into uso_ia (proposito, modelo, respuesta) values ('agente','prueba','texto privado');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select pg_temp.debe((select count(*) from trabajos) = 0, 'la cola de trabajos está cerrada para personas');
+select pg_temp.debe((select count(*) from uso_ia) = 0, 'las respuestas guardadas del agente están cerradas para personas');
+select pg_temp.debe((select count(*) from webhooks_recibidos) = 0, 'los avisos de pago están cerrados para personas');
+do $$ begin
+  insert into negocios (slug, categoria_slug, nombre, autorizado) values ('falso','x','Falso', true);
+  raise exception 'FALLÓ: una persona creó un negocio';
+exception when insufficient_privilege then raise notice 'ok: una persona no puede crear negocios';
+end $$;
+do $$ begin
+  insert into eventos (negocio_id, tipo) values ('00000000-0000-0000-0000-00000000000b','vista_perfil');
+  raise exception 'FALLÓ: una persona inventó eventos';
+exception when insufficient_privilege then raise notice 'ok: una persona no puede inventar visitas ni clics';
+end $$;
+do $$ begin
+  insert into miembros values ('00000000-0000-0000-0000-00000000000a','22222222-2222-2222-2222-222222222222','dueno');
+  raise exception 'FALLÓ: una persona se hizo dueña de otro negocio';
+exception when insufficient_privilege then raise notice 'ok: nadie se hace dueño de un negocio ajeno';
+end $$;
+delete from negocios where slug = 'ferreteria-a';
+reset role;
+select pg_temp.debe((select count(*) from negocios where slug='ferreteria-a') = 1, 'una persona no puede borrar negocios');
+set role authenticated;
+do $$ begin
+  perform public.tomar_trabajos(1);
+  raise exception 'FALLÓ: una persona pudo tomar trabajos';
+exception when insufficient_privilege then raise notice 'ok: solo el servidor toma trabajos';
+end $$;
+reset role;
+
+-- Punto 3: cola con reintentos.
+set role service_role;
+delete from trabajos;
+delete from uso_ia;
+insert into trabajos (tipo, datos, clave_unica) values ('whatsapp','{"plantilla":"x"}','envio-1');
+do $$ begin
+  insert into trabajos (tipo, datos, clave_unica) values ('whatsapp','{"plantilla":"x"}','envio-1');
+  raise exception 'FALLÓ: se encoló dos veces';
+exception when unique_violation then raise notice 'ok: el mismo envío no se encola dos veces';
+end $$;
+select pg_temp.debe((select count(*) from tomar_trabajos(10)) = 1, 'el servidor toma el trabajo listo');
+select pg_temp.debe((select count(*) from tomar_trabajos(10)) = 0, 'un trabajo en curso no lo toma otro proceso');
+select terminar_trabajo((select id from trabajos where clave_unica='envio-1'), 'Meta no respondió');
+select pg_temp.debe((select estado = 'pendiente' and correr_desde > now() from trabajos where clave_unica='envio-1'), 'si falla, vuelve a la cola con espera');
+update trabajos set intentos = 5, estado='en_curso' where clave_unica='envio-1';
+select terminar_trabajo((select id from trabajos where clave_unica='envio-1'), 'otra vez');
+select pg_temp.debe((select estado from trabajos where clave_unica='envio-1') = 'fallido', 'tras 5 intentos queda fallido para revisión');
+
+-- Punto 4: webhook una sola vez.
+insert into webhooks_recibidos (proveedor, id_externo) values ('wompi','tx-1');
+do $$ begin
+  insert into webhooks_recibidos (proveedor, id_externo) values ('wompi','tx-1');
+  raise exception 'FALLÓ: el mismo pago se registró dos veces';
+exception when unique_violation then raise notice 'ok: el mismo aviso de pago se procesa una sola vez';
+end $$;
+
+-- Punto 5: tope de Claude.
+select pg_temp.debe(puede_usar_ia('00000000-0000-0000-0000-00000000000a'), 'sin gasto, se puede usar Claude');
+insert into uso_ia (negocio_id, proposito, modelo, costo_usd) values ('00000000-0000-0000-0000-00000000000a','agente','prueba',3.10);
+select pg_temp.debe(not puede_usar_ia('00000000-0000-0000-0000-00000000000a'), 'pasado el tope del negocio, se frena');
+select pg_temp.debe(puede_usar_ia('00000000-0000-0000-0000-00000000000b'), 'el tope de un negocio no frena a los demás');
+reset role;
