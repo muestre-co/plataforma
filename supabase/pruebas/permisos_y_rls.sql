@@ -1,8 +1,12 @@
 -- Pruebas de seguridad por fila. Si algo falla, el script se detiene con error.
 \set ON_ERROR_STOP on
--- Como en Supabase: los roles tienen todos los permisos de tabla y solo RLS los frena.
+-- Sin permisos extra: se prueban solo los que dan las migraciones (como en los proyectos
+-- de Supabase de Muestre, creados sin acceso automático a tablas nuevas). Para el caso en
+-- que Supabase sí dé todos los permisos, correr con -v todos=1.
+\if :{?todos}
 grant all on all tables in schema public to anon, authenticated, service_role;
 grant all on all sequences in schema public to anon, authenticated, service_role;
+\endif
 
 -- Datos: dos negocios con dueños distintos, uno sin autorizar y uno de ejemplo.
 insert into negocios (id, slug, categoria_slug, nombre, autorizado) values
@@ -21,10 +25,20 @@ insert into eventos (negocio_id, tipo, fuente) values
 create function pg_temp.debe(cond boolean, que text) returns void language plpgsql as $$
 begin if not cond then raise exception 'FALLÓ: %', que; end if; raise notice 'ok: %', que; end $$;
 
+-- Pasa si la consulta no devuelve filas o si el rol ni siquiera tiene permiso de leer.
+create function pg_temp.no_ve(consulta text, que text) returns void language plpgsql as $$
+declare n bigint;
+begin
+  execute 'select count(*) from (' || consulta || ') x' into n;
+  if n <> 0 then raise exception 'FALLÓ: %', que; end if;
+  raise notice 'ok: %', que;
+exception when insufficient_privilege then raise notice 'ok: %', que;
+end $$;
+
 -- Visitante: solo el perfil publicable.
 set role anon;
 select pg_temp.debe((select count(*) from negocios) = 1, 'el visitante ve solo el perfil autorizado y real');
-select pg_temp.debe((select count(*) from eventos) = 0, 'el visitante no ve eventos');
+select pg_temp.no_ve('select * from eventos', 'el visitante no ve eventos');
 reset role;
 
 -- Dueño de B (perfil sin autorizar): ve su negocio y sus eventos, no los de A.
@@ -67,9 +81,9 @@ insert into uso_ia (proposito, modelo, respuesta) values ('agente','prueba','tex
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
-select pg_temp.debe((select count(*) from trabajos) = 0, 'la cola de trabajos está cerrada para personas');
-select pg_temp.debe((select count(*) from uso_ia) = 0, 'las respuestas guardadas del agente están cerradas para personas');
-select pg_temp.debe((select count(*) from webhooks_recibidos) = 0, 'los avisos de pago están cerrados para personas');
+select pg_temp.no_ve('select * from trabajos', 'la cola de trabajos está cerrada para personas');
+select pg_temp.no_ve('select * from uso_ia', 'las respuestas guardadas del agente están cerradas para personas');
+select pg_temp.no_ve('select * from webhooks_recibidos', 'los avisos de pago están cerrados para personas');
 do $$ begin
   insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
   values ('X','otro','Y','+573101234567', true, 'texto');
@@ -91,7 +105,7 @@ do $$ begin
   raise exception 'FALLÓ: una persona se hizo dueña de otro negocio';
 exception when insufficient_privilege then raise notice 'ok: nadie se hace dueño de un negocio ajeno';
 end $$;
-delete from negocios where slug = 'ferreteria-a';
+do $$ begin delete from negocios where slug = 'ferreteria-a'; exception when insufficient_privilege then null; end $$;
 reset role;
 select pg_temp.debe((select count(*) from negocios where slug='ferreteria-a') = 1, 'una persona no puede borrar negocios');
 set role authenticated;

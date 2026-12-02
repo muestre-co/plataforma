@@ -10,4 +10,9 @@ PRUEBA="${DB_URL%/*}/muestre_pruebas"
 psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -f pruebas/entorno_supabase.sql
 for f in migrations/*.sql; do psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -f pruebas/permisos_y_rls.sql
-echo "Todas las pruebas pasaron."
+# Segunda pasada: como si Supabase diera todos los permisos de tabla; RLS debe bastar.
+psql "$DB_URL" -q -c "drop database muestre_pruebas" -c "create database muestre_pruebas"
+psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -f pruebas/entorno_supabase.sql
+for f in migrations/*.sql; do psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -f "$f"; done
+psql "$PRUEBA" -q -v ON_ERROR_STOP=1 -v todos=1 -f pruebas/permisos_y_rls.sql
+echo "Todas las pruebas pasaron, con permisos mínimos y con todos los permisos."
