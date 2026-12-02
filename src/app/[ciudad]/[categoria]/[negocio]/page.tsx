@@ -160,6 +160,9 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
       <p className="mt-10 text-sm text-gris">
         Información actualizada el <time dateTime={n.actualizado}>{fecha}</time>.
       </p>
+      <p className="mt-6 rounded-xl border border-slate-200 bg-white p-4 text-sm text-gris">
+        ¿Es su negocio? <Link href="/reclamar">Reclámelo gratis</Link> para corregir sus datos y ver cuántas personas lo encuentran.
+      </p>
     </article>
   );
 }

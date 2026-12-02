@@ -96,6 +96,14 @@ try {
   revisar(!mapa.html.includes("electricos-ejemplo"), "El perfil de ejemplo no debe estar en el sitemap");
   revisar(mapa.html.includes("/sectores/hoteles-y-restaurantes") && mapa.html.includes("/tejido"), "El sitemap no tiene sectores o Tejido");
 
+  revisar(/Disallow: \/panel/.test(robots.html) && /Disallow: \/entrar/.test(robots.html), "robots.txt debe cerrar las páginas de cuenta");
+  for (const ruta of ["/entrar", "/panel", "/reclamar"]) {
+    const p = await pedir(ruta);
+    revisar(p.estado === 200 || p.estado === 307, `${ruta} no responde`);
+    if (p.estado === 200) revisar(/<meta name="robots" content="noindex/.test(p.html), `${ruta} debe ser noindex`);
+  }
+  revisar(!mapa.html.includes("/panel") && !mapa.html.includes("/entrar"), "El sitemap no debe tener páginas de cuenta");
+
   const llms = await pedir("/llms.txt");
   revisar(llms.estado === 200, "Falta llms.txt");
 

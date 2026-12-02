@@ -19,11 +19,14 @@ const RASTREADORES_IA = [
   "Googlebot",
 ];
 
+// Páginas de cuenta: no tienen nada que indexar.
+const PRIVADAS = ["/panel", "/entrar", "/reclamar", "/auth/", "/salir", "/api/"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/panel/", "/api/"] },
-      { userAgent: RASTREADORES_IA, allow: "/", disallow: ["/panel/", "/api/"] },
+      { userAgent: "*", allow: "/", disallow: PRIVADAS },
+      { userAgent: RASTREADORES_IA, allow: "/", disallow: PRIVADAS },
     ],
     sitemap: urlAbsoluta("/sitemap.xml"),
   };

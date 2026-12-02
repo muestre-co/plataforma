@@ -164,3 +164,66 @@ insert into uso_ia (negocio_id, proposito, modelo, costo_usd) values ('00000000-
 select pg_temp.debe(not puede_usar_ia('00000000-0000-0000-0000-00000000000a'), 'pasado el tope del negocio, se frena');
 select pg_temp.debe(puede_usar_ia('00000000-0000-0000-0000-00000000000b'), 'el tope de un negocio no frena a los demás');
 reset role;
+
+-- Reclamos: pedir, ver los propios, aprobar solo el servidor.
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-4444-444444444444',false);
+select pg_temp.debe(
+  pedir_reclamo(null, 'Aseo Brillante', 'limpieza-y-mantenimiento', '900123456', 'Pereira', 'Calle 1', '+573101112233', 'dueno', 'texto', true) > 0,
+  'una persona con sesión pide administrar un negocio nuevo');
+select pedir_reclamo('00000000-0000-0000-0000-00000000000a', 'Ferretería A', 'ferreterias-y-materiales', null, 'Pereira', null, '+573104445566', 'administrador', 'texto', true);
+do $$ begin
+  perform pedir_reclamo('00000000-0000-0000-0000-00000000000a', 'Ferretería A', 'ferreterias-y-materiales', null, 'Pereira', null, '+573104445566', 'administrador', 'texto', true);
+  raise exception 'FALLÓ: se pidió dos veces el mismo negocio';
+exception when unique_violation then raise notice 'ok: no se repite una solicitud pendiente del mismo negocio';
+end $$;
+do $$ begin
+  perform pedir_reclamo(null, 'Sin permiso', 'comercio-y-distribucion', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', false);
+  raise exception 'FALLÓ: se pidió sin autorización';
+exception when check_violation then raise notice 'ok: sin autorización no hay solicitud';
+end $$;
+do $$ begin
+  insert into reclamos (usuario_id, nombre_negocio, sector, telefono, relacion, texto_autorizacion, autorizo)
+  values ('44444444-4444-4444-4444-444444444444', 'Directo', 'otro', '+573101112233', 'dueno', 't', true);
+  raise exception 'FALLÓ: se insertó un reclamo sin la función';
+exception when insufficient_privilege then raise notice 'ok: los reclamos solo se crean con la función';
+end $$;
+select pg_temp.debe((select count(*) from reclamos) = 2, 'la persona ve sus dos solicitudes');
+do $$ begin
+  perform aprobar_reclamo((select min(id) from reclamos));
+  raise exception 'FALLÓ: una persona aprobó su propio reclamo';
+exception when insufficient_privilege then raise notice 'ok: nadie aprueba su propio reclamo';
+end $$;
+select pg_temp.debe((select count(*) from negocios where slug = 'pinturas-b') = 0, 'quien pide un reclamo todavía no ve perfiles privados');
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select pg_temp.debe((select count(*) from reclamos) = 0, 'una persona no ve las solicitudes de otra');
+do $$ begin
+  perform pedir_reclamo('00000000-0000-0000-0000-00000000000b', 'Pinturas B', 'construccion-y-oficios', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true);
+  raise exception 'FALLÓ: pidió un negocio que ya administra';
+exception when unique_violation then raise notice 'ok: no se pide un negocio que ya administra';
+end $$;
+reset role;
+
+set role anon;
+select set_config('request.jwt.claim.sub','',false);
+do $$ begin
+  perform pedir_reclamo(null, 'Anónimo', 'otro', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true);
+  raise exception 'FALLÓ: un visitante sin sesión pidió un reclamo';
+exception when insufficient_privilege then raise notice 'ok: sin sesión no se puede pedir un reclamo';
+end $$;
+reset role;
+
+-- El servidor aprueba: crea el negocio nuevo y vuelve dueña a la persona.
+set role service_role;
+select pg_temp.debe(aprobar_reclamo((select id from reclamos where nombre_negocio = 'Aseo Brillante')) is not null, 'Muestre aprueba el reclamo');
+reset role;
+select pg_temp.debe((select autorizado from negocios where slug = 'aseo-brillante'), 'el negocio aprobado queda creado y autorizado');
+set role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-4444-444444444444',false);
+select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id where n.slug = 'aseo-brillante') = 1, 'tras la aprobación la persona es dueña de su negocio');
+update negocios set resumen = 'Aseo para oficinas y hoteles' where slug = 'aseo-brillante';
+reset role;
+select pg_temp.debe((select resumen from negocios where slug = 'aseo-brillante') = 'Aseo para oficinas y hoteles', 'la nueva dueña edita su perfil');

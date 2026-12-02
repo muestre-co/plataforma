@@ -37,7 +37,7 @@ export async function pedirDiagnostico(
     return { estado: "error", mensaje: "Revise los campos marcados.", errores, valores, intento };
   }
 
-  const url = process.env.SUPABASE_URL;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
   const llave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !llave) {
     return {

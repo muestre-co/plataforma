@@ -30,6 +30,8 @@ const MENU = [
   { ruta: "/tejido", texto: "Tejido" },
   { ruta: "/planes", texto: "Planes" },
 ];
+// En el celular "Entrar" va en la fila del menú.
+const MENU_CELULAR = [...MENU, { ruta: "/entrar", texto: "Entrar" }];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -54,12 +56,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </li>
               ))}
             </ul>
-            <Link href="/#diagnostico" className="boton text-sm">
-              Diagnóstico gratis
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/entrar" className="hidden text-sm font-semibold text-tinta no-underline hover:text-azul sm:inline">
+                Entrar
+              </Link>
+              <Link href="/#diagnostico" className="boton text-sm">
+                Diagnóstico gratis
+              </Link>
+            </div>
           </nav>
           <ul className="flex justify-center gap-6 border-t border-slate-100 py-2 text-sm font-semibold sm:hidden">
-            {MENU.map((m) => (
+            {MENU_CELULAR.map((m) => (
               <li key={m.ruta}>
                 <Link href={m.ruta} className="inline-flex min-h-11 items-center text-tinta no-underline">
                   {m.texto}
