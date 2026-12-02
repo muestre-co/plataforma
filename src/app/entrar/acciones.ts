@@ -8,6 +8,24 @@ import type { EstadoEntrar } from "./tipos";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Traduce el error de Supabase a algo que la persona entienda. En el computador de pruebas
+// (npm run dev) agrega el detalle técnico para encontrar la causa rápido.
+function mensajeDeError(error: { status?: number; code?: string; message: string }) {
+  const texto = `${error.code ?? ""} ${error.message}`;
+  let mensaje = "No pudimos enviar el código. Revise el correo e intente de nuevo.";
+  if (/rate|seconds|too many|over_email_send_rate_limit/i.test(texto)) {
+    mensaje = "Ya le enviamos un correo hace poco. Espere unos minutos y vuelva a pedirlo.";
+  } else if (/not authorized|email_address_not_authorized/i.test(texto)) {
+    mensaje = "Por ahora solo podemos enviar correos a las personas del equipo de Muestre.";
+  } else if (/invalid api key|no api key|401/i.test(texto) || error.status === 401) {
+    mensaje = "La llave de Supabase de este computador no es válida. Revise .env.local.";
+  } else if (/fetch failed|network|ENOTFOUND|ECONNREFUSED/i.test(texto)) {
+    mensaje = "No pudimos conectarnos con Supabase. Revise la dirección en .env.local y su internet.";
+  }
+  if (process.env.NODE_ENV !== "production") mensaje += ` (Detalle: ${error.status ?? "-"} ${error.code ?? ""} ${error.message})`;
+  return mensaje;
+}
+
 async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<EstadoEntrar> {
   const correo = String(datos.get("correo") ?? "").trim().toLowerCase().slice(0, 200);
   const siguiente = rutaSegura(String(datos.get("siguiente") ?? ""));
@@ -26,15 +44,9 @@ async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<E
     },
   });
   if (error) {
-    const espera = /rate|seconds|too many/i.test(error.message);
-    return {
-      paso: "correo",
-      correo,
-      siguiente,
-      error: espera
-        ? "Ya le enviamos un código hace poco. Espere un minuto y vuelva a pedirlo."
-        : "No pudimos enviar el código. Revise el correo e intente de nuevo.",
-    };
+    // Queda en la terminal donde corre la página, para saber la causa real.
+    console.error("[entrar] Supabase no envió el correo:", error.status, error.code, error.message);
+    return { paso: "correo", correo, siguiente, error: mensajeDeError(error) };
   }
   return { paso: "codigo", correo, siguiente };
 }
