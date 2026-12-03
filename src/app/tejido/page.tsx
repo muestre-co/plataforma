@@ -15,12 +15,14 @@ const etapas = [
   {
     nombre: "Encontrarse",
     cuando: "Desde enero de 2027",
-    texto: "Directorio de negocios verificados y un tablero de busco y ofrezco para pedir y responder cotizaciones.",
+    texto:
+      "Directorio de negocios verificados, tablero de busco y ofrezco para pedir y responder cotizaciones, y avisos de compras del Estado que encajan con lo que usted vende.",
   },
   {
     nombre: "Beneficios entre miembros",
     cuando: "Desde febrero de 2027",
-    texto: "Descuentos y condiciones especiales que los negocios de la red se ofrecen entre sí.",
+    texto:
+      "Descuentos que los negocios de la red se ofrecen entre sí, beneficios que Muestre negocia para toda la red y un encuentro presencial cada mes.",
   },
   {
     nombre: "Comprar juntos",
@@ -30,10 +32,15 @@ const etapas = [
 ];
 
 const reglas = [
-  "Solo participan negocios verificados.",
+  "Solo participan negocios verificados, con sus datos de pago a nombre de la empresa.",
+  "Cada pedido llega a máximo cinco negocios de la categoría, por turnos, para que nadie reciba mensajes de más.",
+  "Si en 24 horas nadie responde su pedido, le ayudamos a buscar.",
+  "Nadie paga por aparecer primero ni por recibir pedidos.",
   "Nadie ve sus precios de venta ni sus clientes: las cotizaciones son entre las dos partes.",
   "Muestre conecta, pero no recibe ni reparte la plata de nadie.",
   "Usted decide si aparece en Tejido y puede salir cuando quiera.",
+  "Las reseñas entre negocios solo se dejan después de un negocio cerrado.",
+  "Si un negocio le pide pagar a una cuenta nueva, confírmelo por teléfono antes de pagar.",
   "No prometemos que todo salga más barato: le mostramos el ahorro cuando lo hay, medido.",
 ];
 
@@ -43,9 +50,13 @@ const preguntas = [
     respuesta: "No. Tejido viene dentro de los planes. Muestre no cobra comisión sobre lo que usted venda o compre.",
   },
   {
+    pregunta: "¿Puedo pagar para que me lleguen más pedidos?",
+    respuesta: "No. Los pedidos se reparten por turnos entre los negocios de la categoría que responden. El orden en Tejido no se vende.",
+  },
+  {
     pregunta: "¿Desde qué plan puedo pedir y responder cotizaciones?",
     respuesta:
-      "Con el plan Gratis ve empresas sugeridas de su cadena; con Visible tiene catálogo y mensajes, y con Crece recibe los pedidos por WhatsApp sin límite.",
+      "Con el plan Gratis aparece en Tejido y responde las cotizaciones que le pidan. Con Visible pide hasta tres al mes; con Crece, sin límite y puede publicar un beneficio; con Líder, además compra junto con otros y le presentamos dos negocios al mes.",
   },
 ];
 

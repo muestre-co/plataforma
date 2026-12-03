@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLANES, SITIO_WEB, pesos } from "@/lib/planes";
+import { PERMANENCIA, PLANES, SITIO_WEB, pesos } from "@/lib/planes";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
@@ -24,6 +24,11 @@ const preguntas = [
     pregunta: "¿Puedo cancelar o pausar?",
     respuesta:
       "Sí. Cancela sin multa y sin llamadas para convencerlo, o pausa su plan de uno a tres meses. Le avisamos cinco días antes de cada primer cobro.",
+  },
+  {
+    pregunta: "¿Gano algo por quedarme?",
+    respuesta:
+      "Sí. A los 3, 6, 12 y 24 meses pagos recibe un premio, hasta tener su precio congelado. Pausar no reinicia la cuenta; cancelar sí. Los premios no se cambian por dinero.",
   },
   {
     pregunta: "¿Qué pasa con mi perfil si cancelo?",
@@ -95,6 +100,22 @@ export default function Planes() {
             preparado para Google y la IA. Disponible con cualquier plan pago.
           </p>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-14">
+        <h2 className="text-2xl font-bold">Premios por quedarse</h2>
+        <p className="mt-2 max-w-2xl text-gris">
+          Para todos los planes pagos. Cuentan los meses pagos; si pausa, la cuenta sigue donde iba. Su informe mensual le
+          dice cuánto le falta para el siguiente.
+        </p>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PERMANENCIA.map((p) => (
+            <li key={p.meses} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <span className="sello bg-green-50 text-verde">{p.meses} meses</span>
+              <p className="mt-3 text-sm">{p.premio}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-14">

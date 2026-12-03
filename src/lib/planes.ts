@@ -22,7 +22,7 @@ export const PLANES: Plan[] = [
       "3 fotos",
       "Botones de llamar y WhatsApp",
       "QR de vitrina",
-      "5 empresas sugeridas de su cadena en Tejido",
+      "Aparece en Tejido y responde las cotizaciones que le pidan",
     ],
   },
   {
@@ -35,8 +35,7 @@ export const PLANES: Plan[] = [
       "Todo lo del plan Gratis",
       "Galería, servicios con precios y preguntas frecuentes",
       "Sin anuncios de competidores en su perfil",
-      "Catálogo de lo que vende y compra en Tejido",
-      "Mensajes con otras empresas de la red",
+      "En Tejido: pide hasta 3 cotizaciones al mes y ve los beneficios de la red",
       "Informe mensual básico",
     ],
   },
@@ -54,8 +53,8 @@ export const PLANES: Plan[] = [
       "Borradores de respuesta a reseñas que usted aprueba",
       "Publicaciones mensuales",
       "Medición de cómo lo menciona la IA",
-      "Proveedores y clientes sugeridos sin límite en Tejido",
-      "Pedidos de Tejido por WhatsApp y asistente con IA",
+      "En Tejido: cotizaciones sin límite, publica un beneficio y usa el tablero busco y ofrezco",
+      "Avisos de pedidos de Tejido por WhatsApp",
     ],
   },
   {
@@ -70,9 +69,17 @@ export const PLANES: Plan[] = [
       "Páginas por servicio y por barrio, varias sedes",
       "Sitio web incluido en el plan anual",
       "Revisión trimestral con una persona",
-      "Prioridad en los pedidos de Tejido y sello de proveedor destacado",
+      "En Tejido: beneficios sin límite, compras conjuntas, 2 presentaciones directas al mes y prioridad en los encuentros",
     ],
   },
+];
+
+// Programa de permanencia (decisión 74). Solo cuentan meses pagos; pausar no reinicia el contador, cancelar sí.
+export const PERMANENCIA = [
+  { meses: 3, premio: "Una publicación dedicada a su negocio en las redes de Muestre, con su aprobación." },
+  { meses: 6, premio: "Un mes gratis del plan de arriba. En Líder, una sesión de estrategia con Liz o Santi." },
+  { meses: 12, premio: "Al renovar, 13 meses por el precio de 12, el informe de su año y el sello «En Muestre desde»." },
+  { meses: 24, premio: "Su precio queda congelado mientras siga con nosotros." },
 ];
 
 export const SITIO_WEB = {
