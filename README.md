@@ -61,3 +61,13 @@ Las claves se guardan en Vercel, nunca en el código.
 6. Para aprobar un reclamo de prueba: en el editor SQL, `select id, nombre_negocio from reclamos where estado = 'pendiente';` y luego `select aprobar_reclamo(<id>);`
 
 La llave secreta nunca va en `.env.local` ni en GitHub: solo en Vercel.
+
+## Publicar en Cloudflare (plan gratis)
+
+El sitio corre en Cloudflare Workers con el adaptador OpenNext (`open-next.config.ts`, `wrangler.jsonc`).
+
+- Probar como en Cloudflare: `npm run cf:preview`
+- Cloudflare construye solo desde GitHub (Workers Builds): comando de construcción `npx opennextjs-cloudflare build`, comando de despliegue `npx opennextjs-cloudflare deploy`.
+- Variables de construcción en Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_SITE_URL` (la dirección .workers.dev mientras no haya dominio).
+- La llave secreta `SUPABASE_SERVICE_ROLE_KEY` va como secreto del Worker, nunca en el repositorio.
+- El proxy de Next 16 corre en Node.js; en Cloudflare ese soporte es experimental de OpenNext: probar /entrar y /panel después de cada actualización de Next o del adaptador.
