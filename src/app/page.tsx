@@ -15,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 const pasos = [
-  { titulo: "Diagnóstico gratis", texto: "Le mostramos cómo lo ven hoy en Google, Bing, Apple Maps y los asistentes de IA." },
+  {
+    titulo: "Diagnóstico gratis",
+    texto: "Le mostramos cómo lo ven hoy en Google, Bing, Apple Maps y los asistentes de IA.",
+  },
   {
     titulo: "Usted autoriza, por escrito",
     texto: "Confirmamos que el negocio es suyo llamando a su número y revisando el NIT. Sin su autorización no tocamos ningún perfil.",
@@ -24,24 +27,60 @@ const pasos = [
     titulo: "Lo dejamos a la vista",
     texto: "Datos correctos en todas partes, QR en su vitrina y reseñas pedidas a todos sus clientes recientes.",
   },
-  { titulo: "Le mostramos el resultado", texto: "El día 3 de cada mes: tres números y una captura por WhatsApp. Después, Liz o Santi lo llaman." },
+  {
+    titulo: "Le mostramos el resultado",
+    texto: "El día 3 de cada mes: tres números y una captura por WhatsApp. Después, Liz o Santi lo llaman.",
+  },
 ];
 
 // Íconos de una sola familia: trazo de 1,8 px, 24 × 24.
 const servicios = [
-  { titulo: "Su perfil, igual en todas partes", texto: "Nos dice el cambio una vez y lo actualizamos en Google, Bing y Apple Maps.", icono: "M4 6h16M4 12h16M4 18h10 M18 16l2 2 3-3" },
-  { titulo: "Lo que la IA lee de usted", texto: "Mejoramos esa información y cada mes le mostramos si los asistentes lo nombran.", icono: "M12 3v3M12 18v3M3 12h3M18 12h3 M7.8 7.8l-2-2M16.2 7.8l2-2M7.8 16.2l-2 2M16.2 16.2l2 2 M12 9a3 3 0 100 6 3 3 0 000-6z" },
-  { titulo: "Reseñas, como manda Google", texto: "Se piden a todos los clientes recientes, sin regalos. Las respuestas las aprueba usted, una por una.", icono: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" },
-  { titulo: "QR para su vitrina", texto: "Lo escanean y lo llaman, le escriben o lo guardan en sus contactos.", icono: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" },
-  { titulo: "Calendario de obligaciones", texto: "Le recordamos la renovación de la matrícula y otras fechas que no se pueden pasar.", icono: "M5 5h14v15H5z M5 9h14 M9 3v4M15 3v4 M9 14l2 2 4-4" },
-  { titulo: "Sello Verificado", texto: "Se gana confirmando que usted es el dueño. Está en todos los planes y nunca se vende.", icono: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4" },
+  {
+    titulo: "Su perfil, igual en todas partes",
+    texto: "Nos dice el cambio una vez y lo actualizamos en Google, Bing y Apple Maps.",
+    icono: "M4 6h16M4 12h16M4 18h10 M18 16l2 2 3-3",
+  },
+  {
+    titulo: "Lo que la IA lee de usted",
+    texto: "Mejoramos esa información y cada mes le mostramos si los asistentes lo nombran.",
+    icono: "M12 3v3M12 18v3M3 12h3M18 12h3 M7.8 7.8l-2-2M16.2 7.8l2-2M7.8 16.2l-2 2M16.2 16.2l2 2 M12 9a3 3 0 100 6 3 3 0 000-6z",
+  },
+  {
+    titulo: "Reseñas, como manda Google",
+    texto: "Se piden a todos los clientes recientes, sin regalos. Las respuestas las aprueba usted, una por una.",
+    icono: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
+  },
+  {
+    titulo: "QR para su vitrina",
+    texto: "Lo escanean y lo llaman, le escriben o lo guardan en sus contactos.",
+    icono: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",
+  },
+  {
+    titulo: "Calendario de obligaciones",
+    texto: "Le recordamos la renovación de la matrícula y otras fechas que no se pueden pasar.",
+    icono: "M5 5h14v15H5z M5 9h14 M9 3v4M15 3v4 M9 14l2 2 4-4",
+  },
+  {
+    titulo: "Sello Verificado",
+    texto: "Se gana confirmando que usted es el dueño. Está en todos los planes y nunca se vende.",
+    icono: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4",
+  },
 ];
 
 const permanencia = [
-  { cuando: "3 meses", que: "Una publicación dedicada a su negocio en las redes de Muestre." },
+  {
+    cuando: "3 meses",
+    que: "Una publicación dedicada a su negocio en las redes de Muestre.",
+  },
   { cuando: "6 meses", que: "Un mes gratis del plan de arriba." },
-  { cuando: "1 año", que: "13 meses por 12 al renovar, su informe «un año en números» y el sello «En Muestre desde»." },
-  { cuando: "2 años", que: "Su precio queda congelado mientras siga con nosotros." },
+  {
+    cuando: "1 año",
+    que: "13 meses por 12 al renovar, su informe «un año en números» y el sello «En Muestre desde».",
+  },
+  {
+    cuando: "2 años",
+    que: "Su precio queda congelado mientras siga con nosotros.",
+  },
 ];
 
 const nuncaHacemos = [
@@ -77,15 +116,30 @@ const preguntas = [
     respuesta:
       "Para negocios independientes de Pereira y Dosquebradas: construcción y oficios, ferreterías, hoteles y restaurantes, limpieza y mantenimiento, contadores y abogados, y comercio.",
   },
-  { pregunta: "¿Y si quiero cancelar?", respuesta: "Cancela con un mensaje, sin multa ni trucos. También puede pausar de uno a tres meses." },
+  {
+    pregunta: "¿Y si quiero cancelar?",
+    respuesta: "Cancela con un mensaje, sin multa ni trucos. También puede pausar de uno a tres meses.",
+  },
 ];
 
 const plataformas = ["Google", "Bing", "Apple Maps", "Asistentes de IA", "Tejido, la red de Muestre"];
-const opcionesSector = SECTORES.map((s) => ({ slug: s.slug, nombre: s.nombre }));
+const opcionesSector = SECTORES.map((s) => ({
+  slug: s.slug,
+  nombre: s.nombre,
+}));
 
 function Icono({ d, className = "size-5" }: { d: string; className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={d} />
     </svg>
   );
@@ -113,7 +167,8 @@ export default function Inicio() {
             Que a su negocio lo encuentren, le crean y le compren.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-gris">
-            Ponemos su negocio a la vista en Google, Bing, Apple Maps y los asistentes de IA, con datos correctos y verificados. Usted atiende; nosotros hacemos el trabajo y el día 3 de cada mes le mostramos qué pasó.
+            Ponemos su negocio a la vista en Google, Bing, Apple Maps y los asistentes de IA, con datos correctos y verificados. Usted
+            atiende; nosotros hacemos el trabajo y el día 3 de cada mes le mostramos qué pasó.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="#diagnostico" className="boton px-6 text-base">
@@ -124,33 +179,12 @@ export default function Inicio() {
               o registre su negocio gratis
             </Link>
           </div>
-          <p className="mt-6 text-sm text-gris">Sin tarjeta. Nunca le pedimos su contraseña. Usted sigue siendo el dueño de sus perfiles.</p>
+          <p className="mt-6 text-sm text-gris">
+            Sin tarjeta. Nunca le pedimos su contraseña. Usted sigue siendo el dueño de sus perfiles.
+          </p>
         </div>
 
-        <div className="relative">
-          <Ilustracion nombre="tienda" className="mx-auto max-w-[560px]" />
-          <div
-            suppressHydrationWarning
-            className="informe relative mx-auto -mt-6 w-[min(100%,300px)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/5 sm:absolute sm:-bottom-10 sm:left-0 sm:mt-0 sm:w-[270px]"
-          >
-            <p className="text-xs font-semibold text-verde">Informe del día 3 · por WhatsApp</p>
-            <dl className="mt-3 space-y-2.5 text-sm">
-              {[
-                { que: "Lo vieron", ancho: "w-[86%]" },
-                { que: "Le escribieron", ancho: "w-[52%]" },
-                { que: "Pidieron cómo llegar", ancho: "w-[34%]" },
-              ].map((m) => (
-                <div key={m.que}>
-                  <dt className="text-gris">{m.que}</dt>
-                  <dd className="mt-1 h-2 rounded-full bg-slate-100">
-                    <span className={`barra block h-2 rounded-full bg-azul ${m.ancho}`} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-xs text-gris">Ejemplo. Cada negocio recibe sus propias cifras, con una captura.</p>
-          </div>
-        </div>
+        <Ilustracion nombre="tienda" className="mx-auto w-full max-w-[600px]" />
       </section>
 
       {/* 2. Dónde lo ponemos */}
@@ -170,23 +204,47 @@ export default function Inicio() {
         <div>
           <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">Empieza con una pregunta: ¿qué dice la IA de su negocio?</h2>
           <p className="mt-4 max-w-lg text-lg text-gris">
-            Les preguntamos a los asistentes de IA y a los mapas por su negocio y le contamos por WhatsApp qué está bien, qué está mal y qué falta. Gratis y sin compromiso.
+            Les preguntamos a los asistentes de IA y a los mapas por su negocio y le contamos por WhatsApp qué está bien, qué está mal y qué
+            falta. Gratis y sin compromiso.
           </p>
           <Ilustracion nombre="cafe" className="mt-10 max-w-[420px]" />
         </div>
-        <ol className="self-center border-t border-slate-200">
-          {pasos.map((p, i) => (
-            <li key={p.titulo} className="grid grid-cols-[3.5rem_1fr] gap-2 border-b border-slate-200 py-7">
-              <span aria-hidden="true" className="font-titulo text-2xl font-extrabold text-azul/80">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3 className="text-xl font-bold text-tinta">{p.titulo}</h3>
-                <p className="mt-1.5 text-gris">{p.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="self-center">
+          <ol className="border-t border-slate-200">
+            {pasos.map((p, i) => (
+              <li key={p.titulo} className="grid grid-cols-[3.5rem_1fr] gap-2 border-b border-slate-200 py-7">
+                <span aria-hidden="true" className="font-titulo text-2xl font-extrabold text-azul/80">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="text-xl font-bold text-tinta">{p.titulo}</h3>
+                  <p className="mt-1.5 text-gris">{p.texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div
+            suppressHydrationWarning
+            className="informe mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:ml-14"
+          >
+            <p className="text-xs font-semibold text-verde">Así se ve su informe del día 3 · por WhatsApp</p>
+            <dl className="mt-3 space-y-2.5 text-sm">
+              {[
+                { que: "Lo vieron", ancho: "w-[86%]" },
+                { que: "Le escribieron", ancho: "w-[52%]" },
+                { que: "Pidieron cómo llegar", ancho: "w-[34%]" },
+              ].map((m) => (
+                <div key={m.que}>
+                  <dt className="text-gris">{m.que}</dt>
+                  <dd className="mt-1 h-2 rounded-full bg-slate-100">
+                    <span className={`barra block h-2 rounded-full bg-azul ${m.ancho}`} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-gris">Ejemplo. Cada negocio recibe sus propias cifras, con una captura.</p>
+          </div>
+        </div>
       </section>
 
       {/* 4. Lo que hacemos */}
@@ -221,19 +279,31 @@ export default function Inicio() {
               El hotel necesita mantenimiento. El contratista necesita contador. Los dos están en Pereira.
             </h2>
             <p className="mt-5 text-lg text-blue-100">
-              Pida lo que necesita y reciba cotizaciones de negocios verificados de la ciudad. Tejido los conecta; el negocio lo cierran ustedes, sin comisión.
+              Pida lo que necesita y reciba cotizaciones de negocios verificados de la ciudad. Tejido los conecta; el negocio lo cierran
+              ustedes, sin comisión.
             </p>
             <ul className="mt-6 space-y-2 text-blue-100">
-              {["El orden en Tejido no se compra.", "Muestre no maneja la plata de nadie.", "Solo negocios verificados, con su autorización."].map((t) => (
+              {[
+                "El orden en Tejido no se compra.",
+                "Muestre no maneja la plata de nadie.",
+                "Solo negocios verificados, con su autorización.",
+              ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <span aria-hidden="true" className="text-amber-300">—</span>
+                  <span aria-hidden="true" className="text-amber-300">
+                    —
+                  </span>
                   {t}
                 </li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/tejido" className="boton">Conocer Tejido</Link>
-              <Link href="/negocios" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10">
+              <Link href="/tejido" className="boton">
+                Conocer Tejido
+              </Link>
+              <Link
+                href="/negocios"
+                className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10"
+              >
                 Ver negocios en Muestre
               </Link>
             </div>
@@ -242,7 +312,10 @@ export default function Inicio() {
             <div className="rounded-3xl bg-white/[0.06] p-2 ring-1 ring-white/10">
               <Ilustracion nombre="hotel" className="mx-auto max-w-[420px] opacity-90" />
             </div>
-            <div suppressHydrationWarning className="chat relative -mt-10 ml-auto max-w-md rounded-3xl bg-slate-100 p-5 text-sm text-tinta shadow-2xl shadow-black/20">
+            <div
+              suppressHydrationWarning
+              className="chat relative -mt-10 ml-auto max-w-md rounded-3xl bg-slate-100 p-5 text-sm text-tinta shadow-2xl shadow-black/20"
+            >
               <p className="mensaje text-center text-xs font-semibold text-gris">Ejemplo de conversación</p>
               <p className="mensaje mt-3 ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-green-100 px-4 py-3">
                 Hola. Somos un hotel en el centro. Necesitamos mantenimiento de aires acondicionados para 14 habitaciones esta semana.
@@ -254,8 +327,7 @@ export default function Inicio() {
                 <p className="font-semibold">Cotización de un negocio verificado</p>
                 <p className="mt-1 flex items-center gap-2 text-gris">
                   <span className="inline-block h-2 w-14 rounded bg-slate-200" aria-hidden="true" />
-                  <span className="sr-only">Valor y fecha de entrega</span>·
-                  <span className="sello bg-green-50 text-verde">Verificado</span>
+                  <span className="sr-only">Valor y fecha de entrega</span>·<span className="sello bg-green-50 text-verde">Verificado</span>
                 </p>
               </div>
             </div>
@@ -269,10 +341,13 @@ export default function Inicio() {
           <div>
             <h2 className="text-3xl font-extrabold sm:text-4xl">Planes claros, sin letra pequeña</h2>
             <p className="mt-3 max-w-xl text-gris">
-              Precios con IVA incluido. Pagando el año, son 12 meses por el precio de 10. Puede pausar de uno a tres meses o cancelar cuando quiera.
+              Precios con IVA incluido. Pagando el año, son 12 meses por el precio de 10. Puede pausar de uno a tres meses o cancelar cuando
+              quiera.
             </p>
           </div>
-          <Link href="/planes" className="font-semibold">Comparar todo lo que incluye</Link>
+          <Link href="/planes" className="font-semibold">
+            Comparar todo lo que incluye
+          </Link>
         </div>
         <ul className="mt-10 grid overflow-hidden rounded-3xl border border-slate-200 bg-white sm:grid-cols-2 lg:grid-cols-4">
           {PLANES.map((p) => (
@@ -309,7 +384,8 @@ export default function Inicio() {
           ))}
         </ul>
         <p className="mt-5 text-sm text-gris">
-          ¿Necesita página web? Desde {pesos(SITIO_WEB.montajeDesde)} hasta {pesos(SITIO_WEB.montajeHasta)}, más {pesos(SITIO_WEB.mes)} al mes de mantenimiento.
+          ¿Necesita página web? Desde {pesos(SITIO_WEB.montajeDesde)} hasta {pesos(SITIO_WEB.montajeHasta)}, más {pesos(SITIO_WEB.mes)} al
+          mes de mantenimiento.
         </p>
       </section>
 
@@ -333,7 +409,10 @@ export default function Inicio() {
       </section>
 
       {/* 8. Fundadores y diagnóstico */}
-      <section id="fundadores" className="mx-auto grid max-w-6xl scroll-mt-20 items-start gap-12 px-4 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28">
+      <section
+        id="fundadores"
+        className="mx-auto grid max-w-6xl scroll-mt-20 items-start gap-12 px-4 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28"
+      >
         <div>
           <p className="text-sm font-semibold text-amber-800">Fundadores 2027 · 60 cupos en tres grupos de 20</p>
           <h2 className="mt-3 text-3xl font-extrabold leading-tight text-tinta sm:text-[2.6rem]">
@@ -343,7 +422,10 @@ export default function Inicio() {
           <ul id="sectores" className="mt-4 flex scroll-mt-20 flex-wrap gap-2">
             {SECTORES.map((s) => (
               <li key={s.slug}>
-                <Link href={rutaSector(s)} className="inline-block rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-tinta no-underline hover:border-azul hover:text-azul">
+                <Link
+                  href={rutaSector(s)}
+                  className="inline-block rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-tinta no-underline hover:border-azul hover:text-azul"
+                >
                   {s.nombre}
                 </Link>
               </li>
@@ -379,7 +461,10 @@ export default function Inicio() {
             <p className="mt-3 text-lg text-slate-300">
               Con el plan Reactivación, su entidad lleva negocios a internet y recibe indicadores que puede reportar.
             </p>
-            <Link href="#diagnostico" className="mt-7 inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10">
+            <Link
+              href="#diagnostico"
+              className="mt-7 inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10"
+            >
               Pedir una reunión
             </Link>
           </div>
@@ -390,7 +475,10 @@ export default function Inicio() {
               ["Cotizaciones en Tejido", "entre negocios de la región"],
               ["Informe mensual", "listo para su reporte"],
             ].map(([t, d]) => (
-              <div key={t} className="border-white/10 p-6 [&:nth-child(n+2)]:border-t sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(even)]:border-l">
+              <div
+                key={t}
+                className="border-white/10 p-6 [&:nth-child(n+2)]:border-t sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(even)]:border-l"
+              >
                 <dt className="font-semibold text-white">{t}</dt>
                 <dd className="mt-1 text-sm text-slate-400">{d}</dd>
               </div>
@@ -420,7 +508,10 @@ export default function Inicio() {
               <details key={q.pregunta} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold text-tinta [&::-webkit-details-marker]:hidden">
                   {q.pregunta}
-                  <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition-transform duration-200 group-open:rotate-45">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition-transform duration-200 group-open:rotate-45"
+                  >
                     <Icono d="M12 5v14M5 12h14" className="size-4" />
                   </span>
                 </summary>
