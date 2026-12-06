@@ -81,7 +81,8 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
       </nav>
       <h1 className="mt-3 text-3xl font-extrabold">Negocios registrados</h1>
       <p className="mt-2 text-gris">
-        {negocios.length} {negocios.length === 1 ? "negocio" : "negocios"} · {publicados} publicados · {completos} completos
+        {negocios.length} {negocios.length === 1 ? "negocio" : "negocios"} · {publicados} {publicados === 1 ? "publicado" : "publicados"} · {completos}{" "}
+        {completos === 1 ? "completo" : "completos"}
         {filtro ? ` en ${buscarSector(filtro)!.nombre}` : ""}
       </p>
 
