@@ -31,18 +31,38 @@ const etapas = [
   },
 ];
 
+// Las reglas agrupadas por lo que protegen. Cada grupo lleva su ícono (trazos simples, 24 px).
 const reglas = [
-  "Solo participan negocios verificados, con sus datos de pago a nombre de la empresa.",
-  "Cada pedido llega a máximo cinco negocios de la categoría, por turnos, para que nadie reciba mensajes de más.",
-  "Si en 24 horas nadie responde su pedido, le ayudamos a buscar.",
-  "Nadie paga por aparecer primero ni por recibir pedidos.",
-  "Nadie ve sus precios de venta ni sus clientes: las cotizaciones son entre las dos partes.",
-  "Muestre conecta, pero no recibe ni reparte la plata de nadie.",
-  "Usted decide si aparece en Tejido y puede salir cuando quiera.",
-  "Las reseñas entre negocios solo se dejan después de un negocio cerrado.",
-  "Si un negocio le pide pagar a una cuenta nueva, confírmelo por teléfono antes de pagar.",
-  "No prometemos que todo salga más barato: le mostramos el ahorro cuando lo hay, medido.",
+  {
+    titulo: "Quién entra",
+    icono: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4",
+    puntos: [
+      "Solo participan negocios verificados, con sus datos de pago a nombre de la empresa.",
+      "Usted decide si aparece en Tejido y puede salir cuando quiera.",
+      "Las reseñas entre negocios solo se dejan después de un negocio cerrado.",
+    ],
+  },
+  {
+    titulo: "Pedidos justos",
+    icono: "M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3",
+    puntos: [
+      "Cada pedido llega a máximo cinco negocios de la categoría, por turnos, para que nadie reciba mensajes de más.",
+      "Si en 24 horas nadie responde su pedido, le ayudamos a buscar.",
+      "Nadie paga por aparecer primero ni por recibir pedidos.",
+    ],
+  },
+  {
+    titulo: "Sus datos y su plata",
+    icono: "M6 10V8a6 6 0 1112 0v2 M5 10h14v10H5z M12 14v2",
+    puntos: [
+      "Nadie ve sus precios de venta ni sus clientes: las cotizaciones son entre las dos partes.",
+      "Muestre conecta, pero no recibe ni reparte la plata de nadie.",
+      "Si un negocio le pide pagar a una cuenta nueva, confírmelo por teléfono antes de pagar.",
+    ],
+  },
 ];
+
+const promesa = "No prometemos que todo salga más barato: le mostramos el ahorro cuando lo hay, medido.";
 
 const preguntas = [
   {
@@ -126,25 +146,71 @@ export default function Tejido() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-14">
-        <h2 className="text-2xl font-bold">Las reglas de Tejido</h2>
-        <ul className="mt-6 space-y-3">
-          {reglas.map((r) => (
-            <li key={r} className="flex gap-3 rounded-xl bg-white p-4">
-              <span aria-hidden="true" className="font-bold text-verde">✓</span>
-              <span>{r}</span>
-            </li>
+      <section id="reglas" className="mx-auto max-w-5xl px-4 py-14">
+        <p className="sello bg-green-50 text-verde">Así cuidamos la red</p>
+        <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Las reglas de Tejido</h2>
+        <p className="mt-2 max-w-2xl text-gris">Diez reglas que valen igual para todos los negocios, en cualquier plan.</p>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {reglas.map((g, i) => (
+            <section key={g.titulo} aria-labelledby={`regla-${i}`} className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-azul">
+                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={g.icono} />
+                  </svg>
+                </span>
+                <h3 id={`regla-${i}`} className="text-lg font-bold">{g.titulo}</h3>
+              </div>
+              <ul className="mt-4 space-y-3">
+                {g.puntos.map((r) => (
+                  <li key={r} className="flex gap-3 text-tinta">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-verde" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
-        <h2 className="mt-12 text-2xl font-bold">Preguntas sobre Tejido</h2>
-        <dl className="mt-6 space-y-6">
-          {preguntas.map((q) => (
-            <div key={q.pregunta}>
-              <dt className="text-lg font-semibold">{q.pregunta}</dt>
-              <dd className="mt-1 text-gris">{q.respuesta}</dd>
-            </div>
-          ))}
-        </dl>
+        </div>
+        <div className="mt-5 flex items-start gap-4 rounded-2xl bg-azul p-6 text-white">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-ambar">
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 19h16 M7 16v-5 M12 16V7 M17 16v-3" />
+            </svg>
+          </span>
+          <div>
+            <h3 className="text-lg font-bold text-white">Promesas claras</h3>
+            <p className="mt-1 text-white/90">{promesa}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="preguntas" className="bg-white">
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-14 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <h2 className="text-2xl font-bold sm:text-3xl">Preguntas sobre Tejido</h2>
+            <p className="mt-3 text-gris">Lo que más nos preguntan los dueños antes de entrar.</p>
+            <p className="mt-6 text-sm text-gris">¿Tiene otra pregunta? Se la respondemos cuando le hagamos el diagnóstico.</p>
+            <Link href="/#diagnostico" className="enlace-secundario mt-3 w-fit">Pedir mi diagnóstico gratis</Link>
+          </div>
+          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200">
+            {preguntas.map((q, i) => (
+              <details key={q.pregunta} open={i === 0} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-lg font-semibold text-tinta marker:hidden hover:bg-fondo [&::-webkit-details-marker]:hidden">
+                  <span>{q.pregunta}</span>
+                  <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition group-open:rotate-45">
+                    <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                      <path d="M10 4v12M4 10h12" />
+                    </svg>
+                  </span>
+                </summary>
+                <p className="px-5 pb-5 text-gris">{q.respuesta}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
     </>
   );
