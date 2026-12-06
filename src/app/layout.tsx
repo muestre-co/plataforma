@@ -28,17 +28,19 @@ export const viewport: Viewport = {
 };
 
 const MENU = [
+  { ruta: "/#como-funciona", texto: "Cómo funciona" },
   { ruta: "/negocios", texto: "Negocios" },
-  { ruta: "/#sectores", texto: "Sectores" },
   { ruta: "/tejido", texto: "Tejido" },
   { ruta: "/planes", texto: "Planes" },
+  { ruta: "/#fundadores", texto: "Fundadores 2027" },
 ];
 // En el celular "Entrar" va en la fila del menú.
 const MENU_CELULAR = [...MENU, { ruta: "/entrar", texto: "Entrar" }];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={SITIO.idioma}>
+    // suppressHydrationWarning: un script de la página principal le agrega la clase "anima".
+    <html lang={SITIO.idioma} suppressHydrationWarning>
       <body className="min-h-dvh flex flex-col">
         <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
           Ir al contenido
@@ -68,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Link>
             </div>
           </nav>
-          <ul className="flex justify-center gap-6 border-t border-slate-100 py-2 text-sm font-semibold sm:hidden">
+          <ul className="flex gap-5 overflow-x-auto whitespace-nowrap border-t border-slate-100 py-1 text-sm font-semibold [scrollbar-width:none] sm:hidden">
             {MENU_CELULAR.map((m) => (
               <li key={m.ruta}>
                 <Link href={m.ruta} className="inline-flex min-h-11 items-center text-tinta no-underline">
