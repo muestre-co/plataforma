@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { buscarNegocio, listarNegocios, perfilCompleto, rutaNegocio } from "@/lib/negocios";
 import { schemaMigas, schemaNegocio, schemaPreguntas } from "@/lib/schema";
 import { JsonLd } from "@/components/JsonLd";
+import { ES_SITIO_PRINCIPAL } from "@/lib/sitio";
 
 type Params = { ciudad: string; categoria: string; negocio: string };
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     description: n.resumen,
     alternates: { canonical: rutaNegocio(n) },
     // Perfiles de ejemplo o incompletos quedan fuera del índice (regla 4).
-    robots: perfilCompleto(n) ? { index: true, follow: true } : { index: false, follow: true },
+    robots: ES_SITIO_PRINCIPAL && perfilCompleto(n) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title: n.nombre, description: n.resumen, url: rutaNegocio(n), type: "website" },
   };
 }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { urlAbsoluta } from "@/lib/sitio";
+import { ES_SITIO_PRINCIPAL, urlAbsoluta } from "@/lib/sitio";
 
 // Puertas abiertas a buscadores y a rastreadores de IA (regla 5 de la arquitectura).
 // Los de entrenamiento también están permitidos; la decisión se puede revisar.
@@ -23,6 +23,7 @@ const RASTREADORES_IA = [
 const PRIVADAS = ["/panel", "/entrar", "/reclamar", "/auth/", "/salir", "/api/"];
 
 export default function robots(): MetadataRoute.Robots {
+  if (!ES_SITIO_PRINCIPAL) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: PRIVADAS },

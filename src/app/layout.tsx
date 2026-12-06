@@ -3,7 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import Link from "next/link";
-import { SITIO } from "@/lib/sitio";
+import { ES_SITIO_PRINCIPAL, SITIO } from "@/lib/sitio";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaOrganizacion } from "@/lib/schema";
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   description: SITIO.descripcion,
   openGraph: { siteName: SITIO.nombre, locale: "es_CO", type: "website" },
   alternates: { canonical: "/" },
+  // Fuera del dominio definitivo, ninguna página se indexa.
+  ...(ES_SITIO_PRINCIPAL ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {

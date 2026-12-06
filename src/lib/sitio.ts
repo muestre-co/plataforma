@@ -14,3 +14,7 @@ export const SITIO = {
 export function urlAbsoluta(ruta: string): string {
   return `${SITIO.url}${ruta.startsWith("/") ? ruta : `/${ruta}`}`;
 }
+
+// Solo el dominio definitivo se deja indexar. Las direcciones de prueba (localhost,
+// plataforma.lizdeangel2.workers.dev, vistas previas) no deben competir en Google con él.
+export const ES_SITIO_PRINCIPAL = /^https:\/\/(www\.)?muestre\.com\.co$/.test(SITIO.url);
