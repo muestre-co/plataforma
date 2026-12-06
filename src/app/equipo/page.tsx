@@ -65,7 +65,10 @@ export default async function Equipo() {
           <h1 className="text-3xl font-extrabold">Panel del equipo</h1>
           <p className="mt-1 text-sm text-gris">Hola, {persona.nombre}. Lo que espera revisión, del más antiguo al más reciente.</p>
         </div>
-        <Link href="/panel" className="enlace-secundario">Mi panel</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/equipo/negocios" className="enlace-secundario">Negocios registrados</Link>
+          <Link href="/panel" className="enlace-secundario">Mi panel</Link>
+        </div>
       </div>
 
       <h2 className="mt-10 text-2xl font-bold">

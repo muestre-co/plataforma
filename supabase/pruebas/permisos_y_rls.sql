@@ -311,3 +311,14 @@ select equipo_rechazar_reclamo((select id from reclamos where nombre_negocio = '
 select set_config('request.jwt.claim.sub','55555555-5555-5555-5555-555555555555',false);
 select pg_temp.debe((select nota_revision from reclamos where nombre_negocio = 'Taller Falso') = 'El número no es del negocio', 'quien pidió ve el motivo del rechazo');
 reset role;
+
+-- El equipo ve todos los negocios y sus miembros; una persona común no.
+update negocios set retirado = true where nombre = 'Hotel Centro';
+set role authenticated;
+select set_config('request.jwt.claim.sub','99999999-9999-9999-9999-999999999999',false);
+select pg_temp.debe((select count(*) from negocios where nombre = 'Hotel Centro') = 1, 'el equipo ve negocios retirados');
+select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id where n.nombre = 'Hotel Centro') = 1, 'el equipo ve quién administra cada negocio');
+select set_config('request.jwt.claim.sub','77777777-7777-7777-7777-777777777777',false);
+select pg_temp.no_ve('select 1 from negocios where nombre = ''Hotel Centro''', 'una persona común no ve negocios retirados ajenos');
+select pg_temp.no_ve('select 1 from miembros m join negocios n on n.id = m.negocio_id where n.nombre = ''Hotel Centro''', 'una persona común no ve los miembros de otros negocios');
+reset role;
