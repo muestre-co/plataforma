@@ -50,12 +50,13 @@ function estado(n: Fila): { texto: string; clase: string } {
     : { texto: `Publicado, le falta: ${falta.join(", ")}`, clase: "bg-amber-50 text-tinta" };
 }
 
-export default async function NegociosRegistrados({ searchParams }: { searchParams: Promise<{ sector?: string }> }) {
+export default async function NegociosRegistrados({ searchParams }: { searchParams: Promise<{ sector?: string; vista?: string }> }) {
   await connection();
   if (!supabaseConfigurado()) notFound();
   if (!(await usuarioActual())) redirect("/entrar?siguiente=/equipo/negocios");
   if (!(await personaDelEquipo())) notFound();
-  const { sector } = await searchParams;
+  const { sector, vista } = await searchParams;
+  const enTabla = vista === "tabla";
   const filtro = sector && buscarSector(sector) ? sector : "";
 
   const supabase = (await clienteSupabase())!;
@@ -96,11 +97,87 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
             ))}
           </select>
         </div>
+        {enTabla && <input type="hidden" name="vista" value="tabla" />}
         <button type="submit" className="enlace-secundario">Filtrar</button>
+        <div className="ml-auto flex rounded-xl border border-slate-300 bg-white p-1 text-sm" role="group" aria-label="Cómo ver la lista">
+          <Link
+            href={`/equipo/negocios${filtro ? `?sector=${filtro}` : ""}`}
+            aria-current={!enTabla ? "page" : undefined}
+            className={`rounded-lg px-3 py-1.5 font-semibold no-underline ${!enTabla ? "bg-azul text-white" : "text-gris"}`}
+          >
+            Tarjetas
+          </Link>
+          <Link
+            href={`/equipo/negocios?vista=tabla${filtro ? `&sector=${filtro}` : ""}`}
+            aria-current={enTabla ? "page" : undefined}
+            className={`rounded-lg px-3 py-1.5 font-semibold no-underline ${enTabla ? "bg-azul text-white" : "text-gris"}`}
+          >
+            Tabla
+          </Link>
+        </div>
       </form>
 
       {negocios.length === 0 ? (
         <p className="mt-6 rounded-xl bg-white p-4 text-gris">Todavía no hay negocios{filtro ? " en este sector" : ""}.</p>
+      ) : !enTabla ? (
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {negocios.map((n) => {
+            const e = estado(n);
+            const publico = n.autorizado && !n.retirado;
+            const ruta = `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`;
+            const semana = (n.horarios ?? []).find((h) => h.dias.includes("Monday"));
+            return (
+              <li key={n.id} className="relative flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-azul hover:shadow-md">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="sello bg-slate-100 text-gris">{buscarSector(n.categoria_slug)?.nombre ?? n.categoria_slug}</span>
+                  {n.verificado && <span className="sello bg-green-50 text-verde">Verificado</span>}
+                </div>
+                <h2 className="mt-3 text-lg font-bold">
+                  {publico ? (
+                    <Link href={ruta} className="text-azul no-underline after:absolute after:inset-0 after:content-['']">
+                      {n.nombre}
+                    </Link>
+                  ) : (
+                    n.nombre
+                  )}
+                </h2>
+                <p className="mt-1 line-clamp-3 text-sm text-gris">{n.resumen || "Todavía sin descripción."}</p>
+                {n.servicios?.length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {n.servicios.slice(0, 3).map((sv) => (
+                      <li key={sv} className="rounded-md bg-fondo px-2 py-0.5 text-xs text-tinta">{sv}</li>
+                    ))}
+                    {n.servicios.length > 3 && <li className="px-1 text-xs text-gris">+{n.servicios.length - 3}</li>}
+                  </ul>
+                )}
+                <dl className="mt-4 space-y-1 text-sm">
+                  <div className="flex gap-2">
+                    <dt className="sr-only">Dónde</dt>
+                    <dd>{[n.direccion?.barrio, n.ciudad_slug === "dosquebradas" ? "Dosquebradas" : "Pereira"].filter(Boolean).join(", ")}</dd>
+                  </div>
+                  {semana && (
+                    <div className="flex gap-2">
+                      <dt className="sr-only">Horario entre semana</dt>
+                      <dd className="text-gris">Lunes a viernes, {semana.abre} a {semana.cierra}</dd>
+                    </div>
+                  )}
+                  {n.telefono && (
+                    <div className="flex gap-2">
+                      <dt className="sr-only">Teléfono</dt>
+                      <dd className="text-gris">{celularLegible(n.telefono)}</dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                  <span className={`rounded-lg px-2 py-1 text-xs font-semibold ${e.clase}`}>{e.texto}</span>
+                  {publico && (
+                    <span aria-hidden="true" className="text-sm font-semibold text-azul">Ver perfil →</span>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
