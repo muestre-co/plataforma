@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { buscarSector } from "@/lib/sectores";
+import { personaDelEquipo } from "@/lib/equipo";
 
 export const metadata: Metadata = { title: "Su panel", robots: { index: false, follow: false } };
 
@@ -34,9 +35,10 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const { solicitud } = await searchParams;
   const supabase = (await clienteSupabase())!;
 
-  const [{ data: miembros }, { data: reclamos }] = await Promise.all([
+  const [{ data: miembros }, { data: reclamos }, equipo] = await Promise.all([
     supabase.from("miembros").select("rol, negocios(id, nombre, categoria_slug, verificado, plan)").eq("usuario_id", usuario.id),
-    supabase.from("reclamos").select("id, nombre_negocio, estado, creado, nota_revision").order("creado", { ascending: false }),
+    supabase.from("reclamos").select("id, nombre_negocio, estado, creado, nota_revision").eq("usuario_id", usuario.id).order("creado", { ascending: false }),
+    personaDelEquipo(),
   ]);
   const negocios = ((miembros ?? []) as unknown as Miembro[]).filter((m) => m.negocios);
   const solicitudes = ((reclamos ?? []) as Reclamo[]).filter((r) => r.estado !== "aprobado");
@@ -48,9 +50,12 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <h1 className="text-3xl font-extrabold">Su panel</h1>
           <p className="mt-1 text-sm text-gris">Entró como {usuario.correo}</p>
         </div>
-        <form action="/salir" method="post">
-          <button type="submit" className="enlace-secundario">Salir</button>
-        </form>
+        <div className="flex flex-wrap gap-3">
+          {equipo && <Link href="/equipo" className="enlace-secundario">Panel del equipo</Link>}
+          <form action="/salir" method="post">
+            <button type="submit" className="enlace-secundario">Salir</button>
+          </form>
+        </div>
       </div>
 
       {solicitud === "enviada" && (

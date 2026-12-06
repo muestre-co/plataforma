@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const conSesion = Boolean(data?.claims?.sub);
   const ruta = request.nextUrl.pathname;
-  const privada = ruta.startsWith("/panel") || ruta.startsWith("/reclamar");
+  const privada = ruta.startsWith("/panel") || ruta.startsWith("/reclamar") || ruta.startsWith("/equipo");
 
   if (privada && !conSesion) {
     const url = request.nextUrl.clone();
@@ -48,5 +48,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/panel/:path*", "/reclamar/:path*", "/entrar", "/auth/:path*"],
+  matcher: ["/", "/panel/:path*", "/equipo/:path*", "/reclamar/:path*", "/entrar", "/auth/:path*"],
 };

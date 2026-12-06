@@ -20,7 +20,7 @@ const RASTREADORES_IA = [
 ];
 
 // Páginas de cuenta: no tienen nada que indexar.
-const PRIVADAS = ["/panel", "/entrar", "/reclamar", "/auth/", "/salir", "/api/"];
+const PRIVADAS = ["/panel", "/equipo", "/entrar", "/reclamar", "/auth/", "/salir", "/api/"];
 
 export default function robots(): MetadataRoute.Robots {
   if (!ES_SITIO_PRINCIPAL) return { rules: [{ userAgent: "*", disallow: "/" }] };
