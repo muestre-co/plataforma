@@ -2,11 +2,22 @@
 
 import { useActionState } from "react";
 import { type EstadoEdicion, guardarPerfil } from "./acciones";
+import { FRANJAS, franjaDe } from "@/lib/horario";
+import type { Horario } from "@/lib/negocios-tipos";
 
 const campo =
   "mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-tinta focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/30";
 
-type Perfil = { id: string; resumen: string; servicios: string[]; zona_servicio: string[]; telefono: string | null; whatsapp: string | null };
+type Perfil = {
+  id: string;
+  resumen: string;
+  servicios: string[];
+  zona_servicio: string[];
+  telefono: string | null;
+  whatsapp: string | null;
+  horarios: Horario[];
+  direccion: { calle?: string; barrio?: string; municipio?: string } | null;
+};
 
 function local(e164: string | null) {
   return e164 ? e164.replace(/^\+57/, "") : "";
@@ -39,6 +50,43 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" defaultValue={local(perfil.whatsapp)} className={campo} />
         </div>
       </div>
+      <fieldset className="grid gap-5 sm:grid-cols-3">
+        <legend className="mb-1 font-semibold">Dirección</legend>
+        <div className="sm:col-span-3">
+          <label htmlFor="calle" className="text-sm">Calle o carrera y número</label>
+          <input id="calle" name="calle" defaultValue={perfil.direccion?.calle ?? ""} placeholder="Carrera 8 # 20-15, local 2" autoComplete="street-address" className={campo} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="barrio" className="text-sm">Barrio</label>
+          <input id="barrio" name="barrio" defaultValue={perfil.direccion?.barrio ?? ""} className={campo} />
+        </div>
+        <div>
+          <label htmlFor="municipio" className="text-sm">Municipio</label>
+          <input id="municipio" name="municipio" defaultValue={perfil.direccion?.municipio ?? "Pereira"} className={campo} />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="font-semibold">Horario</legend>
+        <p className="mt-1 text-sm text-gris">Marque los días que abre y escriba la hora de abrir y de cerrar.</p>
+        <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
+          {FRANJAS.map((f) => {
+            const h = franjaDe(perfil.horarios, f.dias);
+            return (
+              <div key={f.clave} className="flex flex-wrap items-center gap-3 p-3">
+                <label className="flex w-40 items-center gap-2 font-medium">
+                  <input type="checkbox" name={`${f.clave}_abre_check`} value="si" defaultChecked={Boolean(h)} className="size-5 accent-[#1e3a8a]" />
+                  {f.nombre}
+                </label>
+                <label className="sr-only" htmlFor={`${f.clave}_abre`}>{f.nombre}: abre</label>
+                <input id={`${f.clave}_abre`} name={`${f.clave}_abre`} type="time" defaultValue={h?.abre ?? "08:00"} className="rounded-lg border border-slate-300 px-2 py-2" />
+                <span aria-hidden="true" className="text-gris">a</span>
+                <label className="sr-only" htmlFor={`${f.clave}_cierra`}>{f.nombre}: cierra</label>
+                <input id={`${f.clave}_cierra`} name={`${f.clave}_cierra`} type="time" defaultValue={h?.cierra ?? "18:00"} className="rounded-lg border border-slate-300 px-2 py-2" />
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className="boton" disabled={enviando}>{enviando ? "Guardando…" : "Guardar cambios"}</button>
         {estado.mensaje && (

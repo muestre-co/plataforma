@@ -3,6 +3,9 @@ import { listarNegocios, perfilCompleto, rutaNegocio } from "@/lib/negocios";
 import { urlAbsoluta } from "@/lib/sitio";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 
+// Se arma en cada visita, para que entren los perfiles que se completan en el día.
+export const dynamic = "force-dynamic";
+
 // Solo entran al mapa del sitio los perfiles completos y autorizados.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const negocios = (await listarNegocios()).filter(perfilCompleto);

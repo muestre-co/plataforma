@@ -1,0 +1,49 @@
+// Tipos de un perfil de negocio (sin código de servidor: los usan también los formularios).
+
+export type DiaSemana =
+  | "Monday"
+  | "Tuesday"
+  | "Wednesday"
+  | "Thursday"
+  | "Friday"
+  | "Saturday"
+  | "Sunday";
+
+export interface Horario {
+  dias: DiaSemana[];
+  abre: string; // "08:00"
+  cierra: string; // "18:00"
+}
+
+export interface Categoria {
+  slug: string;
+  nombre: string;
+  // Subtipo de schema.org más específico que aplique (p. ej. "Electrician", "HardwareStore").
+  tipoSchema: string;
+}
+
+export interface Negocio {
+  id?: string; // los de Supabase
+  slug: string;
+  ciudad: { slug: string; nombre: string; departamento: string };
+  categoria: Categoria;
+  nombre: string;
+  // Primera línea del perfil: qué hace, dónde y para quién.
+  resumen: string;
+  servicios: string[];
+  direccion: { calle: string; barrio?: string; codigoPostal?: string };
+  telefono?: string; // formato E.164: +57...
+  whatsapp?: string; // formato E.164
+  horarios: Horario[];
+  geo?: { lat: number; lng: number };
+  zonaServicio: string[];
+  enlaces: string[]; // Perfil de Google, Apple, redes: van en sameAs
+  preguntas: { pregunta: string; respuesta: string }[];
+  actualizado: string; // AAAA-MM-DD
+  verificado: boolean;
+  // Autorización firmada del dueño (regla 1). Sin ella el perfil no se publica.
+  autorizado: boolean;
+  // Perfil de ejemplo: nunca se indexa.
+  demo?: boolean;
+}
+

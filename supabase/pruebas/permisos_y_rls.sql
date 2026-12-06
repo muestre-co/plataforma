@@ -225,6 +225,14 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-4444-444444444444',false);
 select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id where n.slug = 'aseo-brillante') = 1, 'tras la aprobación la persona es dueña de su negocio');
 update negocios set resumen = 'Aseo para oficinas y hoteles' where slug = 'aseo-brillante';
+update negocios set
+  horarios = '[{"dias":["Monday","Tuesday","Wednesday","Thursday","Friday"],"abre":"07:00","cierra":"17:00"}]'::jsonb,
+  direccion = '{"calle":"Calle 1 # 2-3","barrio":"Centro","municipio":"Pereira"}'::jsonb
+where slug = 'aseo-brillante';
+reset role;
+select pg_temp.debe((select horarios->0->>'abre' = '07:00' and direccion->>'barrio' = 'Centro' from negocios where slug = 'aseo-brillante'), 'la dueña guarda horario y dirección');
+set role anon;
+select pg_temp.debe((select count(*) from negocios where slug = 'aseo-brillante') = 1, 'el perfil aprobado ya es público');
 reset role;
 select pg_temp.debe((select resumen from negocios where slug = 'aseo-brillante') = 'Aseo para oficinas y hoteles', 'la nueva dueña edita su perfil');
 

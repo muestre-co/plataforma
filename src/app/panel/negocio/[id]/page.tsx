@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { FormularioPerfil } from "./FormularioPerfil";
+import { faltantesPerfil } from "@/lib/negocios";
+import type { Horario } from "@/lib/negocios-tipos";
 
 export const metadata: Metadata = { title: "Editar perfil", robots: { index: false, follow: false } };
 
@@ -16,12 +18,37 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   // Solo si la persona es miembro: la consulta pasa por miembros, que la seguridad por fila filtra.
   const { data } = await supabase
     .from("miembros")
-    .select("negocios(id, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, verificado, autorizado)")
+    .select("negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado)")
     .eq("usuario_id", usuario.id)
     .eq("negocio_id", id)
     .maybeSingle();
-  const n = (data as unknown as { negocios: { id: string; nombre: string; resumen: string; servicios: string[]; zona_servicio: string[]; telefono: string | null; whatsapp: string | null; verificado: boolean } | null } | null)?.negocios;
-  if (!n) notFound();
+  type Fila = {
+    id: string;
+    slug: string;
+    ciudad_slug: string;
+    categoria_slug: string;
+    nombre: string;
+    resumen: string;
+    servicios: string[];
+    zona_servicio: string[];
+    telefono: string | null;
+    whatsapp: string | null;
+    horarios: Horario[] | null;
+    direccion: { calle?: string; barrio?: string; municipio?: string } | null;
+    verificado: boolean;
+    autorizado: boolean;
+  };
+  const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;
+  if (!fila) notFound();
+  const n = { ...fila, horarios: fila.horarios ?? [] };
+  const ruta = `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`;
+  const falta = faltantesPerfil({
+    resumen: n.resumen ?? "",
+    servicios: n.servicios ?? [],
+    horarios: n.horarios,
+    telefono: n.telefono ?? undefined,
+    direccion: { calle: n.direccion?.calle ?? "" },
+  });
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-12">
@@ -30,7 +57,17 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
       <p className="mt-2 text-gris">
         {n.verificado ? "Perfil verificado." : "El sello Verificado aparece cuando confirmamos el NIT."} El nombre, el NIT y el plan los cambia el equipo de Muestre: escríbanos si hay que corregirlos.
       </p>
-      <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {n.autorizado && (
+          <Link href={ruta} className="enlace-secundario">Ver mi perfil público</Link>
+        )}
+        {falta.length === 0 ? (
+          <span className="sello bg-green-50 text-verde">Perfil completo: puede aparecer en Google</span>
+        ) : (
+          <p className="text-sm text-gris">Para que su perfil aparezca en Google le falta: {falta.join(", ")}.</p>
+        )}
+      </div>
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
         <FormularioPerfil perfil={n} />
       </div>
     </section>

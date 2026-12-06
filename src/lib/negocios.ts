@@ -1,51 +1,13 @@
-// Modelo de un perfil de negocio. Hoy los datos viven aquí; después vendrán de Supabase
-// sin cambiar las páginas, porque todas leen a través de estas funciones.
+import "server-only";
+import { clientePublico } from "@/lib/supabase/publico";
+import { buscarSector } from "@/lib/sectores";
 
-export type DiaSemana =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
+// Modelo de un perfil de negocio. Los perfiles reales vienen de Supabase (negocios
+// aprobados en /equipo y completados por su dueño en /panel); el de ejemplo vive aquí.
+// Todas las páginas leen a través de estas funciones.
 
-export interface Horario {
-  dias: DiaSemana[];
-  abre: string; // "08:00"
-  cierra: string; // "18:00"
-}
-
-export interface Categoria {
-  slug: string;
-  nombre: string;
-  // Subtipo de schema.org más específico que aplique (p. ej. "Electrician", "HardwareStore").
-  tipoSchema: string;
-}
-
-export interface Negocio {
-  slug: string;
-  ciudad: { slug: string; nombre: string; departamento: string };
-  categoria: Categoria;
-  nombre: string;
-  // Primera línea del perfil: qué hace, dónde y para quién.
-  resumen: string;
-  servicios: string[];
-  direccion: { calle: string; barrio: string; codigoPostal?: string };
-  telefono: string; // formato E.164: +57...
-  whatsapp?: string; // formato E.164
-  horarios: Horario[];
-  geo: { lat: number; lng: number };
-  zonaServicio: string[];
-  enlaces: string[]; // Perfil de Google, Apple, redes: van en sameAs
-  preguntas: { pregunta: string; respuesta: string }[];
-  actualizado: string; // AAAA-MM-DD
-  verificado: boolean;
-  // Autorización firmada del dueño (regla 1). Sin ella el perfil no se publica.
-  autorizado: boolean;
-  // Perfil de ejemplo: nunca se indexa.
-  demo?: boolean;
-}
+export type { DiaSemana, Horario, Categoria, Negocio } from "./negocios-tipos";
+import type { Horario, Negocio } from "./negocios-tipos";
 
 const NEGOCIOS: Negocio[] = [
   {
@@ -88,6 +50,79 @@ const NEGOCIOS: Negocio[] = [
   },
 ];
 
+// Subtipo de schema.org por sector (el más específico que sirve para todo el sector).
+const TIPO_SCHEMA: Record<string, string> = {
+  "construccion-y-oficios": "HomeAndConstructionBusiness",
+  "ferreterias-y-materiales": "HardwareStore",
+  "hoteles-y-restaurantes": "LocalBusiness",
+  "limpieza-y-mantenimiento": "HomeAndConstructionBusiness",
+  "contadores-y-abogados": "ProfessionalService",
+  "comercio-y-distribucion": "Store",
+};
+
+const CIUDADES: Record<string, { nombre: string; departamento: string }> = {
+  pereira: { nombre: "Pereira", departamento: "Risaralda" },
+  dosquebradas: { nombre: "Dosquebradas", departamento: "Risaralda" },
+};
+
+const DIAS_VALIDOS = new Set(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+
+type Fila = {
+  id: string;
+  slug: string;
+  ciudad_slug: string;
+  categoria_slug: string;
+  nombre: string;
+  resumen: string;
+  servicios: string[];
+  direccion: { calle?: string; barrio?: string; municipio?: string } | null;
+  telefono: string | null;
+  whatsapp: string | null;
+  horarios: Horario[] | null;
+  geo: { lat?: number; lng?: number } | null;
+  zona_servicio: string[];
+  enlaces: string[];
+  preguntas: { pregunta: string; respuesta: string }[] | null;
+  verificado: boolean;
+  autorizado: boolean;
+  actualizado: string;
+};
+
+const CAMPOS =
+  "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, direccion, telefono, whatsapp, horarios, geo, zona_servicio, enlaces, preguntas, verificado, autorizado, actualizado";
+
+function deFila(f: Fila): Negocio {
+  const sector = buscarSector(f.categoria_slug);
+  const ciudad = CIUDADES[f.ciudad_slug] ?? { nombre: f.ciudad_slug, departamento: "Risaralda" };
+  const geo = f.geo && typeof f.geo.lat === "number" && typeof f.geo.lng === "number" ? { lat: f.geo.lat, lng: f.geo.lng } : undefined;
+  return {
+    id: f.id,
+    slug: f.slug,
+    ciudad: { slug: f.ciudad_slug, ...ciudad },
+    categoria: {
+      slug: f.categoria_slug,
+      nombre: sector?.nombre ?? f.categoria_slug,
+      tipoSchema: TIPO_SCHEMA[f.categoria_slug] ?? "LocalBusiness",
+    },
+    nombre: f.nombre,
+    resumen: f.resumen ?? "",
+    servicios: f.servicios ?? [],
+    direccion: { calle: f.direccion?.calle ?? "", barrio: f.direccion?.barrio || undefined },
+    telefono: f.telefono ?? undefined,
+    whatsapp: f.whatsapp ?? undefined,
+    horarios: (f.horarios ?? []).filter(
+      (h) => Array.isArray(h?.dias) && h.dias.every((d) => DIAS_VALIDOS.has(d)) && /^\d{2}:\d{2}$/.test(h.abre) && /^\d{2}:\d{2}$/.test(h.cierra),
+    ),
+    geo,
+    zonaServicio: f.zona_servicio ?? [],
+    enlaces: f.enlaces ?? [],
+    preguntas: (f.preguntas ?? []).filter((q) => q?.pregunta && q?.respuesta),
+    actualizado: String(f.actualizado).slice(0, 10),
+    verificado: f.verificado,
+    autorizado: f.autorizado,
+  };
+}
+
 // Un perfil se puede mostrar si es de ejemplo o si el dueño lo autorizó.
 function visible(n: Negocio): boolean {
   return n.demo === true || n.autorizado;
@@ -101,25 +136,48 @@ export function perfilCompleto(n: Negocio): boolean {
     n.resumen.length >= 60 &&
     n.servicios.length >= 2 &&
     n.horarios.length > 0 &&
-    Boolean(n.telefono)
+    Boolean(n.telefono) &&
+    Boolean(n.direccion.calle)
   );
+}
+
+// Qué le falta a un perfil para estar completo (se le muestra al dueño en su panel).
+export function faltantesPerfil(n: Pick<Negocio, "resumen" | "servicios" | "horarios" | "telefono" | "direccion">): string[] {
+  const falta: string[] = [];
+  if (n.resumen.length < 60) falta.push("una descripción de al menos 60 letras");
+  if (n.servicios.length < 2) falta.push("al menos dos servicios");
+  if (n.horarios.length === 0) falta.push("el horario");
+  if (!n.telefono) falta.push("un teléfono");
+  if (!n.direccion.calle) falta.push("la dirección");
+  return falta;
 }
 
 export async function listarNegocios(): Promise<Negocio[]> {
-  return NEGOCIOS.filter(visible);
+  const supabase = clientePublico();
+  const { data, error } = supabase ? await supabase.from("negocios").select(CAMPOS).limit(5000) : { data: [], error: null };
+  if (error) console.error("[negocios] listar", error.message);
+  return [...NEGOCIOS.filter(visible), ...((data ?? []) as Fila[]).map(deFila).filter(visible)];
 }
 
-export async function buscarNegocio(
-  ciudad: string,
-  categoria: string,
-  slug: string,
-): Promise<Negocio | undefined> {
-  return NEGOCIOS.find(
-    (n) =>
-      visible(n) && n.ciudad.slug === ciudad && n.categoria.slug === categoria && n.slug === slug,
+export async function buscarNegocio(ciudad: string, categoria: string, slug: string): Promise<Negocio | undefined> {
+  const ejemplo = NEGOCIOS.find(
+    (n) => visible(n) && n.ciudad.slug === ciudad && n.categoria.slug === categoria && n.slug === slug,
   );
+  if (ejemplo) return ejemplo;
+  const supabase = clientePublico();
+  if (!supabase || !/^[a-z0-9-]{1,120}$/.test(slug)) return undefined;
+  const { data, error } = await supabase
+    .from("negocios")
+    .select(CAMPOS)
+    .eq("ciudad_slug", ciudad)
+    .eq("categoria_slug", categoria)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) console.error("[negocios] buscar", error.message);
+  const n = data ? deFila(data as Fila) : undefined;
+  return n && visible(n) ? n : undefined;
 }
 
-export function rutaNegocio(n: Negocio): string {
+export function rutaNegocio(n: Pick<Negocio, "ciudad" | "categoria" | "slug">): string {
   return `/${n.ciudad.slug}/${n.categoria.slug}/${n.slug}`;
 }
