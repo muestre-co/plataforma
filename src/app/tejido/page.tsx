@@ -174,17 +174,18 @@ export default function Tejido() {
             </section>
           ))}
         </div>
-        <div className="mt-5 flex items-start gap-4 rounded-2xl bg-azul p-6 text-white">
-          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-ambar">
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 19h16 M7 16v-5 M12 16V7 M17 16v-3" />
-            </svg>
-          </span>
-          <div>
-            <h3 className="text-lg font-bold text-white">Promesas claras</h3>
-            <p className="mt-1 text-white/90">{promesa}</p>
-          </div>
-        </div>
+        <aside
+          aria-labelledby="promesa"
+          className="mt-5 flex items-start gap-3 rounded-r-lg border border-l-[3px] border-slate-200 border-l-azul bg-white px-4 py-3 sm:items-center sm:px-5"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-px size-5 shrink-0 text-azul sm:mt-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 16.5h14 M6 13.5v-4 M10 13.5v-7 M14 13.5v-2.5" />
+          </svg>
+          <p className="text-sm text-gris">
+            <strong id="promesa" className="font-semibold text-tinta">Promesas claras. </strong>
+            {promesa}
+          </p>
+        </aside>
       </section>
 
       <section id="preguntas" className="bg-white">
