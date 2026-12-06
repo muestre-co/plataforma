@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const negocios = (await listarNegocios()).filter(perfilCompleto);
   return [
     { url: urlAbsoluta("/"), changeFrequency: "weekly", priority: 1 },
+    { url: urlAbsoluta("/negocios"), changeFrequency: "daily", priority: 0.9 },
     { url: urlAbsoluta("/planes"), changeFrequency: "monthly", priority: 0.7 },
     { url: urlAbsoluta("/tejido"), changeFrequency: "monthly", priority: 0.7 },
     ...SECTORES.map((s) => ({

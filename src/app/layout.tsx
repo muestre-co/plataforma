@@ -28,6 +28,7 @@ export const viewport: Viewport = {
 };
 
 const MENU = [
+  { ruta: "/negocios", texto: "Negocios" },
   { ruta: "/#sectores", texto: "Sectores" },
   { ruta: "/tejido", texto: "Tejido" },
   { ruta: "/planes", texto: "Planes" },
@@ -104,6 +105,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wide text-white">Muestre</h2>
               <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <Link href="/negocios" className="text-blue-100 no-underline hover:text-white">Negocios en Muestre</Link>
+                </li>
                 <li>
                   <Link href="/tejido" className="text-blue-100 no-underline hover:text-white">Tejido, la red de Muestre</Link>
                 </li>

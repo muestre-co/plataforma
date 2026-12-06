@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { listarNegocios, rutaNegocio } from "@/lib/negocios";
+import { BarraFiltros } from "@/components/directorio/BarraFiltros";
+import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
+import { filtrar, horarioEntreSemana, leerFiltros, nombreMunicipio, type TarjetaNegocio } from "@/lib/directorio";
+
+export const metadata: Metadata = {
+  title: "Negocios de Pereira y Dosquebradas",
+  description:
+    "Directorio de negocios independientes de Pereira y Dosquebradas administrados por sus dueños en Muestre: construcción, ferreterías, hoteles, limpieza, contadores, abogados y comercio.",
+  alternates: { canonical: "/negocios" },
+};
+
+// Se arma en cada visita: un negocio aprobado aparece aquí de inmediato.
+export const dynamic = "force-dynamic";
+
+export default async function Directorio({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const filtros = leerFiltros(await searchParams);
+  const todos: TarjetaNegocio[] = (await listarNegocios())
+    .filter((n) => !n.demo)
+    .map((n) => ({
+      id: n.id ?? n.slug,
+      nombre: n.nombre,
+      sector: n.categoria.slug,
+      sectorNombre: n.categoria.nombre,
+      municipio: n.ciudad.slug,
+      lugar: [n.direccion.barrio, nombreMunicipio(n.ciudad.slug)].filter(Boolean).join(", "),
+      resumen: n.resumen,
+      servicios: n.servicios,
+      horarioSemana: horarioEntreSemana(n.horarios),
+      verificado: n.verificado,
+      ruta: rutaNegocio(n),
+    }));
+  const negocios = filtrar(todos, { ...filtros, estado: "" });
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-10">
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Negocios de Pereira y Dosquebradas</h1>
+      <p className="mt-2 max-w-2xl text-gris">
+        Negocios independientes que administran su propio perfil en Muestre. Busque por nombre o por lo que necesita.
+      </p>
+      <div className="mt-6">
+        <BarraFiltros base="/negocios" filtros={{ ...filtros, estado: "" }} total={negocios.length} />
+      </div>
+      {negocios.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="font-semibold">No encontramos negocios con esos filtros.</p>
+          <p className="mt-1 text-sm text-gris">
+            Pruebe con otra palabra o <Link href="/negocios">vea todos</Link>. ¿Tiene un negocio?{" "}
+            <Link href="/reclamar">Regístrelo gratis</Link>.
+          </p>
+        </div>
+      ) : (
+        <MosaicoNegocios negocios={negocios} />
+      )}
+    </section>
+  );
+}
