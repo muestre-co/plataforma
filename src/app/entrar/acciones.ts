@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { clienteSupabase } from "@/lib/supabase/servidor";
 import { SITIO } from "@/lib/sitio";
@@ -26,6 +27,17 @@ function mensajeDeError(error: { status?: number; code?: string; message: string
   return mensaje;
 }
 
+// Dirección desde la que la persona pidió el correo (su computador, una vista previa o el sitio).
+// Así el enlace del correo vuelve al mismo lugar aunque falte NEXT_PUBLIC_SITE_URL. Supabase
+// solo acepta las direcciones de su lista "Redirect URLs", así que no se puede abusar.
+async function origenActual() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return SITIO.url;
+  const protocolo = h.get("x-forwarded-proto") ?? (/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https");
+  return `${protocolo}://${host}`;
+}
+
 async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<EstadoEntrar> {
   const correo = String(datos.get("correo") ?? "").trim().toLowerCase().slice(0, 200);
   const siguiente = rutaSegura(String(datos.get("siguiente") ?? ""));
@@ -40,7 +52,7 @@ async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<E
     email: correo,
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: `${SITIO.url}/auth/confirmar?siguiente=${encodeURIComponent(siguiente)}`,
+      emailRedirectTo: `${await origenActual()}/auth/confirmar?siguiente=${encodeURIComponent(siguiente)}`,
     },
   });
   if (error) {

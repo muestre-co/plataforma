@@ -5,6 +5,16 @@ import { SUPABASE_LLAVE_PUBLICA, SUPABASE_URL, supabaseConfigurado } from "@/lib
 // Refresca la sesión de Supabase en las páginas privadas y manda a /entrar a quien no
 // haya iniciado sesión. Las páginas públicas no pasan por aquí.
 export async function proxy(request: NextRequest) {
+  // Si Supabase no reconoce la dirección de regreso, manda el enlace del correo a la página
+  // principal con ?code=. Lo pasamos a /auth/confirmar para que la persona igual entre.
+  if (request.nextUrl.pathname === "/") {
+    const codigo = request.nextUrl.searchParams.get("code");
+    if (!codigo) return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirmar";
+    url.search = `?code=${encodeURIComponent(codigo)}&siguiente=/panel`;
+    return NextResponse.redirect(url);
+  }
   const respuesta = NextResponse.next({ request });
   if (!supabaseConfigurado()) return respuesta;
 
@@ -38,5 +48,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/panel/:path*", "/reclamar/:path*", "/entrar", "/auth/:path*"],
+  matcher: ["/", "/panel/:path*", "/reclamar/:path*", "/entrar", "/auth/:path*"],
 };
