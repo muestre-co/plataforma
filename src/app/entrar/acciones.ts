@@ -27,10 +27,12 @@ function mensajeDeError(error: { status?: number; code?: string; message: string
   return mensaje;
 }
 
-// Dirección desde la que la persona pidió el correo (su computador, una vista previa o el sitio).
-// Así el enlace del correo vuelve al mismo lugar aunque falte NEXT_PUBLIC_SITE_URL. Supabase
-// solo acepta las direcciones de su lista "Redirect URLs", así que no se puede abusar.
+// Dirección a la que vuelve el enlace del correo. Manda NEXT_PUBLIC_SITE_URL (en Cloudflare
+// es la dirección publicada): detrás de Cloudflare el encabezado "host" que ve el servidor no
+// siempre es el público, y si Supabase no reconoce la dirección manda el enlace a su "Site
+// URL" (localhost). Sin esa variable se usa la dirección de la petición (útil en local).
 async function origenActual() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return SITIO.url;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (!host) return SITIO.url;
