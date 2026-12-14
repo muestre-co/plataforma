@@ -7,6 +7,7 @@
 - [Inicio](https://muestre.com.co/): qué hace Muestre, cómo funciona, sectores, programa de empresas fundadoras y preguntas frecuentes.
 - [Planes y precios](https://muestre.com.co/planes): Gratis, Visible (44.900 al mes), Crece (99.900 al mes) y Líder (219.900 al mes), con IVA incluido.
 - [Tejido](https://muestre.com.co/tejido): la red de negocios verificados de Muestre para pedirse cotizaciones, ofrecerse beneficios y comprar juntos.
+- [Negocios](https://muestre.com.co/negocios): directorio de los negocios con perfil en Muestre, con filtros por municipio y sector.
 - Páginas por sector en https://muestre.com.co/sectores/{sector}: construccion-y-oficios, ferreterias-y-materiales, hoteles-y-restaurantes, limpieza-y-mantenimiento, contadores-y-abogados y comercio-y-distribucion.
 - Perfiles de negocios en https://muestre.com.co/{ciudad}/{categoria}/{negocio}: nombre, servicios, horario, dirección, teléfono y zona de atención de cada negocio, verificados con su dueño.
 
