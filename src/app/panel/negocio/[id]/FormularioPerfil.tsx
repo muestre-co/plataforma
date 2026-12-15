@@ -18,6 +18,7 @@ type Perfil = {
   horarios: Horario[];
   direccion: { calle?: string; barrio?: string; municipio?: string } | null;
   en_tejido: boolean;
+  enlaces: string[];
 };
 
 function local(e164: string | null) {
@@ -25,44 +26,103 @@ function local(e164: string | null) {
 }
 
 export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
-  const [estado, enviar, enviando] = useActionState<EstadoEdicion, FormData>(guardarPerfil.bind(null, perfil.id), { estado: "inicial", mensaje: "" });
+  const [estado, enviar, enviando] = useActionState<EstadoEdicion, FormData>(guardarPerfil.bind(null, perfil.id), {
+    estado: "inicial",
+    mensaje: "",
+  });
   return (
     <form action={enviar} className="grid gap-5">
       <div>
-        <label htmlFor="resumen" className="font-semibold">Qué hace su negocio, dónde y para quién</label>
-        <textarea id="resumen" name="resumen" rows={3} maxLength={300} defaultValue={perfil.resumen} className={campo} aria-describedby="ayuda-resumen" />
-        <p id="ayuda-resumen" className="mt-1 text-sm text-gris">Es la primera línea de su perfil. Ejemplo: “Electricistas en Pereira para hogares y locales, con visita el mismo día”.</p>
+        <label htmlFor="resumen" className="font-semibold">
+          Qué hace su negocio, dónde y para quién
+        </label>
+        <textarea
+          id="resumen"
+          name="resumen"
+          rows={3}
+          maxLength={300}
+          defaultValue={perfil.resumen}
+          className={campo}
+          aria-describedby="ayuda-resumen"
+        />
+        <p id="ayuda-resumen" className="mt-1 text-sm text-gris">
+          Es la primera línea de su perfil. Ejemplo: “Electricistas en Pereira para hogares y locales, con visita el mismo día”.
+        </p>
       </div>
       <div>
-        <label htmlFor="servicios" className="font-semibold">Servicios <span className="font-normal text-gris">(uno por línea)</span></label>
-        <textarea id="servicios" name="servicios" rows={5} defaultValue={perfil.servicios.join("\n")} className={campo} />
+        <label htmlFor="servicios" className="font-semibold">
+          Servicios <span className="font-normal text-gris">(uno por línea)</span>
+        </label>
+        <textarea
+          id="servicios"
+          name="servicios"
+          rows={5}
+          defaultValue={perfil.servicios.join("\n")}
+          className={campo}
+          aria-describedby="ayuda-servicios"
+        />
+        <p id="ayuda-servicios" className="mt-1 text-sm text-gris">
+          Puede agregar un detalle después de dos puntos. Ejemplo: “Lavado de cortinas: con recogida y entrega”.
+        </p>
       </div>
       <div>
-        <label htmlFor="zona" className="font-semibold">Dónde atiende <span className="font-normal text-gris">(separado por comas)</span></label>
+        <label htmlFor="zona" className="font-semibold">
+          Dónde atiende <span className="font-normal text-gris">(separado por comas)</span>
+        </label>
         <input id="zona" name="zona" defaultValue={perfil.zona_servicio.join(", ")} placeholder="Pereira, Dosquebradas" className={campo} />
+      </div>
+      <div>
+        <label htmlFor="enlaces" className="font-semibold">
+          Redes sociales y página web <span className="font-normal text-gris">(una por línea, máximo 8)</span>
+        </label>
+        <textarea
+          id="enlaces"
+          name="enlaces"
+          rows={3}
+          defaultValue={perfil.enlaces.join("\n")}
+          placeholder={"instagram.com/sunegocio\nfacebook.com/sunegocio"}
+          className={campo}
+        />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="telefono" className="font-semibold">Teléfono para llamar</label>
+          <label htmlFor="telefono" className="font-semibold">
+            Teléfono para llamar
+          </label>
           <input id="telefono" name="telefono" type="tel" inputMode="tel" defaultValue={local(perfil.telefono)} className={campo} />
         </div>
         <div>
-          <label htmlFor="whatsapp" className="font-semibold">WhatsApp</label>
+          <label htmlFor="whatsapp" className="font-semibold">
+            WhatsApp
+          </label>
           <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" defaultValue={local(perfil.whatsapp)} className={campo} />
         </div>
       </div>
       <fieldset className="grid gap-5 sm:grid-cols-3">
         <legend className="mb-1 font-semibold">Dirección</legend>
         <div className="sm:col-span-3">
-          <label htmlFor="calle" className="text-sm">Calle o carrera y número</label>
-          <input id="calle" name="calle" defaultValue={perfil.direccion?.calle ?? ""} placeholder="Carrera 8 # 20-15, local 2" autoComplete="street-address" className={campo} />
+          <label htmlFor="calle" className="text-sm">
+            Calle o carrera y número
+          </label>
+          <input
+            id="calle"
+            name="calle"
+            defaultValue={perfil.direccion?.calle ?? ""}
+            placeholder="Carrera 8 # 20-15, local 2"
+            autoComplete="street-address"
+            className={campo}
+          />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="barrio" className="text-sm">Barrio</label>
+          <label htmlFor="barrio" className="text-sm">
+            Barrio
+          </label>
           <input id="barrio" name="barrio" defaultValue={perfil.direccion?.barrio ?? ""} className={campo} />
         </div>
         <div>
-          <label htmlFor="municipio" className="text-sm">Municipio</label>
+          <label htmlFor="municipio" className="text-sm">
+            Municipio
+          </label>
           <input id="municipio" name="municipio" defaultValue={perfil.direccion?.municipio ?? "Pereira"} className={campo} />
         </div>
       </fieldset>
@@ -75,14 +135,38 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
             return (
               <div key={f.clave} className="flex flex-wrap items-center gap-3 p-3">
                 <label className="flex w-40 items-center gap-2 font-medium">
-                  <input type="checkbox" name={`${f.clave}_abre_check`} value="si" defaultChecked={Boolean(h)} className="size-5 accent-[#1e3a8a]" />
+                  <input
+                    type="checkbox"
+                    name={`${f.clave}_abre_check`}
+                    value="si"
+                    defaultChecked={Boolean(h)}
+                    className="size-5 accent-[#1e3a8a]"
+                  />
                   {f.nombre}
                 </label>
-                <label className="sr-only" htmlFor={`${f.clave}_abre`}>{f.nombre}: abre</label>
-                <input id={`${f.clave}_abre`} name={`${f.clave}_abre`} type="time" defaultValue={h?.abre ?? "08:00"} className="rounded-lg border border-slate-300 px-2 py-2" />
-                <span aria-hidden="true" className="text-gris">a</span>
-                <label className="sr-only" htmlFor={`${f.clave}_cierra`}>{f.nombre}: cierra</label>
-                <input id={`${f.clave}_cierra`} name={`${f.clave}_cierra`} type="time" defaultValue={h?.cierra ?? "18:00"} className="rounded-lg border border-slate-300 px-2 py-2" />
+                <label className="sr-only" htmlFor={`${f.clave}_abre`}>
+                  {f.nombre}: abre
+                </label>
+                <input
+                  id={`${f.clave}_abre`}
+                  name={`${f.clave}_abre`}
+                  type="time"
+                  defaultValue={h?.abre ?? "08:00"}
+                  className="rounded-lg border border-slate-300 px-2 py-2"
+                />
+                <span aria-hidden="true" className="text-gris">
+                  a
+                </span>
+                <label className="sr-only" htmlFor={`${f.clave}_cierra`}>
+                  {f.nombre}: cierra
+                </label>
+                <input
+                  id={`${f.clave}_cierra`}
+                  name={`${f.clave}_cierra`}
+                  type="time"
+                  defaultValue={h?.cierra ?? "18:00"}
+                  className="rounded-lg border border-slate-300 px-2 py-2"
+                />
               </div>
             );
           })}
@@ -98,9 +182,14 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
         </span>
       </label>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className="boton" disabled={enviando}>{enviando ? "Guardando…" : "Guardar cambios"}</button>
+        <button type="submit" className="boton" disabled={enviando}>
+          {enviando ? "Guardando…" : "Guardar cambios"}
+        </button>
         {estado.mensaje && (
-          <p role="status" className={`rounded-xl p-3 text-sm ${estado.estado === "guardado" ? "bg-green-50 text-verde" : "bg-red-50 text-red-800"}`}>
+          <p
+            role="status"
+            className={`rounded-xl p-3 text-sm ${estado.estado === "guardado" ? "bg-green-50 text-verde" : "bg-red-50 text-red-800"}`}
+          >
             {estado.mensaje}
           </p>
         )}

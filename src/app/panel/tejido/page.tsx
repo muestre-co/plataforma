@@ -7,7 +7,7 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { SECTORES, buscarSector } from "@/lib/sectores";
 import { celularLegible } from "@/lib/equipo";
 import { cerrarPedido } from "./acciones";
-import { FormularioPedir, FormularioResponder } from "./Formularios";
+import { FormularioPedir, FormularioResena, FormularioResponder } from "./Formularios";
 
 export const metadata: Metadata = { title: "Tejido · Su panel", robots: { index: false, follow: false } };
 
@@ -32,6 +32,7 @@ type Perfil = {
 };
 type Destino = {
   id: number;
+  negocio_id: string;
   estado: string;
   respuesta: string | null;
   valor: number | null;
@@ -49,6 +50,7 @@ type Pedido = {
   estado: string;
   vence: string;
   creado: string;
+  elegido_id?: string | null;
 };
 type PedidoPropio = Pedido & { tejido_destinos: Destino[] };
 type Recibido = Omit<Destino, "negocios"> & { creado: string; tejido_pedidos: (Pedido & { negocios: Perfil | null }) | null };
@@ -127,7 +129,7 @@ export default async function TejidoPanel({
   const negocio = propios.find((n) => n.id === params.negocio) ?? propios[0];
   const ahora = momentoActual();
 
-  const [{ data: recibidosData }, { data: pedidosData }, { data: usados }, { data: red }] = await Promise.all([
+  const [{ data: recibidosData }, { data: pedidosData }, { data: usados }, { data: red }, { data: misResenas }] = await Promise.all([
     supabase
       .from("tejido_destinos")
       .select(
@@ -139,14 +141,18 @@ export default async function TejidoPanel({
     supabase
       .from("tejido_pedidos")
       .select(
-        "id, titulo, detalle, sector, para_cuando, municipio, estado, vence, creado, tejido_destinos(id, estado, respuesta, valor, plazo, respondido, negocios(nombre, slug, ciudad_slug, categoria_slug, verificado, whatsapp, telefono, prueba))",
+        "id, titulo, detalle, sector, para_cuando, municipio, estado, vence, creado, elegido_id, tejido_destinos(id, negocio_id, estado, respuesta, valor, plazo, respondido, negocios(nombre, slug, ciudad_slug, categoria_slug, verificado, whatsapp, telefono, prueba))",
       )
       .eq("negocio_id", negocio.id)
       .order("creado", { ascending: false })
       .limit(30),
     supabase.rpc("tejido_pedidos_mes", { p_negocio: negocio.id }),
     supabase.from("negocios").select("id, categoria_slug").eq("en_tejido", true),
+    supabase.from("resenas").select("pedido_id, negocio_id, estrellas").eq("autor_id", negocio.id),
   ]);
+  const resenaDe = new Map(
+    ((misResenas ?? []) as { pedido_id: number; negocio_id: string; estrellas: number }[]).map((r) => [r.pedido_id, r]),
+  );
   const recibidos = (recibidosData ?? []) as unknown as Recibido[];
   const pedidos = (pedidosData ?? []) as unknown as PedidoPropio[];
   const porResponder = recibidos.filter(
@@ -377,6 +383,17 @@ export default async function TejidoPanel({
                                 {d.valor !== null && <p className="mt-2 text-xl font-extrabold text-azul">{pesos.format(d.valor)}</p>}
                                 {d.plazo && <p className="text-sm text-gris">Plazo: {d.plazo}</p>}
                                 <p className="mt-2 whitespace-pre-line text-sm">{d.respuesta}</p>
+                                {(() => {
+                                  const hecha = resenaDe.get(p.id);
+                                  if (hecha?.negocio_id === d.negocio_id)
+                                    return (
+                                      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-verde">
+                                        Hizo negocio · {"★".repeat(hecha.estrellas)}
+                                      </p>
+                                    );
+                                  if (hecha) return null;
+                                  return <FormularioResena pedido={p.id} elegido={d.negocio_id} nombre={n?.nombre ?? "este negocio"} />;
+                                })()}
                                 {n?.whatsapp ? (
                                   <a
                                     href={`https://wa.me/${n.whatsapp.replace("+", "")}?text=${encodeURIComponent(`Hola, vi su cotización en Tejido de Muestre para "${p.titulo}".`)}`}

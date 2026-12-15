@@ -49,5 +49,16 @@ export interface Negocio {
   prueba?: boolean;
   // El dueño eligió aparecer en Tejido.
   enTejido?: boolean;
+  // Fotos de productos o trabajos que sube el dueño (opcional, máximo 8).
+  galeria?: { ruta: string; texto?: string }[];
+}
+
+// Reseña de un negocio de Tejido que contrató a este negocio (única fuente de estrellas).
+export interface Resena {
+  id: number;
+  estrellas: number;
+  texto: string;
+  creado: string;
+  autor: { nombre: string; ruta: string; sector: string } | null;
 }
 

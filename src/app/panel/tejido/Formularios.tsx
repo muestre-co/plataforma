@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { type EstadoTejido, pedirCotizacion, responderPedido } from "./acciones";
+import { type EstadoTejido, pedirCotizacion, resenar, responderPedido } from "./acciones";
 
 const campo =
   "mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-tinta focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/30";
@@ -173,5 +173,71 @@ export function FormularioResponder({ destino }: { destino: number }) {
         <Aviso estado={estado} />
       </div>
     </form>
+  );
+}
+
+export function FormularioResena({ pedido, elegido, nombre }: { pedido: number; elegido: string; nombre: string }) {
+  const [estado, enviar, enviando] = useActionState<EstadoTejido, FormData>(resenar.bind(null, pedido, elegido), {
+    estado: "inicial",
+    mensaje: "",
+  });
+  const [estrellas, setEstrellas] = useState(0);
+  if (estado.estado === "listo") return <Aviso estado={estado} />;
+  return (
+    <details className="mt-3 rounded-lg border border-slate-200 bg-white">
+      <summary className="cursor-pointer list-none px-3 py-2 text-sm font-semibold text-azul">Hice negocio con {nombre}</summary>
+      <form action={enviar} className="grid gap-3 border-t border-slate-200 p-3">
+        <fieldset>
+          <legend className="text-sm font-semibold">¿Cómo le fue?</legend>
+          <div className="mt-1 flex gap-1">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <label key={i} className="cursor-pointer" title={`${i} de 5`}>
+                <input type="radio" name="estrellas" value={i} className="sr-only" onChange={() => setEstrellas(i)} required />
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className={`size-7 ${i <= estrellas ? "fill-ambar text-ambar" : "fill-slate-200 text-slate-300"}`}
+                >
+                  <path
+                    d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"
+                    stroke="currentColor"
+                    strokeWidth={1}
+                  />
+                </svg>
+                <span className="sr-only">{i} de 5 estrellas</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div>
+          <label htmlFor={`resena-${pedido}-${elegido}`} className="text-sm font-semibold">
+            Su reseña
+          </label>
+          <textarea
+            id={`resena-${pedido}-${elegido}`}
+            name="texto"
+            rows={3}
+            minLength={10}
+            maxLength={1000}
+            required
+            placeholder="Cumplieron el plazo, buena calidad…"
+            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="publica" value="si" defaultChecked className="mt-0.5 size-4 accent-[#1e3a8a]" />
+          <span>Publicarla en el perfil de {nombre}, con el nombre de mi negocio.</span>
+        </label>
+        <p className="text-xs text-gris">
+          Cierra el pedido. Escriba solo lo que vivió: Muestre no edita reseñas y oculta las que incumplan las reglas.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className="boton !min-h-0 !py-2 text-sm" disabled={enviando}>
+            {enviando ? "Enviando…" : "Enviar reseña"}
+          </button>
+          <Aviso estado={estado} />
+        </div>
+      </form>
+    </details>
   );
 }

@@ -37,7 +37,11 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
 
   const [{ data: miembros }, { data: reclamos }, equipo] = await Promise.all([
     supabase.from("miembros").select("rol, negocios(id, nombre, categoria_slug, verificado, plan)").eq("usuario_id", usuario.id),
-    supabase.from("reclamos").select("id, nombre_negocio, estado, creado, nota_revision").eq("usuario_id", usuario.id).order("creado", { ascending: false }),
+    supabase
+      .from("reclamos")
+      .select("id, nombre_negocio, estado, creado, nota_revision")
+      .eq("usuario_id", usuario.id)
+      .order("creado", { ascending: false }),
     personaDelEquipo(),
   ]);
   const negocios = ((miembros ?? []) as unknown as Miembro[]).filter((m) => m.negocios);
@@ -51,9 +55,15 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <p className="mt-1 text-sm text-gris">Entró como {usuario.correo}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {equipo && <Link href="/equipo" className="enlace-secundario">Panel del equipo</Link>}
+          {equipo && (
+            <Link href="/equipo" className="enlace-secundario">
+              Panel del equipo
+            </Link>
+          )}
           <form action="/salir" method="post">
-            <button type="submit" className="enlace-secundario">Salir</button>
+            <button type="submit" className="enlace-secundario">
+              Salir
+            </button>
           </form>
         </div>
       </div>
@@ -77,8 +87,12 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               </p>
               {n!.verificado && <span className="sello mt-2 bg-green-50 text-verde">Verificado</span>}
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link href={`/panel/negocio/${n!.id}`} className="enlace-secundario">Editar perfil</Link>
-                <Link href={`/panel/tejido?negocio=${n!.id}`} className="enlace-secundario">Tejido</Link>
+                <Link href={`/panel/negocio/${n!.id}`} className="enlace-secundario">
+                  Editar perfil
+                </Link>
+                <Link href={`/panel/tejido?negocio=${n!.id}`} className="enlace-secundario">
+                  Tejido
+                </Link>
               </div>
             </li>
           ))}
@@ -106,7 +120,9 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-6">
         <h2 className="text-xl font-bold">¿Tiene otro negocio?</h2>
         <p className="mt-2 text-gris">Regístrelo o reclámelo. Es gratis y lo confirmamos con una llamada.</p>
-        <Link href="/reclamar" className="boton mt-4">Registrar o reclamar un negocio</Link>
+        <Link href="/reclamar" className="boton mt-4">
+          Registrar o reclamar un negocio
+        </Link>
       </div>
     </section>
   );

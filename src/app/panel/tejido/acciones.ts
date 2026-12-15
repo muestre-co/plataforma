@@ -22,6 +22,10 @@ const CONOCIDOS = [
   "Ya respondió este pedido",
   "El pedido ya se cerró",
   "Escriba su propuesta",
+  "Solo puede reseñar",
+  "Ya dejó la reseña",
+  "Escoja de 1 a 5 estrellas",
+  "Cuente en una frase",
 ];
 
 function mensaje(error: { message?: string } | null, porDefecto: string) {
@@ -96,4 +100,28 @@ export async function cerrarPedido(datos: FormData) {
   await supabase.rpc("tejido_cerrar", { p_pedido: pedido });
   revalidatePath("/panel/tejido");
   redirect(`/panel/tejido?negocio=${negocio}&ver=pedidos`);
+}
+
+export async function resenar(pedido: number, elegido: string, anterior: EstadoTejido, datos: FormData): Promise<EstadoTejido> {
+  const intento = (anterior.intento ?? 0) + 1;
+  if (!(await usuarioActual())) redirect("/entrar?siguiente=/panel/tejido");
+  const estrellas = Number(datos.get("estrellas"));
+  const texto = String(datos.get("texto") ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 1000);
+  if (!(estrellas >= 1 && estrellas <= 5)) return { estado: "error", mensaje: "Escoja de 1 a 5 estrellas.", intento };
+  if (texto.length < 10) return { estado: "error", mensaje: "Cuente en una frase cómo le fue (mínimo 10 letras).", intento };
+  const supabase = (await clienteSupabase())!;
+  const { error } = await supabase.rpc("tejido_resenar", {
+    p_pedido: pedido,
+    p_elegido: elegido,
+    p_estrellas: estrellas,
+    p_texto: texto,
+    p_publica: datos.get("publica") === "si",
+  });
+  if (error) return { estado: "error", mensaje: mensaje(error, "No pudimos guardar su reseña. Intente de nuevo."), intento };
+  revalidatePath("/panel/tejido");
+  revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
+  return { estado: "listo", mensaje: "Gracias. Su reseña ya se ve en el perfil del negocio.", intento };
 }

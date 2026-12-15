@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
+import { EditorGaleria } from "./EditorGaleria";
 import { FormularioPerfil } from "./FormularioPerfil";
 import { faltantesPerfil } from "@/lib/negocios";
 import type { Horario } from "@/lib/negocios-tipos";
@@ -18,7 +19,9 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   // Solo si la persona es miembro: la consulta pasa por miembros, que la seguridad por fila filtra.
   const { data } = await supabase
     .from("miembros")
-    .select("negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido)")
+    .select(
+      "negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido, enlaces, galeria)",
+    )
     .eq("usuario_id", usuario.id)
     .eq("negocio_id", id)
     .maybeSingle();
@@ -38,10 +41,12 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
     verificado: boolean;
     autorizado: boolean;
     en_tejido: boolean;
+    enlaces: string[] | null;
+    galeria: { ruta: string; texto?: string }[] | null;
   };
   const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;
   if (!fila) notFound();
-  const n = { ...fila, horarios: fila.horarios ?? [] };
+  const n = { ...fila, horarios: fila.horarios ?? [], enlaces: fila.enlaces ?? [], galeria: fila.galeria ?? [] };
   const ruta = `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`;
   const falta = faltantesPerfil({
     resumen: n.resumen ?? "",
@@ -53,14 +58,19 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/panel" className="text-sm text-gris">← Volver al panel</Link>
+      <Link href="/panel" className="text-sm text-gris">
+        ← Volver al panel
+      </Link>
       <h1 className="mt-3 text-3xl font-extrabold">{n.nombre}</h1>
       <p className="mt-2 text-gris">
-        {n.verificado ? "Perfil verificado." : "El sello Verificado aparece cuando confirmamos el NIT."} El nombre, el NIT y el plan los cambia el equipo de Muestre: escríbanos si hay que corregirlos.
+        {n.verificado ? "Perfil verificado." : "El sello Verificado aparece cuando confirmamos el NIT."} El nombre, el NIT y el plan los
+        cambia el equipo de Muestre: escríbanos si hay que corregirlos.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {n.autorizado && (
-          <Link href={ruta} className="enlace-secundario">Ver mi perfil público</Link>
+          <Link href={ruta} className="enlace-secundario">
+            Ver mi perfil público
+          </Link>
         )}
         {falta.length === 0 ? (
           <span className="sello bg-green-50 text-verde">Perfil completo: puede aparecer en Google</span>
@@ -70,6 +80,13 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
       </div>
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
         <FormularioPerfil perfil={n} />
+      </div>
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-xl font-bold">Fotos de productos y trabajos</h2>
+        <p className="mt-1 text-sm text-gris">
+          Opcional. Hasta 8 fotos; se ven en un carrusel en su perfil. Suba solo fotos propias, sin personas que no hayan dado permiso.
+        </p>
+        <EditorGaleria negocio={n.id} inicial={n.galeria} />
       </div>
     </section>
   );

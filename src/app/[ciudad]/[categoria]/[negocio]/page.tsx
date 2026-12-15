@@ -1,10 +1,12 @@
+/* eslint-disable @next/next/no-img-element -- fotos de Supabase Storage, ya comprimidas al subir */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buscarNegocio, perfilCompleto, rutaNegocio } from "@/lib/negocios";
-import type { Horario, Negocio } from "@/lib/negocios-tipos";
+import { buscarNegocio, perfilCompleto, relacionados, resenasDe, rutaNegocio, urlFoto } from "@/lib/negocios";
+import type { Horario, Negocio, Resena } from "@/lib/negocios-tipos";
 import { schemaMigas, schemaNegocio, schemaPreguntas } from "@/lib/schema";
 import { JsonLd } from "@/components/JsonLd";
+import { Carrusel } from "@/components/Carrusel";
 import { buscarSector, rutaSector } from "@/lib/sectores";
 import { ES_SITIO_PRINCIPAL } from "@/lib/sitio";
 
@@ -19,24 +21,31 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { ciudad, categoria, negocio } = await params;
   const n = await buscarNegocio(ciudad, categoria, negocio);
   if (!n) return {};
+  const foto = n.galeria?.[0];
   return {
     title: `${n.nombre}: ${n.categoria.nombre} en ${n.ciudad.nombre}`,
     description: n.resumen,
     alternates: { canonical: rutaNegocio(n) },
     // Perfiles de ejemplo, de prueba o incompletos quedan fuera del índice (regla 4).
     robots: ES_SITIO_PRINCIPAL && perfilCompleto(n) ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: n.nombre, description: n.resumen, url: rutaNegocio(n), type: "website" },
+    openGraph: {
+      title: n.nombre,
+      description: n.resumen,
+      url: rutaNegocio(n),
+      type: "website",
+      images: foto ? [urlFoto(foto.ruta)] : undefined,
+    },
   };
 }
 
 const SEMANA = [
-  { clave: "Monday", nombre: "Lunes" },
-  { clave: "Tuesday", nombre: "Martes" },
-  { clave: "Wednesday", nombre: "Miércoles" },
-  { clave: "Thursday", nombre: "Jueves" },
-  { clave: "Friday", nombre: "Viernes" },
-  { clave: "Saturday", nombre: "Sábado" },
-  { clave: "Sunday", nombre: "Domingo" },
+  { clave: "Monday", nombre: "Lunes", corto: "Lun" },
+  { clave: "Tuesday", nombre: "Martes", corto: "Mar" },
+  { clave: "Wednesday", nombre: "Miércoles", corto: "Mié" },
+  { clave: "Thursday", nombre: "Jueves", corto: "Jue" },
+  { clave: "Friday", nombre: "Viernes", corto: "Vie" },
+  { clave: "Saturday", nombre: "Sábado", corto: "Sáb" },
+  { clave: "Sunday", nombre: "Domingo", corto: "Dom" },
 ] as const;
 
 function telefonoLegible(e164: string): string {
@@ -49,7 +58,29 @@ function es24h(h: Horario) {
 
 function textoFranja(h: Horario | undefined) {
   if (!h) return "Cerrado";
-  return es24h(h) ? "Abierto 24 horas" : `${h.abre} a ${h.cierra}`;
+  return es24h(h) ? "24 horas" : `${h.abre} – ${h.cierra}`;
+}
+
+// Agrupa días seguidos con el mismo horario: "Lun – Sáb  06:00 – 19:00".
+function horarioCompacto(horarios: Horario[]) {
+  const grupos: { desde: number; hasta: number; texto: string; dias: string[] }[] = [];
+  SEMANA.forEach((d, i) => {
+    const texto = textoFranja(horarios.find((h) => h.dias.includes(d.clave)));
+    const ultimo = grupos.at(-1);
+    if (ultimo && ultimo.texto === texto) {
+      ultimo.hasta = i;
+      ultimo.dias.push(d.clave);
+    } else grupos.push({ desde: i, hasta: i, texto, dias: [d.clave] });
+  });
+  return grupos.map((g) => ({
+    ...g,
+    etiqueta:
+      g.desde === g.hasta
+        ? SEMANA[g.desde].nombre
+        : g.desde === 0 && g.hasta === 6
+          ? "Todos los días"
+          : `${SEMANA[g.desde].corto} – ${SEMANA[g.hasta].corto}`,
+  }));
 }
 
 // Día y hora de Colombia en el momento de la visita (la página es dinámica).
@@ -76,7 +107,31 @@ function estadoAhora(n: Negocio) {
   return { abierto: false, texto: "Cerrado ahora", dia };
 }
 
-// Íconos de una sola familia: trazo de 1,75 px, 20 px.
+// Redes: se nombran por su dirección; el ícono es genérico (no usamos logos de marcas).
+function nombreRed(url: string) {
+  let host = "";
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    host = "";
+  }
+  const redes: [RegExp, string][] = [
+    [/instagram\.com$/, "Instagram"],
+    [/facebook\.com$|fb\.com$/, "Facebook"],
+    [/tiktok\.com$/, "TikTok"],
+    [/youtube\.com$|youtu\.be$/, "YouTube"],
+    [/linkedin\.com$/, "LinkedIn"],
+    [/^x\.com$|twitter\.com$/, "X"],
+    [/g\.page$|maps\.app\.goo\.gl$|google\.com$/, "Google"],
+  ];
+  return redes.find(([r]) => r.test(host))?.[1] ?? (host ? "Sitio web" : "Enlace");
+}
+
+function promedio(resenas: Resena[]) {
+  return resenas.length ? resenas.reduce((s, r) => s + r.estrellas, 0) / resenas.length : 0;
+}
+
+// Íconos de una sola familia: trazo de 1,75 px.
 function Icono({ d, className = "size-5" }: { d: string; className?: string }) {
   return (
     <svg
@@ -102,18 +157,60 @@ const I = {
   check: "M20 6 9 17l-5-5",
   escudo: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Zm-3-10 2 2 4-4",
   red: "M6 7a3 3 0 1 0 0-.01M18 7a3 3 0 1 0 0-.01M12 19a3 3 0 1 0 0-.01M8.5 8.5l2.3 7.8M15.5 8.5l-2.3 7.8M9 7h6",
-  zona: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15",
+  enlace: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  foto: "M4 5h16v14H4zM4 15l4-4 5 5M14 14l2-2 4 4M15.5 8.5h.01",
+  estrella: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z",
+  pregunta: "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
 };
 
-function Seccion({ id, titulo, icono, children }: { id: string; titulo: string; icono: string; children: React.ReactNode }) {
+function Estrellas({ valor, tamano = "size-4" }: { valor: number; tamano?: string }) {
+  const llenas = Math.round(valor);
   return (
-    <section aria-labelledby={id} className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
-      <h2 id={id} className="flex items-center gap-2.5 text-xl font-bold">
-        <span className="grid size-9 place-items-center rounded-lg bg-blue-50 text-azul">
+    <span
+      className="inline-flex items-center gap-0.5"
+      role="img"
+      aria-label={`${valor.toLocaleString("es-CO", { maximumFractionDigits: 1 })} de 5 estrellas`}
+    >
+      {[1, 2, 3, 4, 5].map((i) => (
+        <svg
+          key={i}
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className={`${tamano} ${i <= llenas ? "fill-ambar text-ambar" : "fill-slate-200 text-slate-200"}`}
+        >
+          <path d={I.estrella} stroke="currentColor" strokeWidth={1} strokeLinejoin="round" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function Seccion({
+  id,
+  titulo,
+  icono,
+  subtitulo,
+  children,
+}: {
+  id: string;
+  titulo: string;
+  icono: string;
+  subtitulo?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-titulo`} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-azul">
           <Icono d={icono} />
         </span>
-        {titulo}
-      </h2>
+        <div>
+          <h2 id={`${id}-titulo`} className="text-xl font-bold">
+            {titulo}
+          </h2>
+          {subtitulo && <p className="mt-0.5 text-sm text-gris">{subtitulo}</p>}
+        </div>
+      </div>
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -123,26 +220,34 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
   const { ciudad, categoria, negocio } = await params;
   const n = await buscarNegocio(ciudad, categoria, negocio);
   if (!n) notFound();
+  const [resenas, cercanos] = await Promise.all([resenasDe(n.id), relacionados(n)]);
 
   const sector = buscarSector(n.categoria.slug);
-  const destino = n.geo
+  const consultaMapa = n.geo
     ? `${n.geo.lat},${n.geo.lng}`
-    : encodeURIComponent([n.nombre, n.direccion.calle, n.direccion.barrio, n.ciudad.nombre, "Colombia"].filter(Boolean).join(", "));
-  const mapa = `https://www.google.com/maps/dir/?api=1&destination=${destino}`;
+    : [n.direccion.calle || n.nombre, n.direccion.barrio, n.ciudad.nombre, n.ciudad.departamento, "Colombia"].filter(Boolean).join(", ");
+  const mapa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(consultaMapa)}`;
+  const mapaEmbebido = `https://www.google.com/maps?q=${encodeURIComponent(consultaMapa)}&z=${n.direccion.calle || n.geo ? 16 : 14}&output=embed`;
   const whatsapp = n.whatsapp
-    ? `https://wa.me/${n.whatsapp.replace("+", "")}?text=${encodeURIComponent(`Hola, vi su perfil en Muestre y quiero información.`)}`
+    ? `https://wa.me/${n.whatsapp.replace("+", "")}?text=${encodeURIComponent("Hola, vi su perfil en Muestre y quiero información.")}`
     : null;
   const fecha = new Date(`${n.actualizado}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
   const estado = estadoAhora(n);
   const lugar = [n.direccion.barrio, n.ciudad.nombre].filter(Boolean).join(", ");
   const principal = whatsapp ? "whatsapp" : n.telefono ? "llamar" : null;
+  const horario = horarioCompacto(n.horarios);
+  const fotos = n.galeria ?? [];
+  const media = promedio(resenas);
+  const clientes = [...new Map(resenas.filter((r) => r.autor).map((r) => [r.autor!.ruta, r.autor!])).values()];
+  const redes = n.enlaces.map((url) => ({ url, nombre: nombreRed(url) }));
+  const decimal = (v: number) => v.toLocaleString("es-CO", { maximumFractionDigits: 1 });
 
   const acciones = (compacto: boolean) => (
     <div className={compacto ? "flex gap-2" : "grid gap-2.5"}>
       {whatsapp && (
         <a href={whatsapp} className={`boton ${compacto ? "flex-1" : "w-full"}`} rel="noopener">
           <Icono d={I.chat} />
-          Escribir por WhatsApp
+          {compacto ? "WhatsApp" : "Escribir por WhatsApp"}
         </a>
       )}
       {n.telefono && (
@@ -161,6 +266,23 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
         </a>
       )}
     </div>
+  );
+
+  const listaRedes = (
+    <ul className="flex flex-wrap gap-2" aria-label="Redes y enlaces">
+      {redes.map((r) => (
+        <li key={r.url}>
+          <a
+            href={r.url}
+            rel="noopener nofollow"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-tinta no-underline hover:border-azul hover:text-azul"
+          >
+            <Icono d={I.enlace} className="size-4" />
+            {r.nombre}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 
   return (
@@ -208,7 +330,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
           <div className="mt-6 flex items-start gap-4 sm:gap-5">
             <span
-              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-azul font-titulo text-2xl font-extrabold text-white sm:size-20 sm:text-4xl"
+              className="hidden size-20 shrink-0 place-items-center rounded-2xl bg-azul font-titulo text-4xl font-extrabold text-white sm:grid"
               aria-hidden="true"
             >
               {n.nombre.trim().charAt(0).toUpperCase()}
@@ -234,6 +356,18 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                 {n.categoria.nombre}
                 {lugar && <span className="text-gris"> · {lugar}</span>}
               </p>
+              {resenas.length > 0 && (
+                <a
+                  href="#resenas"
+                  className="mt-3 inline-flex flex-wrap items-center gap-2 text-sm text-tinta no-underline hover:text-azul"
+                >
+                  <Estrellas valor={media} />
+                  <span className="font-semibold">{decimal(media)}</span>
+                  <span className="text-gris">
+                    · {resenas.length} {resenas.length === 1 ? "reseña" : "reseñas"} de negocios que lo contrataron
+                  </span>
+                </a>
+              )}
               {n.resumen && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-tinta/90">{n.resumen}</p>}
             </div>
           </div>
@@ -241,7 +375,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-        {/* Columna de contacto: primero en móvil, fija al lado en escritorio. */}
+        {/* Contacto: primero en el celular, fijo al lado en el computador. */}
         <aside className="lg:order-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
             <h2 className="text-lg font-bold">Contacto</h2>
@@ -256,96 +390,152 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
               <p className="mt-3 text-sm text-gris">Este negocio todavía no ha publicado un número de contacto.</p>
             )}
 
-            <dl className="mt-6 space-y-4 border-t border-slate-200 pt-5 text-sm">
-              <div>
-                <dt className="font-semibold text-tinta">Dirección</dt>
-                <dd className="mt-1 text-gris">
-                  <address className="not-italic">
-                    {n.direccion.calle && (
-                      <>
-                        {n.direccion.calle}
-                        <br />
-                      </>
-                    )}
-                    {lugar}, {n.ciudad.departamento}
-                  </address>
-                </dd>
+            {n.horarios.length > 0 && (
+              <div className="mt-6 border-t border-slate-200 pt-5">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Icono d={I.reloj} className="size-4 text-azul" />
+                  Horario
+                </h3>
+                <dl className="mt-2 space-y-0.5 text-sm">
+                  {horario.map((g) => {
+                    const hoy = estado ? g.dias.includes(estado.dia) : false;
+                    return (
+                      <div
+                        key={g.desde}
+                        className={`flex justify-between gap-3 rounded-md px-2 py-1 ${hoy ? "bg-blue-50 font-medium text-azul" : ""}`}
+                      >
+                        <dt>{g.etiqueta}</dt>
+                        <dd className={`tabular-nums ${g.texto === "Cerrado" && !hoy ? "text-gris" : ""}`}>{g.texto}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
               </div>
-              {n.zonaServicio.length > 0 && (
-                <div>
-                  <dt className="font-semibold text-tinta">Atiende en</dt>
-                  <dd className="mt-1 text-gris">{n.zonaServicio.join(", ")}</dd>
-                </div>
-              )}
-            </dl>
+            )}
+
           </div>
         </aside>
 
-        <div className="space-y-6 lg:order-1">
-          {n.servicios.length > 0 && (
-            <Seccion id="servicios" titulo="Servicios" icono={I.check}>
-              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {n.servicios.map((s) => (
-                  <li key={s} className="flex items-start gap-3 rounded-xl bg-fondo px-4 py-3">
-                    <Icono d={I.check} className="mt-0.5 size-4 shrink-0 text-verde" />
-                    <span>{s}</span>
-                  </li>
+        <div className="min-w-0 space-y-6 lg:order-1">
+          {fotos.length > 0 && (
+            <Seccion id="fotos" titulo="Productos y trabajos" icono={I.foto} subtitulo="Fotos publicadas por el negocio.">
+              <Carrusel etiqueta={`Fotos de ${n.nombre}`} ancho="w-[85%] sm:w-[60%] lg:w-[48%]">
+                {fotos.map((f, i) => (
+                  <figure key={f.ruta} className="overflow-hidden rounded-xl border border-slate-200 bg-fondo">
+                    <img
+                      src={urlFoto(f.ruta)}
+                      alt={f.texto || `Foto ${i + 1} de ${n.nombre}`}
+                      width={800}
+                      height={600}
+                      loading={i < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                    {f.texto && <figcaption className="px-4 py-3 text-sm text-tinta">{f.texto}</figcaption>}
+                  </figure>
                 ))}
-              </ul>
+              </Carrusel>
             </Seccion>
           )}
 
-          {n.horarios.length > 0 && (
-            <Seccion id="horario" titulo="Horario" icono={I.reloj}>
-              <table className="w-full text-left">
-                <caption className="sr-only">Horario de atención, hora de Colombia</caption>
-                <tbody className="divide-y divide-slate-100">
-                  {SEMANA.map((d) => {
-                    const h = n.horarios.find((x) => x.dias.includes(d.clave));
-                    const hoy = estado?.dia === d.clave;
-                    return (
-                      <tr key={d.clave} className={hoy ? "bg-blue-50/60" : undefined}>
-                        <th scope="row" className={`py-2.5 pl-3 font-medium ${hoy ? "text-azul" : "text-tinta"}`}>
-                          {d.nombre}
-                          {hoy && <span className="ml-2 text-xs font-semibold">Hoy</span>}
-                        </th>
-                        <td className={`py-2.5 pr-3 text-right tabular-nums ${h ? "text-tinta" : "text-gris"}`}>{textoFranja(h)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className="mt-3 text-xs text-gris">Hora de Colombia.</p>
+          {n.servicios.length > 0 && (
+            <Seccion id="servicios" titulo="Servicios" icono={I.check} subtitulo={`Lo que ofrece ${n.nombre}.`}>
+              <ol className="grid gap-3 sm:grid-cols-2">
+                {n.servicios.map((s, i) => {
+                  const [titulo, ...resto] = s.split(/\s*[:—]\s*/);
+                  const detalle = resto.join(": ");
+                  return (
+                    <li
+                      key={s}
+                      className="flex gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-azul/40 hover:bg-blue-50/30"
+                    >
+                      <span className="font-titulo text-sm font-extrabold tabular-nums text-ambar" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>
+                        <span className="block font-semibold text-tinta">{titulo}</span>
+                        {detalle && <span className="mt-0.5 block text-sm text-gris">{detalle}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
             </Seccion>
           )}
 
-          <Seccion id="ubicacion" titulo="Dónde está" icono={I.ruta}>
-            <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
-              <address className="not-italic">
-                <p className="font-semibold">{n.direccion.calle || lugar}</p>
-                <p className="mt-1 text-gris">
-                  {n.direccion.calle ? `${lugar}, ` : ""}
-                  {n.ciudad.departamento}
+          {(resenas.length > 0 || n.enTejido) && (
+            <Seccion
+              id="resenas"
+              titulo="Reseñas de negocios que lo contrataron"
+              icono={I.estrella}
+              subtitulo="Verificadas: solo las deja un negocio de Tejido que le pidió una cotización y cerró el negocio con él."
+            >
+              {resenas.length === 0 ? (
+                <p className="rounded-xl bg-fondo p-4 text-sm text-gris">
+                  Todavía no tiene reseñas. Cuando un negocio de Tejido lo contrate por un pedido, podrá dejar la suya aquí.
                 </p>
-                {n.zonaServicio.length > 0 && (
-                  <ul className="mt-4 flex flex-wrap gap-2" aria-label="Municipios donde atiende">
-                    {n.zonaServicio.map((z) => (
-                      <li key={z} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-tinta">
-                        {z}
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-6 rounded-xl bg-fondo p-5">
+                    <div>
+                      <p className="font-titulo text-4xl font-extrabold text-tinta">{decimal(media)}</p>
+                      <Estrellas valor={media} tamano="size-5" />
+                      <p className="mt-1 text-sm text-gris">
+                        {resenas.length} {resenas.length === 1 ? "reseña" : "reseñas"}
+                      </p>
+                    </div>
+                    {clientes.length > 0 && (
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-tinta">Han trabajado con {n.nombre}</p>
+                        <ul className="mt-2 flex flex-wrap gap-2">
+                          {clientes.map((c) => (
+                            <li key={c.ruta}>
+                              <Link
+                                href={c.ruta}
+                                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-sm font-medium text-tinta no-underline hover:border-azul hover:text-azul"
+                              >
+                                <span
+                                  className="grid size-6 place-items-center rounded-full bg-blue-50 text-xs font-bold text-azul"
+                                  aria-hidden="true"
+                                >
+                                  {c.nombre.charAt(0).toUpperCase()}
+                                </span>
+                                {c.nombre}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                  <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {resenas.map((r) => (
+                      <li key={r.id} className="flex flex-col rounded-xl border border-slate-200 p-5">
+                        <Estrellas valor={r.estrellas} />
+                        <blockquote className="mt-3 flex-1 text-tinta">“{r.texto}”</blockquote>
+                        <p className="mt-4 text-sm">
+                          {r.autor ? (
+                            <Link href={r.autor.ruta} className="font-semibold">
+                              {r.autor.nombre}
+                            </Link>
+                          ) : (
+                            <span className="font-semibold">Un negocio de Tejido</span>
+                          )}
+                          <span className="block text-gris">
+                            {r.autor?.sector} ·{" "}
+                            {new Date(r.creado).toLocaleDateString("es-CO", { month: "long", year: "numeric", timeZone: "America/Bogota" })}
+                          </span>
+                        </p>
                       </li>
                     ))}
                   </ul>
-                )}
-              </address>
-              <a href={mapa} className="enlace-secundario justify-center gap-2" rel="noopener">
-                <Icono d={I.ruta} />
-                Abrir en el mapa
-              </a>
-            </div>
-          </Seccion>
+                </>
+              )}
+            </Seccion>
+          )}
 
           {n.preguntas.length > 0 && (
-            <Seccion id="preguntas" titulo="Preguntas frecuentes" icono={I.chat}>
+            <Seccion id="preguntas" titulo="Preguntas frecuentes" icono={I.pregunta}>
               <div className="divide-y divide-slate-200 border-y border-slate-200">
                 {n.preguntas.map((q) => (
                   <details key={q.pregunta} className="group py-4">
@@ -381,25 +571,112 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
               </Link>
             </section>
           )}
-
-          <footer className="flex flex-col gap-2 px-1 text-sm text-gris">
-            <p>
-              Información actualizada el <time dateTime={n.actualizado}>{fecha}</time>.{" "}
-              {n.verificado ? "Verificado: Muestre confirmó el NIT y habló con el negocio por teléfono." : ""}
-            </p>
-            {n.demo ? (
-              <p>
-                ¿Quiere un perfil así? <Link href="/reclamar">Registre su negocio gratis</Link>.
-              </p>
-            ) : (
-              <p>
-                Perfil administrado por el negocio en Muestre. ¿Un dato está mal? Escríbale al negocio o{" "}
-                <Link href="/reclamar">registre el suyo</Link>.
-              </p>
-            )}
-          </footer>
         </div>
       </div>
+
+      {/* Pie del perfil: dónde está, con mapa. El mapa carga solo al acercarse (lazy). */}
+      <section aria-labelledby="ubicacion" className="border-t border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-fondo">
+            <iframe
+              title={`Mapa de ${n.nombre}`}
+              src={mapaEmbebido}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="block h-72 w-full border-0 sm:h-80"
+            />
+          </div>
+          <div>
+            <h2 id="ubicacion" className="flex items-center gap-2 text-xl font-bold">
+              <Icono d={I.ruta} className="size-5 text-azul" />
+              Dónde está
+            </h2>
+            <address className="mt-4 not-italic">
+              <p className="font-semibold">{n.direccion.calle || lugar}</p>
+              <p className="mt-1 text-gris">
+                {n.direccion.calle ? `${lugar}, ` : ""}
+                {n.ciudad.departamento}
+              </p>
+            </address>
+            {n.zonaServicio.length > 0 && (
+              <>
+                <p className="mt-5 text-sm font-semibold">Atiende en</p>
+                <ul className="mt-2 flex flex-wrap gap-2" aria-label="Municipios donde atiende">
+                  {n.zonaServicio.map((z) => (
+                    <li key={z} className="rounded-full bg-fondo px-3 py-1 text-sm text-tinta">
+                      {z}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <a href={mapa} className="enlace-secundario mt-6 justify-center gap-2" rel="noopener">
+              <Icono d={I.ruta} />
+              Cómo llegar
+            </a>
+            {redes.length > 0 && (
+              <div className="mt-6">
+                <p className="mb-2 text-sm font-semibold">Síganos</p>
+                {listaRedes}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {cercanos.length > 0 && (
+        <section aria-labelledby="relacionados" className="border-t border-slate-200 bg-fondo">
+          <div className="mx-auto max-w-6xl px-4 py-10">
+            <h2 id="relacionados" className="text-2xl font-bold">
+              Negocios relacionados
+            </h2>
+            <p className="mt-1 text-gris">
+              Más de {n.categoria.nombre.toLowerCase()} y otros negocios de {n.ciudad.nombre} en Muestre.
+            </p>
+            <div className="mt-4">
+              <Carrusel etiqueta="Negocios relacionados" ancho="w-[78%] sm:w-[45%] lg:w-[23.5%]">
+                {cercanos.map((c) => (
+                  <Link
+                    key={rutaNegocio(c)}
+                    href={rutaNegocio(c)}
+                    className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 text-tinta no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-md"
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="grid size-10 place-items-center rounded-xl bg-blue-50 font-extrabold text-azul" aria-hidden="true">
+                        {c.nombre.charAt(0).toUpperCase()}
+                      </span>
+                      {c.verificado && <span className="sello bg-green-50 text-verde">Verificado</span>}
+                    </span>
+                    <span className="mt-3 font-bold leading-snug">{c.nombre}</span>
+                    <span className="mt-0.5 text-sm text-azul">{c.categoria.nombre}</span>
+                    <span className="mt-2 line-clamp-2 text-sm text-gris">{c.resumen}</span>
+                    <span className="mt-auto pt-3 text-xs text-gris">
+                      {[c.direccion.barrio, c.ciudad.nombre].filter(Boolean).join(", ")}
+                    </span>
+                  </Link>
+                ))}
+              </Carrusel>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer className="mx-auto max-w-6xl px-4 py-6 text-sm text-gris">
+        <p>
+          Información actualizada el <time dateTime={n.actualizado}>{fecha}</time>.{" "}
+          {n.verificado ? "Verificado: Muestre confirmó el NIT y habló con el negocio por teléfono. " : ""}
+          {n.demo ? (
+            <>
+              ¿Quiere un perfil así? <Link href="/reclamar">Registre su negocio gratis</Link>.
+            </>
+          ) : (
+            <>
+              Perfil administrado por el negocio en Muestre. ¿Un dato está mal? Escríbale al negocio o{" "}
+              <Link href="/reclamar">registre el suyo</Link>.
+            </>
+          )}
+        </p>
+      </footer>
 
       {/* En el celular, la acción principal siempre a un toque. */}
       {principal && (

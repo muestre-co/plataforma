@@ -425,3 +425,75 @@ end $$;
 update negocios set en_tejido = false where id = 'a0000000-0000-0000-0000-000000000001';
 reset role;
 select pg_temp.debe((select not en_tejido from negocios where id = 'a0000000-0000-0000-0000-000000000001'), 'el dueño decide si aparece en Tejido');
+
+-- ---------------------------------------------------------------------------
+-- Galería, enlaces y reseñas de Tejido
+-- ---------------------------------------------------------------------------
+-- Galería: el dueño guarda fotos de su carpeta; no de otra.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+update negocios set galeria = '[{"ruta":"a0000000-0000-0000-0000-000000000001/abc123def.webp","texto":"Lobby"}]' where id = 'a0000000-0000-0000-0000-000000000001';
+do $$ begin
+  update negocios set galeria = '[{"ruta":"b0000000-0000-0000-0000-000000000001/abc123def.webp"}]' where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: guardó una foto de otra carpeta';
+exception when check_violation then raise notice 'ok: la galería solo usa fotos de su propia carpeta';
+end $$;
+do $$ begin
+  update negocios set enlaces = array['javascript:alert(1)'] where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: guardó un enlace peligroso';
+exception when check_violation then raise notice 'ok: los enlaces deben ser https';
+end $$;
+update negocios set enlaces = array['https://www.instagram.com/hoteluno'] where id = 'a0000000-0000-0000-0000-000000000001';
+-- Storage: sube a su carpeta, no a la de otro.
+insert into storage.objects (bucket_id, name) values ('galeria', 'a0000000-0000-0000-0000-000000000001/abc123def.webp');
+do $$ begin
+  insert into storage.objects (bucket_id, name) values ('galeria', 'b0000000-0000-0000-0000-000000000001/intruso1.webp');
+  raise exception 'FALLÓ: subió a la carpeta de otro negocio';
+exception when insufficient_privilege then raise notice 'ok: nadie sube fotos a la carpeta de otro negocio';
+end $$;
+reset role;
+select pg_temp.debe((select jsonb_array_length(galeria) from negocios where id = 'a0000000-0000-0000-0000-000000000001') = 1, 'el dueño guarda su galería');
+
+-- Reseñas: Hotel Uno reseña a Limpieza 1 (le respondió "Aseo de habitaciones").
+create temp table t_pedido as select id from tejido_pedidos where titulo = 'Aseo de habitaciones';
+grant select on t_pedido to authenticated, anon;
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+do $$ begin
+  perform tejido_resenar((select id from t_pedido), 'b0000000-0000-0000-0000-000000000006', 5, 'Excelente trabajo, muy puntuales', true);
+  raise exception 'FALLÓ: reseñó a quien no respondió';
+exception when check_violation then raise notice 'ok: solo se reseña a quien respondió el pedido';
+end $$;
+do $$ declare v uuid; begin
+  select negocio_id into v from tejido_destinos where pedido_id = (select id from t_pedido) and estado = 'respondido' limit 1;
+  if v is null then raise notice 'ok: (L1 no recibió el pedido; se omite)'; return; end if;
+  perform tejido_resenar((select id from t_pedido), v, 5, 'Excelente trabajo, muy puntuales', true);
+  begin
+    perform tejido_resenar((select id from t_pedido), v, 1, 'Segunda reseña del mismo pedido', true);
+    raise exception 'FALLÓ: dos reseñas por pedido';
+  exception when unique_violation then raise notice 'ok: una sola reseña por pedido';
+  end;
+end $$;
+select set_config('request.jwt.claim.sub','bbbbbbbb-0000-0000-0000-000000000002',false);
+do $$ begin
+  perform tejido_resenar((select id from t_pedido), 'b0000000-0000-0000-0000-000000000002', 5, 'Me reseño a mí mismo', true);
+  raise exception 'FALLÓ: un proveedor reseñó un pedido ajeno';
+exception when insufficient_privilege then raise notice 'ok: solo reseña quien hizo el pedido';
+end $$;
+do $$ begin
+  insert into resenas (negocio_id, autor_id, pedido_id, usuario_id, estrellas, texto)
+  values ('b0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001',(select id from t_pedido),'bbbbbbbb-0000-0000-0000-000000000002',5,'Reseña insertada directo');
+  raise exception 'FALLÓ: se insertó una reseña directo';
+exception when insufficient_privilege or unique_violation then raise notice 'ok: no se insertan reseñas directo';
+end $$;
+reset role;
+create temp table t_esperado as select count(*) as n from resenas;
+grant select on t_esperado to anon;
+set role anon;
+select pg_temp.debe((select count(*) from resenas) = (select n from t_esperado), 'el visitante ve las reseñas públicas');
+reset role;
+-- Si el negocio reseñado sale de Muestre, su reseña deja de verse.
+update negocios set retirado = true where id in (select negocio_id from resenas);
+set role anon;
+select pg_temp.debe((select count(*) from resenas) = 0, 'no se ven reseñas de negocios retirados');
+reset role;

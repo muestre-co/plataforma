@@ -34,6 +34,8 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
   }
   const horario = leerHorario(datos);
   if ("error" in horario) return { estado: "error", mensaje: horario.error, intento };
+  const enlaces = leerEnlaces(String(datos.get("enlaces") ?? ""));
+  if (enlaces.error) return { estado: "error", mensaje: enlaces.error, intento };
   const calle = limpiar(datos.get("calle"), 120);
   const barrio = limpiar(datos.get("barrio"), 80);
   const municipio = limpiar(datos.get("municipio"), 60);
@@ -51,6 +53,7 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
       horarios: horario.horarios,
       direccion: { calle, barrio, municipio },
       en_tejido: datos.get("en_tejido") === "si",
+      enlaces: enlaces.lista,
     })
     .eq("id", id)
     .select("id");
@@ -61,4 +64,44 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
   revalidatePath("/panel/tejido");
   return { estado: "guardado", mensaje: "Guardado. Los cambios se ven en su perfil de Muestre.", intento };
+}
+
+// Redes y página web: una por línea; se agrega https:// si falta. Solo direcciones web.
+function leerEnlaces(texto: string): { lista: string[]; error?: string } {
+  const lineas = texto
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lineas.length > 8) return { lista: [], error: "Puede poner máximo 8 redes o enlaces." };
+  const lista: string[] = [];
+  for (const l of lineas) {
+    const conProtocolo = /^https?:\/\//i.test(l) ? l.replace(/^http:/i, "https:") : `https://${l}`;
+    try {
+      const url = new URL(conProtocolo);
+      if (!url.hostname.includes(".") || /[<>"\s]/.test(conProtocolo) || conProtocolo.length > 300) throw new Error();
+      lista.push(url.toString());
+    } catch {
+      return { lista: [], error: `Revise este enlace: ${l.slice(0, 60)}` };
+    }
+  }
+  return { lista: [...new Set(lista)] };
+}
+
+export async function guardarGaleria(id: string, fotos: { ruta: string; texto?: string }[]): Promise<{ ok: boolean; mensaje: string }> {
+  if (!(await usuarioActual())) return { ok: false, mensaje: "Su sesión se cerró. Entre de nuevo." };
+  if (!Array.isArray(fotos) || fotos.length > 8) return { ok: false, mensaje: "Máximo 8 fotos." };
+  const limpias = fotos.map((f) => ({
+    ruta: String(f.ruta),
+    texto: String(f.texto ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 120),
+  }));
+  const supabase = (await clienteSupabase())!;
+  // La base revisa que cada foto esté en la carpeta de este negocio.
+  const { data, error } = await supabase.from("negocios").update({ galeria: limpias }).eq("id", id).select("id");
+  if (error || !data?.length) return { ok: false, mensaje: "No pudimos guardar las fotos. Intente de nuevo." };
+  revalidatePath(`/panel/negocio/${id}`);
+  revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
+  return { ok: true, mensaje: "Fotos guardadas. Ya se ven en su perfil." };
 }
