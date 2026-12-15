@@ -47,15 +47,20 @@ export default function Planes() {
           ofertas: PLANES.filter((p) => p.mes).map((p) => ({ nombre: `Plan ${p.nombre} (mes)`, precio: p.mes! })),
         })}
       />
-      <JsonLd datos={schemaMigasRuta([{ nombre: "Inicio", ruta: "/" }, { nombre: "Planes", ruta: "/planes" }])} />
+      <JsonLd
+        datos={schemaMigasRuta([
+          { nombre: "Inicio", ruta: "/" },
+          { nombre: "Planes", ruta: "/planes" },
+        ])}
+      />
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
 
       <section className="bg-white">
         <div className="contenedor py-12 sm:py-16">
           <h1 className="text-3xl font-extrabold sm:text-4xl">Planes y precios</h1>
           <p className="mt-4 max-w-2xl text-lg text-gris">
-            Empiece gratis. Pague solo si quiere que hagamos el trabajo por usted. Precios con IVA incluido; el plan
-            anual equivale a dos meses gratis.
+            Empiece gratis. Pague solo si quiere que hagamos el trabajo por usted. Precios con IVA incluido; el plan anual equivale a dos
+            meses gratis.
           </p>
         </div>
       </section>
@@ -78,7 +83,9 @@ export default function Planes() {
               <ul className="mt-5 space-y-2 text-sm">
                 {p.incluye.map((i) => (
                   <li key={i} className="flex gap-2">
-                    <span aria-hidden="true" className="font-bold text-verde">✓</span>
+                    <span aria-hidden="true" className="font-bold text-verde">
+                      ✓
+                    </span>
                     <span>{i}</span>
                   </li>
                 ))}
@@ -95,9 +102,9 @@ export default function Planes() {
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="text-xl font-bold">Sitio web propio (adicional)</h2>
           <p className="mt-2 text-gris">
-            Montaje de {pesos(SITIO_WEB.montajeDesde)} a {pesos(SITIO_WEB.montajeHasta)} y {pesos(SITIO_WEB.mes)} al mes de
-            alojamiento y mantenimiento, IVA incluido. Plantilla por sector, su dominio, conectado a su perfil y
-            preparado para Google y la IA. Disponible con cualquier plan pago.
+            Montaje de {pesos(SITIO_WEB.montajeDesde)} a {pesos(SITIO_WEB.montajeHasta)} y {pesos(SITIO_WEB.mes)} al mes de alojamiento y
+            mantenimiento, IVA incluido. Plantilla por sector, su dominio, conectado a su perfil y preparado para Google y la IA. Disponible
+            con cualquier plan pago.
           </p>
         </div>
       </section>
@@ -105,8 +112,8 @@ export default function Planes() {
       <section className="contenedor pb-14">
         <h2 className="text-2xl font-bold">Premios por quedarse</h2>
         <p className="mt-2 max-w-2xl text-gris">
-          Para todos los planes pagos. Cuentan los meses pagos; si pausa, la cuenta sigue donde iba. Su informe mensual le
-          dice cuánto le falta para el siguiente.
+          Para todos los planes pagos. Cuentan los meses pagos; si pausa, la cuenta sigue donde iba. Su informe mensual le dice cuánto le
+          falta para el siguiente.
         </p>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PERMANENCIA.map((p) => (

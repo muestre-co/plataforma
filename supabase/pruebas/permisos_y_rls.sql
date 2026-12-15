@@ -514,3 +514,19 @@ update negocios set prueba = true where id = 'a0000000-0000-0000-0000-0000000000
 update negocios set galeria = '[{"url":"https://images.unsplash.com/photo-1604335398980-ededcadcc37d","usuario":"autor"}]'
  where id = 'a0000000-0000-0000-0000-000000000002';
 select pg_temp.debe((select jsonb_array_length(galeria) = 1 from negocios where id = 'a0000000-0000-0000-0000-000000000002'), 'un negocio de prueba puede usar fotos libres');
+
+-- Tiempo de respuesta: solo con 3 o más pedidos; el visitante lo puede leer.
+set role anon;
+select pg_temp.debe((select count(*) from tejido_respuesta('b0000000-0000-0000-0000-000000000007')) = 0, 'sin pedidos suficientes no se publica el tiempo de respuesta');
+reset role;
+-- El dueño escribe su presentación; no puede pasarse del largo.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+update negocios set dueno_nombre = 'Marta Gómez', dueno_cargo = 'Dueña', dueno_texto = 'Atendemos desde 2010.' where id = 'a0000000-0000-0000-0000-000000000001';
+do $$ begin
+  update negocios set dueno_texto = repeat('a', 401) where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: presentación demasiado larga';
+exception when check_violation then raise notice 'ok: la presentación del dueño tiene límite';
+end $$;
+reset role;
+select pg_temp.debe((select dueno_nombre = 'Marta Gómez' from negocios where id = 'a0000000-0000-0000-0000-000000000001'), 'el dueño escribe su presentación');

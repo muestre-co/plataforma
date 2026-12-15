@@ -41,7 +41,10 @@ async function origenActual() {
 }
 
 async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<EstadoEntrar> {
-  const correo = String(datos.get("correo") ?? "").trim().toLowerCase().slice(0, 200);
+  const correo = String(datos.get("correo") ?? "")
+    .trim()
+    .toLowerCase()
+    .slice(0, 200);
   const siguiente = rutaSegura(String(datos.get("siguiente") ?? ""));
   if (!CORREO.test(correo)) {
     return { paso: "correo", correo, siguiente, error: "Escriba un correo válido, por ejemplo nombre@gmail.com." };
@@ -66,7 +69,9 @@ async function enviarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<E
 }
 
 async function verificarCodigo(_anterior: EstadoEntrar, datos: FormData): Promise<EstadoEntrar> {
-  const correo = String(datos.get("correo") ?? "").trim().toLowerCase();
+  const correo = String(datos.get("correo") ?? "")
+    .trim()
+    .toLowerCase();
   const codigo = String(datos.get("codigo") ?? "").replace(/\D/g, "");
   const siguiente = rutaSegura(String(datos.get("siguiente") ?? ""));
   if (codigo.length < 6) {

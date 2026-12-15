@@ -2,8 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buscarNegocio, perfilCompleto, relacionados, resenasDe, rutaNegocio, urlFoto } from "@/lib/negocios";
-import type { Horario, Negocio, Resena } from "@/lib/negocios-tipos";
+import { cargarPerfil, perfilCompleto, rutaNegocio, urlFoto } from "@/lib/negocios";
+import type { Horario, Negocio, Resena, Respuesta } from "@/lib/negocios-tipos";
 import { schemaMigas, schemaNegocio, schemaPreguntas } from "@/lib/schema";
 import { JsonLd } from "@/components/JsonLd";
 import { Carrusel } from "@/components/Carrusel";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { ciudad, categoria, negocio } = await params;
-  const n = await buscarNegocio(ciudad, categoria, negocio);
+  const n = (await cargarPerfil(ciudad, categoria, negocio))?.negocio;
   if (!n) return {};
   const foto = n.galeria?.[0];
   return {
@@ -127,6 +127,23 @@ function nombreRed(url: string) {
   return redes.find(([r]) => r.test(host))?.[1] ?? (host ? "Sitio web" : "Enlace");
 }
 
+// Atención medida en Tejido: porcentaje de pedidos respondidos y tiempo típico.
+// "Responde rápido" solo con 80 % o más respondidos y mediana de 4 horas o menos.
+function medirAtencion(r: Respuesta | null) {
+  if (!r || r.recibidos < 3) return null;
+  const tasa = Math.round((r.respondidos / r.recibidos) * 100);
+  const h = r.horasMediana;
+  const tiempo =
+    h === null
+      ? null
+      : h < 1
+        ? "menos de 1 hora"
+        : h < 24
+          ? `unas ${Math.round(h)} ${Math.round(h) === 1 ? "hora" : "horas"}`
+          : "más de un día";
+  return { tasa, tiempo, rapido: tasa >= 80 && h !== null && h <= 4, recibidos: r.recibidos };
+}
+
 function promedio(resenas: Resena[]) {
   return resenas.length ? resenas.reduce((s, r) => s + r.estrellas, 0) / resenas.length : 0;
 }
@@ -160,6 +177,7 @@ const I = {
   enlace: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   foto: "M4 5h16v14H4zM4 15l4-4 5 5M14 14l2-2 4 4M15.5 8.5h.01",
   estrella: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z",
+  persona: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0",
   pregunta: "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
 };
 
@@ -218,9 +236,10 @@ function Seccion({
 
 export default async function PerfilNegocio({ params }: { params: Promise<Params> }) {
   const { ciudad, categoria, negocio } = await params;
-  const n = await buscarNegocio(ciudad, categoria, negocio);
-  if (!n) notFound();
-  const [resenas, cercanos] = await Promise.all([resenasDe(n.id), relacionados(n)]);
+  const perfil = await cargarPerfil(ciudad, categoria, negocio);
+  if (!perfil) notFound();
+  const { negocio: n, resenas, respuesta, relacionados: cercanos } = perfil;
+  const atencion = medirAtencion(respuesta);
 
   const sector = buscarSector(n.categoria.slug);
   const consultaMapa = n.geo
@@ -288,7 +307,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
   return (
     <article>
-      <JsonLd datos={schemaNegocio(n)} />
+      <JsonLd datos={schemaNegocio(n, resenas)} />
       <JsonLd datos={schemaMigas(n)} />
       <JsonLd datos={schemaPreguntas(n)} />
 
@@ -349,6 +368,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                     {estado.abierto ? "Abierto ahora" : "Cerrado ahora"}
                   </span>
                 )}
+                {atencion?.rapido && <span className="sello bg-amber-100 text-tinta">Responde rápido</span>}
                 {n.enTejido && <span className="sello bg-blue-50 text-azul">En Tejido</span>}
                 {n.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
               </div>
@@ -560,6 +580,57 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                   </ul>
                 </>
               )}
+            </Seccion>
+          )}
+
+          {(n.dueno || atencion) && (
+            <Seccion id="dueno" titulo={n.dueno ? `Conozca a ${n.dueno.nombre.split(" ")[0]}` : "Cómo atiende"} icono={I.persona}>
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                {n.dueno && (
+                  <div className="flex items-center gap-4 sm:w-56 sm:shrink-0 sm:flex-col sm:items-start">
+                    <span
+                      className="grid size-16 shrink-0 place-items-center rounded-full bg-blue-50 font-titulo text-2xl font-extrabold text-azul"
+                      aria-hidden="true"
+                    >
+                      {n.dueno.nombre.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                      <p className="text-lg font-bold">{n.dueno.nombre}</p>
+                      {n.dueno.cargo && <p className="text-sm text-gris">{n.dueno.cargo}</p>}
+                    </div>
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <dl className="grid gap-3 sm:grid-cols-3">
+                    {n.desde && (
+                      <div className="rounded-xl bg-fondo p-3">
+                        <dt className="text-xs text-gris">En Muestre desde</dt>
+                        <dd className="mt-0.5 font-semibold">
+                          {new Date(`${n.desde}T12:00:00`).toLocaleDateString("es-CO", { month: "long", year: "numeric" })}
+                        </dd>
+                      </div>
+                    )}
+                    {atencion && (
+                      <div className="rounded-xl bg-fondo p-3">
+                        <dt className="text-xs text-gris">Pedidos de Tejido respondidos</dt>
+                        <dd className="mt-0.5 font-semibold">{atencion.tasa} %</dd>
+                      </div>
+                    )}
+                    {atencion?.tiempo && (
+                      <div className="rounded-xl bg-fondo p-3">
+                        <dt className="text-xs text-gris">Suele responder en</dt>
+                        <dd className="mt-0.5 font-semibold">{atencion.tiempo}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {n.dueno?.texto && <p className="mt-4 whitespace-pre-line leading-relaxed text-tinta">{n.dueno.texto}</p>}
+                  {atencion && (
+                    <p className="mt-3 text-xs text-gris">
+                      Medido por Muestre con los {atencion.recibidos} pedidos de cotización que recibió en Tejido en los últimos 90 días.
+                    </p>
+                  )}
+                </div>
+              </div>
             </Seccion>
           )}
 

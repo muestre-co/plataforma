@@ -42,7 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: un script de la página principal le agrega la clase "anima".
     <html lang={SITIO.idioma} suppressHydrationWarning>
       <body className="min-h-dvh flex flex-col">
-        <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
+        >
           Ir al contenido
         </a>
         <JsonLd datos={schemaOrganizacion()} />
@@ -108,16 +111,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <h2 className="text-sm font-bold uppercase tracking-wide text-white">Muestre</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link href="/negocios" className="text-blue-100 no-underline hover:text-white">Negocios en Muestre</Link>
+                  <Link href="/negocios" className="text-blue-100 no-underline hover:text-white">
+                    Negocios en Muestre
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/tejido" className="text-blue-100 no-underline hover:text-white">Tejido, la red de Muestre</Link>
+                  <Link href="/tejido" className="text-blue-100 no-underline hover:text-white">
+                    Tejido, la red de Muestre
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/planes" className="text-blue-100 no-underline hover:text-white">Planes y precios</Link>
+                  <Link href="/planes" className="text-blue-100 no-underline hover:text-white">
+                    Planes y precios
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/#diagnostico" className="text-blue-100 no-underline hover:text-white">Diagnóstico gratis</Link>
+                  <Link href="/#diagnostico" className="text-blue-100 no-underline hover:text-white">
+                    Diagnóstico gratis
+                  </Link>
                 </li>
               </ul>
             </div>

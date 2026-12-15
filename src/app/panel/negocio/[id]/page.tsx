@@ -20,7 +20,7 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   const { data } = await supabase
     .from("miembros")
     .select(
-      "negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido, enlaces, galeria)",
+      "negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido, enlaces, galeria, dueno_nombre, dueno_cargo, dueno_texto)",
     )
     .eq("usuario_id", usuario.id)
     .eq("negocio_id", id)
@@ -42,6 +42,9 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
     autorizado: boolean;
     en_tejido: boolean;
     enlaces: string[] | null;
+    dueno_nombre: string | null;
+    dueno_cargo: string | null;
+    dueno_texto: string | null;
     galeria: { ruta?: string; url?: string; texto?: string }[] | null;
   };
   const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;

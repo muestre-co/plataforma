@@ -23,7 +23,9 @@ export default async function Reclamar({ searchParams }: { searchParams: Promise
   let negocio: { id: string; nombre: string; sector: string } | undefined;
   if (idNegocio && /^[0-9a-f-]{36}$/.test(idNegocio)) {
     const supabase = await clienteSupabase();
-    const { data } = (await supabase?.from("negocios").select("id, nombre, categoria_slug").eq("id", idNegocio).maybeSingle()) ?? { data: null };
+    const { data } = (await supabase?.from("negocios").select("id, nombre, categoria_slug").eq("id", idNegocio).maybeSingle()) ?? {
+      data: null,
+    };
     if (data) negocio = { id: data.id, nombre: data.nombre, sector: data.categoria_slug };
   }
 
@@ -42,7 +44,9 @@ export default async function Reclamar({ searchParams }: { searchParams: Promise
         {supabaseConfigurado() ? (
           <FormularioReclamo sectores={SECTORES.map((s) => ({ slug: s.slug, nombre: s.nombre }))} negocio={negocio} />
         ) : (
-          <p className="text-gris">Los registros se abren el 12 de enero de 2027. Mientras tanto, pida su diagnóstico gratuito en la página principal.</p>
+          <p className="text-gris">
+            Los registros se abren el 12 de enero de 2027. Mientras tanto, pida su diagnóstico gratuito en la página principal.
+          </p>
         )}
       </div>
     </section>

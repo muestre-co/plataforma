@@ -409,10 +409,7 @@ export default function Inicio() {
       </section>
 
       {/* 8. Fundadores y diagnóstico */}
-      <section
-        id="fundadores"
-        className="contenedor grid scroll-mt-20 items-start gap-12 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28"
-      >
+      <section id="fundadores" className="contenedor grid scroll-mt-20 items-start gap-12 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28">
         <div>
           <p className="text-sm font-semibold text-amber-800">Fundadores 2027 · 60 cupos en tres grupos de 20</p>
           <h2 className="mt-3 text-3xl font-extrabold leading-tight text-tinta sm:text-[2.6rem]">

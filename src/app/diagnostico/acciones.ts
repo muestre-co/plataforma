@@ -3,10 +3,7 @@
 import { SECTORES } from "@/lib/sectores";
 import { type EstadoSolicitud, TEXTO_AUTORIZACION, limpiar, normalizarCelular } from "@/lib/diagnostico";
 
-export async function pedirDiagnostico(
-  _anterior: EstadoSolicitud,
-  datos: FormData,
-): Promise<EstadoSolicitud> {
+export async function pedirDiagnostico(_anterior: EstadoSolicitud, datos: FormData): Promise<EstadoSolicitud> {
   // Campo trampa: lo llenan los robots, no las personas.
   if (limpiar(datos.get("sitio_web"), 200)) {
     return { estado: "enviada", mensaje: "Recibimos su solicitud." };
@@ -42,8 +39,7 @@ export async function pedirDiagnostico(
   if (!url || !llave) {
     return {
       estado: "no_disponible",
-      mensaje:
-        "Todavía no estamos recibiendo solicitudes por aquí. Abrimos el 12 de enero de 2027; no guardamos lo que escribió.",
+      mensaje: "Todavía no estamos recibiendo solicitudes por aquí. Abrimos el 12 de enero de 2027; no guardamos lo que escribió.",
       valores,
       intento,
     };

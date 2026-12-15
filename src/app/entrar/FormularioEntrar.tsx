@@ -18,28 +18,65 @@ export function FormularioEntrar({ siguiente }: { siguiente: string }) {
       {estado.paso === "correo" ? (
         <>
           <div>
-            <label htmlFor="correo" className="font-semibold">Su correo</label>
-            <input id="correo" name="correo" type="email" inputMode="email" autoComplete="email" required defaultValue={estado.correo} className={campo} aria-invalid={Boolean(error)} aria-describedby={error ? "error-entrar" : undefined} />
+            <label htmlFor="correo" className="font-semibold">
+              Su correo
+            </label>
+            <input
+              id="correo"
+              name="correo"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              defaultValue={estado.correo}
+              className={campo}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "error-entrar" : undefined}
+            />
           </div>
-          {error && <p id="error-entrar" role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-          <button type="submit" className="boton w-full" disabled={enviando}>{enviando ? "Enviando…" : "Enviarme un código"}</button>
+          {error && (
+            <p id="error-entrar" role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="boton w-full" disabled={enviando}>
+            {enviando ? "Enviando…" : "Enviarme un código"}
+          </button>
           <p className="text-sm text-gris">Le enviamos un código de 6 dígitos. No necesita contraseña.</p>
         </>
       ) : (
         <>
           <input type="hidden" name="correo" value={estado.correo} />
           <p className="rounded-xl bg-green-50 p-3 text-sm text-tinta">
-            Le enviamos un correo a <strong>{estado.correo}</strong> con un código y un enlace: escriba el código aquí o abra el enlace en este mismo navegador. Puede tardar un minuto; revise también el correo no deseado.
+            Le enviamos un correo a <strong>{estado.correo}</strong> con un código y un enlace: escriba el código aquí o abra el enlace en
+            este mismo navegador. Puede tardar un minuto; revise también el correo no deseado.
           </p>
           <div>
-            <label htmlFor="codigo" className="font-semibold">Código</label>
-            <input id="codigo" name="codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={10} required className={`${campo} text-lg tracking-[0.4em]`} aria-invalid={Boolean(error)} aria-describedby={error ? "error-entrar" : undefined} />
+            <label htmlFor="codigo" className="font-semibold">
+              Código
+            </label>
+            <input
+              id="codigo"
+              name="codigo"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={10}
+              required
+              className={`${campo} text-lg tracking-[0.4em]`}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "error-entrar" : undefined}
+            />
           </div>
-          {error && <p id="error-entrar" role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-          <button type="submit" className="boton w-full" disabled={enviando}>{enviando ? "Revisando…" : "Entrar"}</button>
+          {error && (
+            <p id="error-entrar" role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="boton w-full" disabled={enviando}>
+            {enviando ? "Revisando…" : "Entrar"}
+          </button>
           <p className="text-sm text-gris">
-            ¿No le llegó?{" "}
-            {/* Recarga completa a propósito: vuelve al paso 1 con el formulario limpio. */}
+            ¿No le llegó? {/* Recarga completa a propósito: vuelve al paso 1 con el formulario limpio. */}
             <a href={`/entrar?siguiente=${encodeURIComponent(siguiente)}`}>Pedir otro código</a>
           </p>
         </>

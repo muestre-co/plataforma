@@ -29,7 +29,8 @@ export async function pedirReclamo(anterior: EstadoReclamo, datos: FormData): Pr
   if (nombre.length < 2) errores.nombre = "Escriba el nombre del negocio.";
   if (!SECTORES.some((s) => s.slug === sector)) errores.sector = "Elija el sector.";
   if (!telefono) errores.telefono = "Escriba el celular del negocio, de 10 dígitos.";
-  if (nit && !/^[0-9]{6,12}(-?[0-9])?$/.test(nit)) errores.nit = "Escriba el NIT solo con números; el dígito de verificación va después del guion.";
+  if (nit && !/^[0-9]{6,12}(-?[0-9])?$/.test(nit))
+    errores.nit = "Escriba el NIT solo con números; el dígito de verificación va después del guion.";
   if (relacion !== "dueno" && relacion !== "administrador") errores.relacion = "Diga si es el dueño o lo administra.";
   if (!autorizo) errores.autorizo = "Sin su autorización no podemos administrar el perfil.";
   if (Object.keys(errores).length) return { estado: "error", mensaje: "Revise los campos marcados.", errores, valores, intento };

@@ -2,6 +2,7 @@
 // porque los rastreadores de IA no ejecutan JavaScript.
 import { SITIO, urlAbsoluta } from "./sitio";
 import { type Negocio, rutaNegocio } from "./negocios";
+import type { Resena } from "./negocios-tipos";
 
 type JsonLd = Record<string, unknown>;
 
@@ -18,7 +19,7 @@ export function schemaOrganizacion(): JsonLd {
   };
 }
 
-export function schemaNegocio(n: Negocio): JsonLd {
+export function schemaNegocio(n: Negocio, resenas: Resena[] = []): JsonLd {
   const url = urlAbsoluta(rutaNegocio(n));
   const datos: JsonLd = {
     "@context": "https://schema.org",
@@ -55,7 +56,25 @@ export function schemaNegocio(n: Negocio): JsonLd {
     dateModified: n.actualizado,
   };
   if (n.enlaces.length > 0) datos.sameAs = n.enlaces;
-  // Estrellas: solo con reseñas dejadas en Muestre (regla 4). Aún no hay, así que no se emiten.
+  // Estrellas: solo con reseñas dejadas en Muestre (regla 4), y desde 3 reseñas para que el
+  // promedio signifique algo. Son reseñas de terceros (negocios que contrataron), no del dueño.
+  if (resenas.length >= 3) {
+    const media = resenas.reduce((s, r) => s + r.estrellas, 0) / resenas.length;
+    datos.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: Math.round(media * 10) / 10,
+      reviewCount: resenas.length,
+      bestRating: 5,
+      worstRating: 1,
+    };
+    datos.review = resenas.slice(0, 5).map((r) => ({
+      "@type": "Review",
+      reviewRating: { "@type": "Rating", ratingValue: r.estrellas, bestRating: 5 },
+      reviewBody: r.texto,
+      datePublished: r.creado.slice(0, 10),
+      author: { "@type": "Organization", name: r.autor?.nombre ?? "Negocio de Tejido" },
+    }));
+  }
   return datos;
 }
 

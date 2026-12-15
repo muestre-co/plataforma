@@ -54,6 +54,12 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
       direccion: { calle, barrio, municipio },
       en_tejido: datos.get("en_tejido") === "si",
       enlaces: enlaces.lista,
+      dueno_nombre: limpiar(datos.get("dueno_nombre"), 60) || null,
+      dueno_cargo: limpiar(datos.get("dueno_cargo"), 60) || null,
+      dueno_texto:
+        String(datos.get("dueno_texto") ?? "")
+          .trim()
+          .slice(0, 400) || null,
     })
     .eq("id", id)
     .select("id");

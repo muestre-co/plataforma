@@ -90,7 +90,12 @@ export default function Tejido() {
           ruta: "/tejido",
         })}
       />
-      <JsonLd datos={schemaMigasRuta([{ nombre: "Inicio", ruta: "/" }, { nombre: "Tejido", ruta: "/tejido" }])} />
+      <JsonLd
+        datos={schemaMigasRuta([
+          { nombre: "Inicio", ruta: "/" },
+          { nombre: "Tejido", ruta: "/tejido" },
+        ])}
+      />
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
 
       <section className="bg-white">
@@ -98,10 +103,12 @@ export default function Tejido() {
           <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
           <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">Encuentre con quién hacer negocios en Pereira</h1>
           <p className="mt-4 max-w-2xl text-lg text-gris">
-            Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería
-            necesita a quién venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
+            Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería necesita a quién
+            venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
           </p>
-          <Link href="/#diagnostico" className="boton mt-8">Quiero entrar a Tejido</Link>
+          <Link href="/#diagnostico" className="boton mt-8">
+            Quiero entrar a Tejido
+          </Link>
         </div>
       </section>
 
@@ -111,9 +118,15 @@ export default function Tejido() {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-fondo text-tinta">
               <tr>
-                <th scope="col" className="px-4 py-3">Sector</th>
-                <th scope="col" className="px-4 py-3">Suele comprar</th>
-                <th scope="col" className="px-4 py-3">Les vende a otros</th>
+                <th scope="col" className="px-4 py-3">
+                  Sector
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Suele comprar
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Les vende a otros
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -137,7 +150,9 @@ export default function Tejido() {
           <ol className="mt-6 grid gap-5 sm:grid-cols-3">
             {etapas.map((e, i) => (
               <li key={e.nombre} className="rounded-2xl border border-slate-200 p-5">
-                <span className="text-sm font-semibold text-gris">Etapa {i + 1} · {e.cuando}</span>
+                <span className="text-sm font-semibold text-gris">
+                  Etapa {i + 1} · {e.cuando}
+                </span>
                 <h3 className="mt-2 text-lg font-bold">{e.nombre}</h3>
                 <p className="mt-2 text-gris">{e.texto}</p>
               </li>
@@ -155,17 +170,31 @@ export default function Tejido() {
             <section key={g.titulo} aria-labelledby={`regla-${i}`} className="rounded-2xl border border-slate-200 bg-white p-6">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-azul">
-                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d={g.icono} />
                   </svg>
                 </span>
-                <h3 id={`regla-${i}`} className="text-lg font-bold">{g.titulo}</h3>
+                <h3 id={`regla-${i}`} className="text-lg font-bold">
+                  {g.titulo}
+                </h3>
               </div>
               <ul className="mt-4 space-y-3">
                 {g.puntos.map((r) => (
                   <li key={r} className="flex gap-3 text-tinta">
                     <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-verde" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clipRule="evenodd" />
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     <span>{r}</span>
                   </li>
@@ -178,11 +207,22 @@ export default function Tejido() {
           aria-labelledby="promesa"
           className="mt-5 flex items-start gap-3 rounded-r-lg border border-l-[3px] border-slate-200 border-l-azul bg-white px-4 py-3 sm:items-center sm:px-5"
         >
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-px size-5 shrink-0 text-azul sm:mt-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            className="mt-px size-5 shrink-0 text-azul sm:mt-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M3 16.5h14 M6 13.5v-4 M10 13.5v-7 M14 13.5v-2.5" />
           </svg>
           <p className="text-sm text-gris">
-            <strong id="promesa" className="font-semibold text-tinta">Promesas claras. </strong>
+            <strong id="promesa" className="font-semibold text-tinta">
+              Promesas claras.{" "}
+            </strong>
             {promesa}
           </p>
         </aside>
@@ -194,14 +234,19 @@ export default function Tejido() {
             <h2 className="text-2xl font-bold sm:text-3xl">Preguntas sobre Tejido</h2>
             <p className="mt-3 text-gris">Lo que más nos preguntan los dueños antes de entrar.</p>
             <p className="mt-6 text-sm text-gris">¿Tiene otra pregunta? Se la respondemos cuando le hagamos el diagnóstico.</p>
-            <Link href="/#diagnostico" className="enlace-secundario mt-3 w-fit">Pedir mi diagnóstico gratis</Link>
+            <Link href="/#diagnostico" className="enlace-secundario mt-3 w-fit">
+              Pedir mi diagnóstico gratis
+            </Link>
           </div>
           <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200">
             {preguntas.map((q, i) => (
               <details key={q.pregunta} open={i === 0} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-lg font-semibold text-tinta marker:hidden hover:bg-fondo [&::-webkit-details-marker]:hidden">
                   <span>{q.pregunta}</span>
-                  <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition group-open:rotate-45">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition group-open:rotate-45"
+                  >
                     <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                       <path d="M10 4v12M4 10h12" />
                     </svg>

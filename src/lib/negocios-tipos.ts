@@ -45,6 +45,17 @@ export interface Negocio {
   // Fotos de productos o trabajos que sube el dueño (opcional, máximo 8).
   // Negocios reales: "ruta" en su carpeta. Negocios de prueba: "url" de Unsplash y su autor.
   galeria?: Foto[];
+  // Presentación opcional del dueño ("Conoce al dueño").
+  dueno?: { nombre: string; cargo?: string; texto?: string };
+  // Desde cuándo está en Muestre (fecha ISO).
+  desde?: string;
+}
+
+// Cómo responde los pedidos de Tejido (medido, últimos 90 días, mínimo 3 pedidos).
+export interface Respuesta {
+  recibidos: number;
+  respondidos: number;
+  horasMediana: number | null;
 }
 
 export interface Foto {

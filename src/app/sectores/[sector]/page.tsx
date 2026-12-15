@@ -42,19 +42,31 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
           ofertas: PLANES.filter((p) => p.mes !== null).map((p) => ({ nombre: `Plan ${p.nombre} (mes)`, precio: p.mes! })),
         })}
       />
-      <JsonLd datos={schemaMigasRuta([{ nombre: "Inicio", ruta: "/" }, { nombre: s.nombre, ruta }])} />
+      <JsonLd
+        datos={schemaMigasRuta([
+          { nombre: "Inicio", ruta: "/" },
+          { nombre: s.nombre, ruta },
+        ])}
+      />
       <JsonLd datos={schemaPreguntasLista(s.preguntas)} />
 
       <section className="bg-white">
         <div className="contenedor py-12 sm:py-16">
           <nav aria-label="Ruta" className="text-sm text-gris">
-            <Link href="/" className="text-gris">Inicio</Link> <span aria-hidden="true">›</span> {s.nombre}
+            <Link href="/" className="text-gris">
+              Inicio
+            </Link>{" "}
+            <span aria-hidden="true">›</span> {s.nombre}
           </nav>
           <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl">{s.titulo}</h1>
           <p className="mt-4 max-w-2xl text-lg text-gris">{s.resumen}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#diagnostico" className="boton">Pedir mi diagnóstico gratis</a>
-            <Link href="/planes" className="enlace-secundario">Ver planes</Link>
+            <a href="#diagnostico" className="boton">
+              Pedir mi diagnóstico gratis
+            </a>
+            <Link href="/planes" className="enlace-secundario">
+              Ver planes
+            </Link>
           </div>
         </div>
       </section>
@@ -76,7 +88,9 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
           <ul className="mt-4 space-y-3">
             {s.queHacemos.map((q) => (
               <li key={q} className="flex gap-3">
-                <span aria-hidden="true" className="font-bold text-verde">✓</span>
+                <span aria-hidden="true" className="font-bold text-verde">
+                  ✓
+                </span>
                 <span>{q}</span>
               </li>
             ))}
@@ -92,17 +106,23 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
             <div className="rounded-2xl border border-slate-200 p-5">
               <h3 className="text-lg font-bold">Lo que suele comprar</h3>
               <ul className="mt-3 list-disc space-y-1 pl-5 text-gris">
-                {s.compra.map((c) => <li key={c}>{c}</li>)}
+                {s.compra.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
               </ul>
             </div>
             <div className="rounded-2xl border border-slate-200 p-5">
               <h3 className="text-lg font-bold">Lo que les vende a otros</h3>
               <ul className="mt-3 list-disc space-y-1 pl-5 text-gris">
-                {s.vende.map((v) => <li key={v}>{v}</li>)}
+                {s.vende.map((v) => (
+                  <li key={v}>{v}</li>
+                ))}
               </ul>
             </div>
           </div>
-          <Link href="/tejido" className="enlace-secundario mt-6">Cómo funciona Tejido</Link>
+          <Link href="/tejido" className="enlace-secundario mt-6">
+            Cómo funciona Tejido
+          </Link>
         </div>
       </section>
 

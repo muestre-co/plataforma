@@ -37,8 +37,7 @@ type Fila = {
   miembros: { rol: string }[];
 };
 
-const fecha = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" }).format(new Date(iso));
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" }).format(new Date(iso));
 
 const ESTADOS = [
   { valor: "completo", texto: "Publicado y completo" },
@@ -62,7 +61,11 @@ function estado(n: Fila): { texto: string; clase: string; clave: string } {
     : { texto: `Le falta: ${falta.join(", ")}`, clase: "bg-amber-50 text-tinta", clave: "incompleto" };
 }
 
-export default async function NegociosRegistrados({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function NegociosRegistrados({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
   if (!supabaseConfigurado()) notFound();
   if (!(await usuarioActual())) redirect("/entrar?siguiente=/equipo/negocios");
@@ -116,21 +119,32 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
       </nav>
       <h1 className="mt-3 text-3xl font-extrabold">Negocios registrados</h1>
       <p className="mt-2 text-gris">
-        {filas.length} {filas.length === 1 ? "registrado" : "registrados"} · {publicados} {publicados === 1 ? "publicado" : "publicados"} · {completos}{" "}
-        {completos === 1 ? "completo" : "completos"}
+        {filas.length} {filas.length === 1 ? "registrado" : "registrados"} · {publicados} {publicados === 1 ? "publicado" : "publicados"} ·{" "}
+        {completos} {completos === 1 ? "completo" : "completos"}
       </p>
 
       <div className="mt-4 flex justify-end">
         <div className="flex rounded-xl border border-slate-300 bg-white p-1 text-sm" role="group" aria-label="Cómo ver la lista">
           <Link
-            href={conFiltros("/equipo/negocios", { q: filtros.q, sector: filtros.sector, municipio: filtros.municipio, estado: filtros.estado })}
+            href={conFiltros("/equipo/negocios", {
+              q: filtros.q,
+              sector: filtros.sector,
+              municipio: filtros.municipio,
+              estado: filtros.estado,
+            })}
             aria-current={!enTabla ? "page" : undefined}
             className={`rounded-lg px-3 py-1.5 font-semibold no-underline ${!enTabla ? "bg-azul text-white" : "text-gris"}`}
           >
             Tarjetas
           </Link>
           <Link
-            href={conFiltros("/equipo/negocios", { vista: "tabla", q: filtros.q, sector: filtros.sector, municipio: filtros.municipio, estado: filtros.estado })}
+            href={conFiltros("/equipo/negocios", {
+              vista: "tabla",
+              q: filtros.q,
+              sector: filtros.sector,
+              municipio: filtros.municipio,
+              estado: filtros.estado,
+            })}
             aria-current={enTabla ? "page" : undefined}
             className={`rounded-lg px-3 py-1.5 font-semibold no-underline ${enTabla ? "bg-azul text-white" : "text-gris"}`}
           >
@@ -152,11 +166,21 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
             <caption className="sr-only">Negocios registrados en Muestre</caption>
             <thead className="border-b border-slate-200 bg-fondo text-gris">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Negocio</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Estado</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Teléfono</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Plan</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Registrado</th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Negocio
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Estado
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Teléfono
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Plan
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Registrado
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -171,7 +195,8 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
                         {n.verificado && <span className="sello ml-2 bg-green-50 text-verde">Verificado</span>}
                       </p>
                       <p className="text-gris">
-                        {buscarSector(n.categoria_slug)?.nombre ?? n.categoria_slug} · {n.ciudad_slug === "dosquebradas" ? "Dosquebradas" : "Pereira"}
+                        {buscarSector(n.categoria_slug)?.nombre ?? n.categoria_slug} ·{" "}
+                        {n.ciudad_slug === "dosquebradas" ? "Dosquebradas" : "Pereira"}
                         {n.miembros.length === 0 ? " · sin dueño en Muestre" : ""}
                       </p>
                     </td>

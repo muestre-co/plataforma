@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { clientePublico } from "@/lib/supabase/publico";
 import { buscarSector } from "@/lib/sectores";
 
@@ -7,7 +8,7 @@ import { buscarSector } from "@/lib/sectores";
 // Todas las páginas leen a través de estas funciones.
 
 export type { DiaSemana, Horario, Categoria, Negocio } from "./negocios-tipos";
-import type { Foto, Horario, Negocio, Resena } from "./negocios-tipos";
+import type { Foto, Horario, Negocio, Resena, Respuesta } from "./negocios-tipos";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
 const NEGOCIOS: Negocio[] = [
@@ -89,11 +90,15 @@ type Fila = {
   prueba: boolean;
   en_tejido: boolean;
   galeria: Foto[] | null;
+  dueno_nombre: string | null;
+  dueno_cargo: string | null;
+  dueno_texto: string | null;
+  creado: string;
   actualizado: string;
 };
 
 const CAMPOS =
-  "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, direccion, telefono, whatsapp, horarios, geo, zona_servicio, enlaces, preguntas, verificado, autorizado, prueba, en_tejido, galeria, actualizado";
+  "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, direccion, telefono, whatsapp, horarios, geo, zona_servicio, enlaces, preguntas, verificado, autorizado, prueba, en_tejido, galeria, dueno_nombre, dueno_cargo, dueno_texto, creado, actualizado";
 
 function deFila(f: Fila): Negocio {
   const sector = buscarSector(f.categoria_slug);
@@ -131,6 +136,8 @@ function deFila(f: Fila): Negocio {
     prueba: f.prueba === true,
     enTejido: f.en_tejido === true,
     galeria: (f.galeria ?? []).filter((g) => typeof g?.ruta === "string" || typeof g?.url === "string"),
+    dueno: f.dueno_nombre ? { nombre: f.dueno_nombre, cargo: f.dueno_cargo ?? undefined, texto: f.dueno_texto ?? undefined } : undefined,
+    desde: f.creado ? String(f.creado).slice(0, 10) : undefined,
   };
 }
 
@@ -207,18 +214,10 @@ type FilaResena = {
   autor: { nombre: string; slug: string; ciudad_slug: string; categoria_slug: string } | null;
 };
 
-// Reseñas públicas de un negocio: solo de negocios de Tejido que lo contrataron.
-export async function resenasDe(negocioId: string | undefined): Promise<Resena[]> {
-  const supabase = clientePublico();
-  if (!supabase || !negocioId) return [];
-  const { data, error } = await supabase
-    .from("resenas")
-    .select("id, estrellas, texto, creado, autor:negocios!resenas_autor_id_fkey(nombre, slug, ciudad_slug, categoria_slug)")
-    .eq("negocio_id", negocioId)
-    .order("creado", { ascending: false })
-    .limit(30);
-  if (error) console.error("[negocios] reseñas", error.message);
-  return ((data ?? []) as unknown as FilaResena[]).map((r) => ({
+type FilaPerfil = Fila & { resenas: FilaResena[] | null };
+
+function deResena(r: FilaResena): Resena {
+  return {
     id: r.id,
     estrellas: r.estrellas,
     texto: r.texto,
@@ -230,15 +229,54 @@ export async function resenasDe(negocioId: string | undefined): Promise<Resena[]
           sector: buscarSector(r.autor.categoria_slug)?.nombre ?? r.autor.categoria_slug,
         }
       : null,
-  }));
+  };
 }
 
-// Negocios relacionados: primero del mismo sector, después del mismo municipio.
-export async function relacionados(n: Negocio, cuantos = 8): Promise<Negocio[]> {
-  const todos = (await listarNegocios()).filter((x) => !x.demo && x.id !== n.id && x.slug !== n.slug);
-  const puntaje = (x: Negocio) => (x.categoria.slug === n.categoria.slug ? 2 : 0) + (x.ciudad.slug === n.ciudad.slug ? 1 : 0);
-  return todos
-    .filter((x) => puntaje(x) > 0)
+export type Perfil = { negocio: Negocio; resenas: Resena[]; respuesta: Respuesta | null; relacionados: Negocio[] };
+
+// Todo lo que necesita la página de un perfil, en UNA ida a la base: el negocio con sus
+// reseñas, los relacionados y el tiempo de respuesta se piden en paralelo, sin esperar el id.
+// cache() evita repetir la consulta entre generateMetadata y la página.
+export const cargarPerfil = cache(async (ciudad: string, categoria: string, slug: string): Promise<Perfil | undefined> => {
+  const ejemplo = NEGOCIOS.find((n) => visible(n) && n.ciudad.slug === ciudad && n.categoria.slug === categoria && n.slug === slug);
+  if (ejemplo) return { negocio: ejemplo, resenas: [], respuesta: null, relacionados: [] };
+  const supabase = clientePublico();
+  if (!supabase || !/^[a-z0-9-]{1,120}$/.test(slug) || !/^[a-z0-9-]{1,60}$/.test(ciudad) || !/^[a-z0-9-]{1,60}$/.test(categoria))
+    return undefined;
+  const [principal, cercanos, tiempos] = await Promise.all([
+    supabase
+      .from("negocios")
+      .select(
+        `${CAMPOS}, resenas!resenas_negocio_id_fkey(id, estrellas, texto, creado, autor:negocios!resenas_autor_id_fkey(nombre, slug, ciudad_slug, categoria_slug))`,
+      )
+      .eq("ciudad_slug", ciudad)
+      .eq("categoria_slug", categoria)
+      .eq("slug", slug)
+      .order("creado", { referencedTable: "resenas", ascending: false })
+      .limit(30, { referencedTable: "resenas" })
+      .maybeSingle(),
+    supabase.from("negocios").select(CAMPOS).or(`categoria_slug.eq.${categoria},ciudad_slug.eq.${ciudad}`).neq("slug", slug).limit(40),
+    supabase.rpc("tejido_respuesta_ruta", { p_ciudad: ciudad, p_categoria: categoria, p_slug: slug }),
+  ]);
+  if (principal.error) console.error("[negocios] perfil", principal.error.message);
+  if (cercanos.error) console.error("[negocios] relacionados", cercanos.error.message);
+  const fila = principal.data as FilaPerfil | null;
+  if (!fila) return undefined;
+  const negocio = deFila(fila);
+  if (!visible(negocio)) return undefined;
+  const puntaje = (x: Negocio) => (x.categoria.slug === categoria ? 2 : 0) + (x.ciudad.slug === ciudad ? 1 : 0);
+  const relacionados = ((cercanos.data ?? []) as Fila[])
+    .map(deFila)
+    .filter((x) => visible(x) && !x.demo && x.id !== negocio.id)
     .sort((a, b) => puntaje(b) - puntaje(a) || a.nombre.localeCompare(b.nombre, "es"))
-    .slice(0, cuantos);
-}
+    .slice(0, 8);
+  const t = (tiempos.data as { recibidos: number; respondidos: number; horas_mediana: number | null }[] | null)?.[0];
+  return {
+    negocio,
+    resenas: (fila.resenas ?? []).map(deResena),
+    respuesta: t
+      ? { recibidos: t.recibidos, respondidos: t.respondidos, horasMediana: t.horas_mediana === null ? null : Number(t.horas_mediana) }
+      : null,
+    relacionados,
+  };
+});

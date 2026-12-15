@@ -19,6 +19,9 @@ type Perfil = {
   direccion: { calle?: string; barrio?: string; municipio?: string } | null;
   en_tejido: boolean;
   enlaces: string[];
+  dueno_nombre: string | null;
+  dueno_cargo: string | null;
+  dueno_texto: string | null;
 };
 
 function local(e164: string | null) {
@@ -84,6 +87,56 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           className={campo}
         />
       </div>
+      <fieldset className="grid gap-4 rounded-xl border border-slate-200 p-4">
+        <legend className="px-1 font-semibold">
+          Conozca al dueño <span className="font-normal text-gris">(opcional)</span>
+        </legend>
+        <p className="-mt-1 text-sm text-gris">
+          Si lo llena, su perfil muestra quién atiende. Los clientes confían más cuando saben con quién hablan.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="dueno_nombre" className="text-sm font-semibold">
+              Nombre
+            </label>
+            <input
+              id="dueno_nombre"
+              name="dueno_nombre"
+              maxLength={60}
+              defaultValue={perfil.dueno_nombre ?? ""}
+              placeholder="Marta Gómez"
+              className={campo}
+            />
+          </div>
+          <div>
+            <label htmlFor="dueno_cargo" className="text-sm font-semibold">
+              Cargo
+            </label>
+            <input
+              id="dueno_cargo"
+              name="dueno_cargo"
+              maxLength={60}
+              defaultValue={perfil.dueno_cargo ?? ""}
+              placeholder="Dueña y fundadora"
+              className={campo}
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="dueno_texto" className="text-sm font-semibold">
+            Presentación <span className="font-normal text-gris">(máximo 400 letras)</span>
+          </label>
+          <textarea
+            id="dueno_texto"
+            name="dueno_texto"
+            rows={3}
+            maxLength={400}
+            defaultValue={perfil.dueno_texto ?? ""}
+            placeholder="Empecé en 2010 lavando la ropa de dos hoteles del centro…"
+            className={campo}
+          />
+        </div>
+      </fieldset>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="telefono" className="font-semibold">

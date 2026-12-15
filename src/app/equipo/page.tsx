@@ -27,7 +27,16 @@ type Reclamo = {
   creado: string;
   revisado: string | null;
 };
-type Solicitud = { id: number; negocio: string; sector: string; contacto: string; whatsapp: string; municipio: string | null; estado: string; creado: string };
+type Solicitud = {
+  id: number;
+  negocio: string;
+  sector: string;
+  contacto: string;
+  whatsapp: string;
+  municipio: string | null;
+  estado: string;
+  creado: string;
+};
 
 const fecha = (iso: string) =>
   new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(iso));
@@ -43,7 +52,8 @@ export default async function Equipo() {
   if (!persona) notFound();
   const supabase = (await clienteSupabase())!;
 
-  const campos = "id, negocio_id, nombre_negocio, sector, nit, municipio, direccion, telefono, relacion, correo, estado, nota_revision, creado, revisado";
+  const campos =
+    "id, negocio_id, nombre_negocio, sector, nit, municipio, direccion, telefono, relacion, correo, estado, nota_revision, creado, revisado";
   const [{ data: pendientes }, { data: revisados }, { data: solicitudes }] = await Promise.all([
     supabase.from("reclamos").select(campos).eq("estado", "pendiente").order("creado", { ascending: true }),
     supabase.from("reclamos").select(campos).neq("estado", "pendiente").order("revisado", { ascending: false }).limit(15),
@@ -66,8 +76,12 @@ export default async function Equipo() {
           <p className="mt-1 text-sm text-gris">Hola, {persona.nombre}. Lo que espera revisión, del más antiguo al más reciente.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/equipo/negocios" className="enlace-secundario">Negocios registrados</Link>
-          <Link href="/panel" className="enlace-secundario">Mi panel</Link>
+          <Link href="/equipo/negocios" className="enlace-secundario">
+            Negocios registrados
+          </Link>
+          <Link href="/panel" className="enlace-secundario">
+            Mi panel
+          </Link>
         </div>
       </div>
 
@@ -134,18 +148,30 @@ export default async function Equipo() {
               <div>
                 <p className="font-semibold">{s.negocio}</p>
                 <p className="text-sm text-gris">
-                  {s.contacto} · <a href={`https://wa.me/${s.whatsapp.replace("+", "")}`}>{celularLegible(s.whatsapp)}</a> · {sector(s.sector)}
+                  {s.contacto} · <a href={`https://wa.me/${s.whatsapp.replace("+", "")}`}>{celularLegible(s.whatsapp)}</a> ·{" "}
+                  {sector(s.sector)}
                   {s.municipio ? ` · ${s.municipio}` : ""} · {fecha(s.creado)}
                 </p>
               </div>
               <form action={cambiarEstadoSolicitud.bind(null, s.id)} className="flex items-center gap-2">
-                <label htmlFor={`estado-${s.id}`} className="sr-only">Estado</label>
-                <select id={`estado-${s.id}`} name="estado" defaultValue={s.estado} className="rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                <label htmlFor={`estado-${s.id}`} className="sr-only">
+                  Estado
+                </label>
+                <select
+                  id={`estado-${s.id}`}
+                  name="estado"
+                  defaultValue={s.estado}
+                  className="rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                >
                   {ESTADOS_SOLICITUD.map((e) => (
-                    <option key={e.valor} value={e.valor}>{e.texto}</option>
+                    <option key={e.valor} value={e.valor}>
+                      {e.texto}
+                    </option>
                   ))}
                 </select>
-                <button type="submit" className="enlace-secundario">Guardar</button>
+                <button type="submit" className="enlace-secundario">
+                  Guardar
+                </button>
               </form>
             </li>
           ))}
