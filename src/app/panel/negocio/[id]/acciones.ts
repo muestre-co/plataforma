@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { limpiar, normalizarCelular } from "@/lib/diagnostico";
 import { leerHorario } from "@/lib/horario";
+import { avisarIndexNow } from "@/lib/indexnow";
+import { urlPublicaSiCompleto } from "@/lib/negocios";
 
 export type EstadoEdicion = { estado: "inicial" | "guardado" | "error"; mensaje: string; intento?: number };
 
@@ -69,7 +72,16 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
   revalidatePath(`/panel/negocio/${id}`);
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
   revalidatePath("/panel/tejido");
+  avisarCambio(id);
   return { estado: "guardado", mensaje: "Guardado. Los cambios se ven en su perfil de Muestre.", intento };
+}
+
+// Después de responder, avisa a Bing por IndexNow si el perfil quedó completo (regla 6).
+function avisarCambio(id: string) {
+  after(async () => {
+    const url = await urlPublicaSiCompleto(id);
+    if (url) await avisarIndexNow([url]);
+  });
 }
 
 // Redes y página web: una por línea; se agrega https:// si falta. Solo direcciones web.
@@ -109,5 +121,6 @@ export async function guardarGaleria(id: string, fotos: { ruta: string; texto?: 
   if (error || !data?.length) return { ok: false, mensaje: "No pudimos guardar las fotos. Intente de nuevo." };
   revalidatePath(`/panel/negocio/${id}`);
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
+  avisarCambio(id);
   return { ok: true, mensaje: "Fotos guardadas. Ya se ven en su perfil." };
 }

@@ -1,0 +1,27 @@
+name: Aviso a buscadores (IndexNow)
+# Después de cada publicación en main, y cada lunes, avisa a Bing (y por él a Copilot)
+# de todas las páginas del mapa del sitio. Google lee el mapa del sitio desde Search Console.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Esperar a que Cloudflare publique
+        if: github.event_name == 'push'
+        run: sleep 300
+      - name: Avisar a IndexNow
+        run: node scripts/indexnow.mjs https://muestre.com

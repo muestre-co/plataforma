@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { clientePublico } from "@/lib/supabase/publico";
 import { buscarSector } from "@/lib/sectores";
+import { urlAbsoluta } from "@/lib/sitio";
 
 // Modelo de un perfil de negocio. Los perfiles reales vienen de Supabase (negocios
 // aprobados en /equipo y completados por su dueño en /panel); el de ejemplo vive aquí.
@@ -280,3 +281,13 @@ export const cargarPerfil = cache(async (ciudad: string, categoria: string, slug
     relacionados,
   };
 });
+
+// Dirección pública de un negocio, solo si su perfil está completo (para avisar a IndexNow).
+export async function urlPublicaSiCompleto(id: string): Promise<string | null> {
+  const supabase = clientePublico();
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("negocios").select(CAMPOS).eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  const n = deFila(data as Fila);
+  return visible(n) && perfilCompleto(n) ? urlAbsoluta(rutaNegocio(n)) : null;
+}

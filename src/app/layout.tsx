@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ES_SITIO_PRINCIPAL, SITIO } from "@/lib/sitio";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
-import { schemaOrganizacion } from "@/lib/schema";
+import { schemaOrganizacion, schemaSitio } from "@/lib/schema";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO.url),
@@ -49,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Ir al contenido
         </a>
         <JsonLd datos={schemaOrganizacion()} />
+        <JsonLd datos={schemaSitio()} />
         <header className="border-b border-slate-200 bg-white">
           <nav aria-label="Principal" className="contenedor flex items-center justify-between gap-4 py-3">
             <Link href="/" className="shrink-0" aria-label="Muestre, inicio">

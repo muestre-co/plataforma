@@ -15,7 +15,39 @@ export function schemaOrganizacion(): JsonLd {
     url: SITIO.url,
     slogan: SITIO.eslogan,
     description: SITIO.descripcion,
-    areaServed: { "@type": "City", name: SITIO.ciudadBase },
+    logo: {
+      "@type": "ImageObject",
+      url: urlAbsoluta("/muestre-logo.svg"),
+    },
+    image: urlAbsoluta("/apple-icon.png"),
+    areaServed: [
+      { "@type": "City", name: SITIO.ciudadBase, containedInPlace: { "@type": "Country", name: "Colombia" } },
+      { "@type": "City", name: "Dosquebradas", containedInPlace: { "@type": "Country", name: "Colombia" } },
+    ],
+    knowsAbout: [
+      "Perfil de negocio en Google",
+      "Apple Maps para negocios",
+      "Bing Places",
+      "Visibilidad de negocios locales en asistentes de inteligencia artificial",
+      "Reseñas de clientes",
+    ],
+    knowsLanguage: "es-CO",
+  };
+}
+
+// El sitio como un todo: nombre, idioma y quién lo publica. Ayuda a buscadores y a la IA
+// a reconocer la marca y a mostrar el nombre del sitio en los resultados.
+export function schemaSitio(): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": urlAbsoluta("/#sitio"),
+    name: SITIO.nombre,
+    alternateName: "muestre.com",
+    url: urlAbsoluta("/"),
+    inLanguage: SITIO.idioma,
+    description: SITIO.descripcion,
+    publisher: { "@id": urlAbsoluta("/#organizacion") },
   };
 }
 
