@@ -12,6 +12,9 @@ export function MosaicoNegocios({ negocios }: { negocios: TarjetaNegocio[] }) {
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-lg font-extrabold text-azul" aria-hidden="true">
                 {n.nombre.trim().charAt(0).toUpperCase()}
               </span>
+              <span className="flex flex-wrap justify-end gap-1.5">
+              {n.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
+              {n.enTejido && <span className="sello bg-blue-50 text-azul">En Tejido</span>}
               {n.verificado && (
                 <span className="sello bg-green-50 text-verde">
                   <svg aria-hidden="true" viewBox="0 0 20 20" className="mr-1 inline size-3.5" fill="currentColor">
@@ -20,6 +23,7 @@ export function MosaicoNegocios({ negocios }: { negocios: TarjetaNegocio[] }) {
                   Verificado
                 </span>
               )}
+              </span>
             </div>
             <h2 className="mt-3 text-lg font-bold leading-snug">
               {n.ruta ? (

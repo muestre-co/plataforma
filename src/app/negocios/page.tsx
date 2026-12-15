@@ -30,6 +30,8 @@ export default async function Directorio({ searchParams }: { searchParams: Promi
       servicios: n.servicios,
       horarioSemana: horarioEntreSemana(n.horarios),
       verificado: n.verificado,
+      prueba: n.prueba,
+      enTejido: n.enTejido,
       ruta: rutaNegocio(n),
     }));
   const negocios = filtrar(todos, { ...filtros, estado: "" });

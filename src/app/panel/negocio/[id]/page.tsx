@@ -18,7 +18,7 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   // Solo si la persona es miembro: la consulta pasa por miembros, que la seguridad por fila filtra.
   const { data } = await supabase
     .from("miembros")
-    .select("negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado)")
+    .select("negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido)")
     .eq("usuario_id", usuario.id)
     .eq("negocio_id", id)
     .maybeSingle();
@@ -37,6 +37,7 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
     direccion: { calle?: string; barrio?: string; municipio?: string } | null;
     verificado: boolean;
     autorizado: boolean;
+    en_tejido: boolean;
   };
   const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;
   if (!fila) notFound();

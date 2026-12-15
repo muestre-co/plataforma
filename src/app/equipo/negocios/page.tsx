@@ -29,6 +29,8 @@ type Fila = {
   autorizado: boolean;
   retirado: boolean;
   demo: boolean;
+  prueba: boolean;
+  en_tejido: boolean;
   plan: string;
   creado: string;
   actualizado: string;
@@ -74,7 +76,7 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
   const consulta = supabase
     .from("negocios")
     .select(
-      "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, telefono, horarios, direccion, verificado, autorizado, retirado, demo, plan, creado, actualizado, miembros(rol)",
+      "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, telefono, horarios, direccion, verificado, autorizado, retirado, demo, prueba, en_tejido, plan, creado, actualizado, miembros(rol)",
     )
     .eq("demo", false)
     .order("creado", { ascending: false })
@@ -95,6 +97,8 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
     horarioSemana: horarioEntreSemana(n.horarios ?? []),
     telefono: n.telefono ?? undefined,
     verificado: n.verificado,
+    prueba: n.prueba,
+    enTejido: n.en_tejido,
     ruta: n.autorizado && !n.retirado ? `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}` : null,
     estado: estado(n),
     creado: n.creado,

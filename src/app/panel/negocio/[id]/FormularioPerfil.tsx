@@ -17,6 +17,7 @@ type Perfil = {
   whatsapp: string | null;
   horarios: Horario[];
   direccion: { calle?: string; barrio?: string; municipio?: string } | null;
+  en_tejido: boolean;
 };
 
 function local(e164: string | null) {
@@ -87,6 +88,15 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           })}
         </div>
       </fieldset>
+      <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <input type="checkbox" name="en_tejido" value="si" defaultChecked={perfil.en_tejido} className="mt-1 size-5 accent-[#1e3a8a]" />
+        <span>
+          <span className="font-semibold">Aparecer en Tejido</span>
+          <span className="block text-sm text-gris">
+            Le llegan pedidos de cotización de otros negocios verificados de su sector, por turnos. Puede salir cuando quiera.
+          </span>
+        </span>
+      </label>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className="boton" disabled={enviando}>{enviando ? "Guardando…" : "Guardar cambios"}</button>
         {estado.mensaje && (

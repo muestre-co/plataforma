@@ -322,3 +322,106 @@ select set_config('request.jwt.claim.sub','77777777-7777-7777-7777-777777777777'
 select pg_temp.no_ve('select 1 from negocios where nombre = ''Hotel Centro''', 'una persona común no ve negocios retirados ajenos');
 select pg_temp.no_ve('select 1 from miembros m join negocios n on n.id = m.negocio_id where n.nombre = ''Hotel Centro''', 'una persona común no ve los miembros de otros negocios');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Tejido: pedidos de cotización
+-- ---------------------------------------------------------------------------
+-- Pide: H1 (Visible). Proveedores de limpieza: L1..L6 (L6 sin Tejido), y uno de otro sector.
+insert into negocios (id, slug, categoria_slug, nombre, autorizado, en_tejido, plan) values
+ ('a0000000-0000-0000-0000-000000000001','h1','hoteles-y-restaurantes','Hotel Uno', true, true, 'visible'),
+ ('a0000000-0000-0000-0000-000000000002','g1','hoteles-y-restaurantes','Gratis Uno', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000001','l1','limpieza-y-mantenimiento','Limpieza 1', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000002','l2','limpieza-y-mantenimiento','Limpieza 2', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000003','l3','limpieza-y-mantenimiento','Limpieza 3', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000004','l4','limpieza-y-mantenimiento','Limpieza 4', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000005','l5','limpieza-y-mantenimiento','Limpieza 5', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000006','l6','limpieza-y-mantenimiento','Limpieza 6', true, true, 'gratis'),
+ ('b0000000-0000-0000-0000-000000000007','l7','limpieza-y-mantenimiento','Limpieza sin Tejido', true, false, 'gratis');
+insert into miembros values
+ ('a0000000-0000-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000001','dueno'),
+ ('a0000000-0000-0000-0000-000000000002','aaaaaaaa-0000-0000-0000-000000000002','dueno'),
+ ('b0000000-0000-0000-0000-000000000001','bbbbbbbb-0000-0000-0000-000000000001','dueno'),
+ ('b0000000-0000-0000-0000-000000000002','bbbbbbbb-0000-0000-0000-000000000002','dueno');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000002',false);
+do $$ begin
+  perform tejido_pedir('a0000000-0000-0000-0000-000000000002','limpieza-y-mantenimiento','Aseo de habitaciones','Necesito aseo para 10 habitaciones', null, null);
+  raise exception 'FALLÓ: el plan Gratis pidió';
+exception when raise_exception then raise notice 'ok: el plan Gratis no pide cotizaciones';
+end $$;
+select set_config('request.jwt.claim.sub','bbbbbbbb-0000-0000-0000-000000000001',false);
+do $$ begin
+  perform tejido_pedir('a0000000-0000-0000-0000-000000000001','limpieza-y-mantenimiento','Aseo de habitaciones','Necesito aseo para 10 habitaciones', null, null);
+  raise exception 'FALLÓ: pidió a nombre de otro negocio';
+exception when insufficient_privilege then raise notice 'ok: nadie pide a nombre de otro negocio';
+end $$;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+select tejido_pedir('a0000000-0000-0000-0000-000000000001','limpieza-y-mantenimiento','Aseo de habitaciones','Necesito aseo para 10 habitaciones', 'esta semana', 'Pereira');
+reset role;
+select pg_temp.debe((select count(*) from tejido_destinos) = 5, 'el pedido llega a máximo 5 negocios');
+select pg_temp.debe((select count(*) from tejido_destinos d join negocios n on n.id = d.negocio_id where not n.en_tejido) = 0, 'no le llega a quien no está en Tejido');
+-- Turnos: el segundo pedido le llega primero al que quedó por fuera.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+select tejido_pedir('a0000000-0000-0000-0000-000000000001','limpieza-y-mantenimiento','Lavado de cortinas','Lavado de 40 cortinas del hotel', null, null);
+reset role;
+select pg_temp.debe((select count(distinct negocio_id) from tejido_destinos) = 6, 'por turnos: el que no recibió el primero recibe el segundo');
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+select tejido_pedir('a0000000-0000-0000-0000-000000000001','limpieza-y-mantenimiento','Mantenimiento de piscina','Mantenimiento mensual de la piscina', null, null);
+do $$ begin
+  perform tejido_pedir('a0000000-0000-0000-0000-000000000001','limpieza-y-mantenimiento','Cuarto pedido','Un cuarto pedido este mes', null, null);
+  raise exception 'FALLÓ: Visible hizo 4 pedidos en el mes';
+exception when raise_exception then raise notice 'ok: Visible pide máximo 3 al mes';
+end $$;
+
+-- Responder: L1 responde con precio; L2 no ve el precio de L1.
+reset role;
+create temp table t_destino as select d.id, d.negocio_id, d.pedido_id from tejido_destinos d
+  join tejido_pedidos p on p.id = d.pedido_id where p.titulo = 'Aseo de habitaciones';
+grant select on t_destino to authenticated;
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-0000-0000-0000-000000000001',false);
+select pg_temp.debe((select count(*) from tejido_pedidos where titulo = 'Aseo de habitaciones') =
+  (select count(*) from t_destino where negocio_id = 'b0000000-0000-0000-0000-000000000001'), 'el proveedor ve el pedido solo si le llegó');
+do $$ declare v bigint; begin
+  select id into v from t_destino where negocio_id = 'b0000000-0000-0000-0000-000000000001';
+  if v is not null then perform tejido_responder(v, true, 'Le cobro por habitación, incluye insumos', 350000, '2 días'); end if;
+end $$;
+do $$ declare v bigint; begin
+  select id into v from t_destino where negocio_id = 'b0000000-0000-0000-0000-000000000002';
+  if v is null then raise notice 'ok: (L2 no recibió este pedido)'; return; end if;
+  perform tejido_responder(v, true, 'hackeo', 1, null);
+  raise exception 'FALLÓ: L1 respondió por L2';
+exception when insufficient_privilege then raise notice 'ok: nadie responde por otro negocio';
+end $$;
+select set_config('request.jwt.claim.sub','bbbbbbbb-0000-0000-0000-000000000002',false);
+select pg_temp.debe((select count(*) from tejido_destinos where valor is not null and negocio_id <> 'b0000000-0000-0000-0000-000000000002') = 0, 'un proveedor no ve los precios de otros');
+select pg_temp.no_ve('select 1 from tejido_destinos where negocio_id = ''b0000000-0000-0000-0000-000000000001''', 'un proveedor no ve las respuestas de otros');
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+select pg_temp.debe((select count(*) from tejido_destinos d join tejido_pedidos p on p.id = d.pedido_id where p.titulo = 'Aseo de habitaciones') = 5, 'quien pidió ve a todos los que les llegó');
+select tejido_cerrar((select id from tejido_pedidos where titulo = 'Aseo de habitaciones'));
+select set_config('request.jwt.claim.sub','77777777-7777-7777-7777-777777777777',false);
+select pg_temp.no_ve('select 1 from tejido_pedidos', 'una persona ajena no ve pedidos de Tejido');
+do $$ begin
+  insert into tejido_pedidos (negocio_id, usuario_id, sector, titulo, detalle) values
+   ('a0000000-0000-0000-0000-000000000001','77777777-7777-7777-7777-777777777777','limpieza-y-mantenimiento','Directo','Insertado sin la función');
+  raise exception 'FALLÓ: se insertó un pedido directo';
+exception when insufficient_privilege then raise notice 'ok: no se insertan pedidos directo';
+end $$;
+reset role;
+
+-- El sello "De prueba" solo lo pone Muestre.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-0000-0000-0000-000000000001',false);
+do $$ begin
+  update negocios set prueba = true where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: el dueño cambió prueba';
+exception when raise_exception then
+  if sqlerrm like 'FALLÓ%' then raise; end if;
+  raise notice 'ok: el dueño no cambia la marca de prueba';
+end $$;
+update negocios set en_tejido = false where id = 'a0000000-0000-0000-0000-000000000001';
+reset role;
+select pg_temp.debe((select not en_tejido from negocios where id = 'a0000000-0000-0000-0000-000000000001'), 'el dueño decide si aparece en Tejido');

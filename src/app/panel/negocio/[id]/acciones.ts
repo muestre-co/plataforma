@@ -50,6 +50,7 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
       whatsapp,
       horarios: horario.horarios,
       direccion: { calle, barrio, municipio },
+      en_tejido: datos.get("en_tejido") === "si",
     })
     .eq("id", id)
     .select("id");
@@ -58,5 +59,6 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
   }
   revalidatePath(`/panel/negocio/${id}`);
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
+  revalidatePath("/panel/tejido");
   return { estado: "guardado", mensaje: "Guardado. Los cambios se ven en su perfil de Muestre.", intento };
 }

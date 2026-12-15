@@ -45,5 +45,9 @@ export interface Negocio {
   autorizado: boolean;
   // Perfil de ejemplo: nunca se indexa.
   demo?: boolean;
+  // Negocio de demostración del proyecto de pruebas: sello "De prueba", nunca se indexa.
+  prueba?: boolean;
+  // El dueño eligió aparecer en Tejido.
+  enTejido?: boolean;
 }
 

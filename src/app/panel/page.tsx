@@ -76,7 +76,10 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                 {buscarSector(n!.categoria_slug)?.nombre ?? n!.categoria_slug} · Plan {n!.plan} · {rol === "dueno" ? "Dueño" : "Empleado"}
               </p>
               {n!.verificado && <span className="sello mt-2 bg-green-50 text-verde">Verificado</span>}
-              <Link href={`/panel/negocio/${n!.id}`} className="enlace-secundario mt-4">Editar perfil</Link>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link href={`/panel/negocio/${n!.id}`} className="enlace-secundario">Editar perfil</Link>
+                <Link href={`/panel/tejido?negocio=${n!.id}`} className="enlace-secundario">Tejido</Link>
+              </div>
             </li>
           ))}
         </ul>

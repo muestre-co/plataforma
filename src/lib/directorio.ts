@@ -14,6 +14,8 @@ export interface TarjetaNegocio {
   horarioSemana?: string; // "Lunes a viernes, 07:00 a 20:00"
   telefono?: string;
   verificado: boolean;
+  prueba?: boolean;
+  enTejido?: boolean;
   ruta: string | null; // perfil público, si lo tiene
   estado?: { texto: string; clase: string; clave: string };
   creado?: string;

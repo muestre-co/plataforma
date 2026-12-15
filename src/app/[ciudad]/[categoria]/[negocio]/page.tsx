@@ -81,6 +81,12 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
         </ol>
       </nav>
 
+      {n.prueba && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-tinta">
+          Negocio de prueba para mostrar cómo funciona Tejido. No es un negocio real y se borra antes de abrir.
+        </p>
+      )}
+
       {n.demo && (
         <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-tinta">
           Este es un perfil de ejemplo para ver cómo se verá su negocio en Muestre. Los datos no son reales.
@@ -89,7 +95,9 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
       <header className="mt-4">
         <div className="flex flex-wrap gap-2">
+          {n.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
           {n.verificado && <span className="sello bg-green-50 text-verde">Verificado</span>}
+          {n.enTejido && <span className="sello bg-blue-50 text-azul">En Tejido</span>}
           <span className="sello bg-slate-100 text-gris">{n.categoria.nombre}</span>
         </div>
         <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{n.nombre}</h1>

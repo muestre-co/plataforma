@@ -85,11 +85,13 @@ type Fila = {
   preguntas: { pregunta: string; respuesta: string }[] | null;
   verificado: boolean;
   autorizado: boolean;
+  prueba: boolean;
+  en_tejido: boolean;
   actualizado: string;
 };
 
 const CAMPOS =
-  "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, direccion, telefono, whatsapp, horarios, geo, zona_servicio, enlaces, preguntas, verificado, autorizado, actualizado";
+  "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, direccion, telefono, whatsapp, horarios, geo, zona_servicio, enlaces, preguntas, verificado, autorizado, prueba, en_tejido, actualizado";
 
 function deFila(f: Fila): Negocio {
   const sector = buscarSector(f.categoria_slug);
@@ -120,6 +122,8 @@ function deFila(f: Fila): Negocio {
     actualizado: String(f.actualizado).slice(0, 10),
     verificado: f.verificado,
     autorizado: f.autorizado,
+    prueba: f.prueba === true,
+    enTejido: f.en_tejido === true,
   };
 }
 
@@ -133,6 +137,7 @@ export function perfilCompleto(n: Negocio): boolean {
   return (
     n.autorizado &&
     !n.demo &&
+    !n.prueba &&
     n.resumen.length >= 60 &&
     n.servicios.length >= 2 &&
     n.horarios.length > 0 &&
