@@ -348,95 +348,72 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
             </ol>
           </nav>
 
-          <div className="mt-6 flex items-start gap-4 sm:gap-5">
-            <span
-              className="hidden size-20 shrink-0 place-items-center rounded-2xl bg-azul font-titulo text-4xl font-extrabold text-white sm:grid"
-              aria-hidden="true"
-            >
-              {n.nombre.trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap gap-2">
-                {n.verificado && (
-                  <span className="sello bg-green-50 text-verde">
-                    <Icono d={I.escudo} className="mr-1 inline size-3.5" />
-                    Verificado
-                  </span>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <span
+                className="hidden size-20 shrink-0 place-items-center rounded-2xl bg-azul font-titulo text-4xl font-extrabold text-white sm:grid"
+                aria-hidden="true"
+              >
+                {n.nombre.trim().charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap gap-2">
+                  {n.verificado && (
+                    <span className="sello bg-green-50 text-verde">
+                      <Icono d={I.escudo} className="mr-1 inline size-3.5" />
+                      Verificado
+                    </span>
+                  )}
+                  {estado && (
+                    <span className={`sello ${estado.abierto ? "bg-green-50 text-verde" : "bg-slate-100 text-gris"}`}>
+                      {estado.abierto ? "Abierto ahora" : "Cerrado ahora"}
+                    </span>
+                  )}
+                  {atencion?.rapido && <span className="sello bg-amber-100 text-tinta">Responde rápido</span>}
+                  {n.enTejido && <span className="sello bg-blue-50 text-azul">En Tejido</span>}
+                  {n.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
+                </div>
+                <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{n.nombre}</h1>
+                <p className="mt-2 font-medium text-azul">
+                  {n.categoria.nombre}
+                  {lugar && <span className="text-gris"> · {lugar}</span>}
+                </p>
+                {resenas.length > 0 && (
+                  <a
+                    href="#resenas"
+                    className="mt-3 inline-flex flex-wrap items-center gap-2 text-sm text-tinta no-underline hover:text-azul"
+                  >
+                    <Estrellas valor={media} />
+                    <span className="font-semibold">{decimal(media)}</span>
+                    <span className="text-gris">
+                      · {resenas.length} {resenas.length === 1 ? "reseña" : "reseñas"} de negocios que lo contrataron
+                    </span>
+                  </a>
                 )}
-                {estado && (
-                  <span className={`sello ${estado.abierto ? "bg-green-50 text-verde" : "bg-slate-100 text-gris"}`}>
-                    {estado.abierto ? "Abierto ahora" : "Cerrado ahora"}
-                  </span>
-                )}
-                {atencion?.rapido && <span className="sello bg-amber-100 text-tinta">Responde rápido</span>}
-                {n.enTejido && <span className="sello bg-blue-50 text-azul">En Tejido</span>}
-                {n.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
+                {n.resumen && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-tinta/90">{n.resumen}</p>}
               </div>
-              <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{n.nombre}</h1>
-              <p className="mt-2 font-medium text-azul">
-                {n.categoria.nombre}
-                {lugar && <span className="text-gris"> · {lugar}</span>}
-              </p>
-              {resenas.length > 0 && (
-                <a
-                  href="#resenas"
-                  className="mt-3 inline-flex flex-wrap items-center gap-2 text-sm text-tinta no-underline hover:text-azul"
-                >
-                  <Estrellas valor={media} />
-                  <span className="font-semibold">{decimal(media)}</span>
-                  <span className="text-gris">
-                    · {resenas.length} {resenas.length === 1 ? "reseña" : "reseñas"} de negocios que lo contrataron
-                  </span>
-                </a>
+            </div>
+
+            {/* Contacto: a la derecha del nombre en el computador, debajo en el celular. */}
+            <div className="rounded-2xl border border-slate-200 bg-fondo p-5">
+              <h2 className="sr-only">Contacto</h2>
+              {estado && (
+                <p className={`mb-4 flex items-center gap-2 text-sm font-medium ${estado.abierto ? "text-verde" : "text-gris"}`}>
+                  <span className={`size-2 rounded-full ${estado.abierto ? "bg-verde" : "bg-slate-400"}`} aria-hidden="true" />
+                  {estado.texto}
+                </p>
               )}
-              {n.resumen && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-tinta/90">{n.resumen}</p>}
+              {acciones(false)}
+              {!n.telefono && !whatsapp && (
+                <p className="mt-3 text-sm text-gris">Este negocio todavía no ha publicado un número de contacto.</p>
+              )}
             </div>
           </div>
         </div>
       </header>
 
-      <div className="contenedor grid gap-6 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-        {/* Contacto: primero en el celular, fijo al lado en el computador. */}
-        <aside className="lg:order-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
-            <h2 className="text-lg font-bold">Contacto</h2>
-            {estado && (
-              <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${estado.abierto ? "text-verde" : "text-gris"}`}>
-                <span className={`size-2 rounded-full ${estado.abierto ? "bg-verde" : "bg-slate-400"}`} aria-hidden="true" />
-                {estado.texto}
-              </p>
-            )}
-            <div className="mt-5">{acciones(false)}</div>
-            {!n.telefono && !whatsapp && (
-              <p className="mt-3 text-sm text-gris">Este negocio todavía no ha publicado un número de contacto.</p>
-            )}
-
-            {n.horarios.length > 0 && (
-              <div className="mt-6 border-t border-slate-200 pt-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <Icono d={I.reloj} className="size-4 text-azul" />
-                  Horario
-                </h3>
-                <dl className="mt-2 space-y-0.5 text-sm">
-                  {horario.map((g) => {
-                    const hoy = estado ? g.dias.includes(estado.dia) : false;
-                    return (
-                      <div
-                        key={g.desde}
-                        className={`flex justify-between gap-3 rounded-md px-2 py-1 ${hoy ? "bg-blue-50 font-medium text-azul" : ""}`}
-                      >
-                        <dt>{g.etiqueta}</dt>
-                        <dd className={`tabular-nums ${g.texto === "Cerrado" && !hoy ? "text-gris" : ""}`}>{g.texto}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
-            )}
-          </div>
-        </aside>
-
-        <div className="min-w-0 space-y-6 lg:order-1">
+      <div className="contenedor py-8 sm:py-10">
+        <div className="min-w-0 space-y-6">
           {fotos.length > 0 && (
             <Seccion
               id="fotos"
@@ -446,7 +423,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                 fotos.some((f) => f.url) ? "Fotos libres de ejemplo para este negocio de prueba." : "Fotos publicadas por el negocio."
               }
             >
-              <Carrusel etiqueta={`Fotos de ${n.nombre}`} ancho="w-[85%] sm:w-[60%] lg:w-[48%]">
+              <Carrusel etiqueta={`Fotos de ${n.nombre}`} ancho="w-[85%] sm:w-[48%] lg:w-[32%]">
                 {fotos.map((f, i) => (
                   <figure key={f.ruta ?? f.url} className="overflow-hidden rounded-xl border border-slate-200 bg-fondo">
                     <img
@@ -491,15 +468,12 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
           {n.servicios.length > 0 && (
             <Seccion id="servicios" titulo="Servicios" icono={I.check}>
-              <ul className="grid gap-x-8 sm:grid-cols-2">
+              <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                 {n.servicios.map((s) => {
                   const [titulo, ...resto] = s.split(/\s*[:—]\s*/);
                   const detalle = resto.join(": ");
                   return (
-                    <li
-                      key={s}
-                      className="flex items-start gap-2.5 border-b border-slate-100 py-2.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0"
-                    >
+                    <li key={s} className="flex items-start gap-2.5 border-b border-slate-100 py-2.5">
                       <Icono d={I.check} className="mt-1 size-4 shrink-0 text-verde" />
                       <span className="leading-snug">
                         <span className="font-medium text-tinta">{titulo}</span>
@@ -557,7 +531,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                       </div>
                     )}
                   </div>
-                  <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {resenas.map((r) => (
                       <li key={r.id} className="flex flex-col rounded-xl border border-slate-200 p-5">
                         <Estrellas valor={r.estrellas} />
@@ -683,7 +657,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
               src={mapaEmbebido}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="block h-72 w-full border-0 sm:h-80"
+              className="block h-72 w-full border-0 sm:h-80 lg:h-full lg:min-h-80"
             />
           </div>
           <div>
@@ -709,6 +683,28 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                   ))}
                 </ul>
               </>
+            )}
+            {n.horarios.length > 0 && (
+              <div className="mt-6 border-t border-slate-200 pt-5">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Icono d={I.reloj} className="size-4 text-azul" />
+                  Horario
+                </h3>
+                <dl className="mt-2 space-y-0.5 text-sm">
+                  {horario.map((g) => {
+                    const hoy = estado ? g.dias.includes(estado.dia) : false;
+                    return (
+                      <div
+                        key={g.desde}
+                        className={`flex justify-between gap-3 rounded-md px-2 py-1 ${hoy ? "bg-blue-50 font-medium text-azul" : ""}`}
+                      >
+                        <dt>{g.etiqueta}</dt>
+                        <dd className={`tabular-nums ${g.texto === "Cerrado" && !hoy ? "text-gris" : ""}`}>{g.texto}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
             )}
             <a href={mapa} className="enlace-secundario mt-6 justify-center gap-2" rel="noopener">
               <Icono d={I.ruta} />
