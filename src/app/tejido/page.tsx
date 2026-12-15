@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SECTORES, enFrase, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
+import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -97,18 +98,20 @@ export default function Tejido() {
         ])}
       />
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
-
       <section className="bg-white">
-        <div className="contenedor py-12 sm:py-16">
-          <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">Encuentre con quién hacer negocios en Pereira</h1>
-          <p className="mt-4 max-w-2xl text-lg text-gris">
-            Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería necesita a quién
-            venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
-          </p>
-          <Link href="/fundadores#diagnostico" className="boton mt-8">
-            Quiero entrar a Tejido
-          </Link>
+        <div className="contenedor grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
+            <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">Encuentre con quién hacer negocios en Pereira</h1>
+            <p className="mt-4 max-w-2xl text-lg text-gris">
+              Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería necesita a quién
+              venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
+            </p>
+            <Link href="/fundadores#diagnostico" className="boton mt-8">
+              Quiero entrar a Tejido
+            </Link>
+          </div>
+          <Ilustracion nombre="hotel" className="mx-auto hidden w-full max-w-[420px] sm:block" />
         </div>
       </section>
 

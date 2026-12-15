@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
-import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimaciones";
 import { ICONO_WHATSAPP, Icono, nuncaHacemos, pasos, plataformas, preguntas, servicios } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
@@ -19,7 +18,6 @@ const preguntasProceso = preguntas;
 export default function ComoFunciona() {
   return (
     <>
-      <ActivarAnimaciones />
       <JsonLd
         datos={schemaServicio({
           nombre: "Gestión de presencia digital para negocios de Pereira",

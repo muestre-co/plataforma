@@ -3,6 +3,8 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import Link from "next/link";
+import { MenuCelular } from "@/components/MenuCelular";
+import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimaciones";
 import { ES_SITIO_PRINCIPAL, SITIO } from "@/lib/sitio";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
@@ -34,14 +36,15 @@ const MENU = [
   { ruta: "/planes", texto: "Planes" },
   { ruta: "/fundadores", texto: "Fundadores 2027" },
 ];
-// En el celular "Entrar" va en la fila del menú.
+// En el celular y la tableta, "Entrar" va dentro del menú ☰.
 const MENU_CELULAR = [...MENU, { ruta: "/entrar", texto: "Entrar" }];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: un script de la página principal le agrega la clase "anima".
+    // suppressHydrationWarning: el script de animaciones le agrega la clase "anima".
     <html lang={SITIO.idioma} suppressHydrationWarning>
       <body className="min-h-dvh flex flex-col">
+        <ActivarAnimaciones />
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
@@ -50,13 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <JsonLd datos={schemaOrganizacion()} />
         <JsonLd datos={schemaSitio()} />
-        <header className="border-b border-slate-200 bg-white">
+        <header className="relative z-30 border-b border-slate-200 bg-white">
           <nav aria-label="Principal" className="contenedor flex items-center justify-between gap-4 py-3">
             <Link href="/" className="shrink-0" aria-label="Muestre, inicio">
               {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}
               <img src="/muestre-logo.svg" alt="Muestre" width={137} height={36} className="h-9 w-auto" />
             </Link>
-            <ul className="hidden items-center gap-6 text-sm font-semibold sm:flex">
+            <ul className="hidden items-center gap-6 text-sm font-semibold lg:flex">
               {MENU.map((m) => (
                 <li key={m.ruta}>
                   <Link href={m.ruta} className="text-tinta no-underline hover:text-azul">
@@ -65,24 +68,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-3">
-              <Link href="/entrar" className="hidden text-sm font-semibold text-tinta no-underline hover:text-azul sm:inline">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link href="/entrar" className="hidden text-sm font-semibold text-tinta no-underline hover:text-azul lg:inline">
                 Entrar
               </Link>
-              <Link href="/fundadores#diagnostico" className="boton text-sm">
-                Diagnóstico gratis
+              <Link href="/fundadores#diagnostico" className="boton whitespace-nowrap px-4 text-sm">
+                Diagnóstico<span className="hidden min-[400px]:inline">&nbsp;gratis</span>
               </Link>
+              <MenuCelular enlaces={MENU_CELULAR} />
             </div>
           </nav>
-          <ul className="flex gap-5 overflow-x-auto whitespace-nowrap border-t border-slate-100 py-1 text-sm font-semibold [scrollbar-width:none] sm:hidden">
-            {MENU_CELULAR.map((m) => (
-              <li key={m.ruta}>
-                <Link href={m.ruta} className="inline-flex min-h-11 items-center text-tinta no-underline">
-                  {m.texto}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </header>
         <main id="contenido" className="flex-1">
           {children}

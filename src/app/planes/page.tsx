@@ -128,14 +128,22 @@ export default function Planes() {
 
       <section className="contenedor pb-14">
         <h2 className="text-2xl font-bold">Preguntas sobre los planes</h2>
-        <dl className="mt-6 space-y-6">
+        <div className="mt-6 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
           {preguntas.map((q) => (
-            <div key={q.pregunta}>
-              <dt className="text-lg font-semibold">{q.pregunta}</dt>
-              <dd className="mt-1 text-gris">{q.respuesta}</dd>
-            </div>
+            <details key={q.pregunta} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold text-tinta [&::-webkit-details-marker]:hidden">
+                {q.pregunta}
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-xl leading-none text-azul transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="pb-5 text-gris">{q.respuesta}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </section>
       {/* Para cámaras y programas (plan Reactivación) */}
       <section id="camaras" className="scroll-mt-20 bg-tinta text-white">

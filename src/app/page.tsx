@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
 import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
-import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimaciones";
 import { ICONO_WHATSAPP, Icono, plataformas } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
@@ -59,8 +58,6 @@ const SECCIONES = [
 export default function Inicio() {
   return (
     <>
-      <ActivarAnimaciones />
-
       {/* 1. Portada */}
       <section className="contenedor grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
         <div>
