@@ -46,7 +46,7 @@ Para probar las migraciones en local: `DB_URL=postgres://usuario@localhost/postg
 
 | Variable | Para qué |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Dirección pública del sitio (por defecto https://muestre.com.co) |
+| `NEXT_PUBLIC_SITE_URL` | Dirección pública del sitio (por defecto https://muestre.com) |
 | `INDEXNOW_KEY` | Clave para avisar a Bing de cada perfil nuevo o cambiado |
 
 Las claves se guardan en Vercel, nunca en el código.
