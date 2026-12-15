@@ -1,157 +1,74 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
-import { SECTORES, rutaSector } from "@/lib/sectores";
 import { PLANES, SITIO_WEB, pesos } from "@/lib/planes";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaPreguntasLista } from "@/lib/schema";
-import { FormularioDiagnostico } from "@/components/FormularioDiagnostico";
 import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
 import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimaciones";
+import { ICONO_WHATSAPP, Icono, pasos, plataformas, preguntas } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITIO.titulo} | Negocios de Pereira` },
   alternates: { canonical: "/" },
 };
 
-const pasos = [
+// El inicio resume y lleva a cada sección del menú; el detalle vive en su propia página.
+const SECCIONES = [
   {
-    titulo: "Diagnóstico gratis",
-    texto: "Le mostramos cómo lo ven hoy en Google, Bing, Apple Maps y los asistentes de IA.",
+    ruta: "/como-funciona",
+    titulo: "Cómo funciona",
+    texto: "Diagnóstico gratis, su autorización, el trabajo de cada mes y el informe del día 3.",
+    accion: "Ver el proceso",
+    icono: "M4 6h16M4 12h10M4 18h7 M17 15l3 3-3 3",
   },
   {
-    titulo: "Usted autoriza, por escrito",
-    texto: "Confirmamos que el negocio es suyo llamando a su número y revisando el NIT. Sin su autorización no tocamos ningún perfil.",
+    ruta: "/negocios",
+    titulo: "Negocios",
+    texto: "El directorio de negocios verificados de Pereira y Dosquebradas, con filtros por sector y municipio.",
+    accion: "Ver negocios",
+    icono: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
   },
   {
-    titulo: "Lo dejamos a la vista",
-    texto: "Datos correctos en todas partes, QR en su vitrina y reseñas pedidas a todos sus clientes recientes.",
+    ruta: "/tejido",
+    titulo: "Tejido",
+    texto: "La red donde los negocios se piden cotizaciones entre sí, por turnos y sin comisión.",
+    accion: "Conocer Tejido",
+    icono: "M6 7a3 3 0 1 0 0-.01M18 7a3 3 0 1 0 0-.01M12 19a3 3 0 1 0 0-.01M8.5 8.5l2.3 7.8M15.5 8.5l-2.3 7.8M9 7h6",
   },
   {
-    titulo: "Le mostramos el resultado",
-    texto: "El día 3 de cada mes: tres números y una captura por WhatsApp. Después, Liz o Santi lo llaman.",
-  },
-];
-
-// Íconos de una sola familia: trazo de 1,8 px, 24 × 24.
-const servicios = [
-  {
-    titulo: "Su perfil, igual en todas partes",
-    texto: "Nos dice el cambio una vez y lo actualizamos en Google, Bing y Apple Maps.",
-    icono: "M4 6h16M4 12h16M4 18h10 M18 16l2 2 3-3",
+    ruta: "/planes",
+    titulo: "Planes",
+    texto: "Gratis, Visible, Crece y Líder, con IVA incluido y beneficios por permanencia.",
+    accion: "Comparar planes",
+    icono: "M5 5h14v14H5z M5 10h14 M10 10v9",
   },
   {
-    titulo: "Lo que la IA lee de usted",
-    texto: "Mejoramos esa información y cada mes le mostramos si los asistentes lo nombran.",
-    icono: "M12 3v3M12 18v3M3 12h3M18 12h3 M7.8 7.8l-2-2M16.2 7.8l2-2M7.8 16.2l-2 2M16.2 16.2l2 2 M12 9a3 3 0 100 6 3 3 0 000-6z",
-  },
-  {
-    titulo: "Reseñas, como manda Google",
-    texto: "Se piden a todos los clientes recientes, sin regalos. Las respuestas las aprueba usted, una por una.",
+    ruta: "/fundadores",
+    titulo: "Fundadores 2027",
+    texto: "60 cupos en tres grupos de 20, con tres meses del plan Crece becados.",
+    accion: "Ver el programa",
     icono: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
   },
   {
-    titulo: "QR para su vitrina",
-    texto: "Lo escanean y lo llaman, le escriben o lo guardan en sus contactos.",
-    icono: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2",
-  },
-  {
-    titulo: "Calendario de obligaciones",
-    texto: "Le recordamos la renovación de la matrícula y otras fechas que no se pueden pasar.",
-    icono: "M5 5h14v15H5z M5 9h14 M9 3v4M15 3v4 M9 14l2 2 4-4",
-  },
-  {
-    titulo: "Sello Verificado",
-    texto: "Se gana confirmando que usted es el dueño. Está en todos los planes y nunca se vende.",
-    icono: "M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4",
+    ruta: "/sectores",
+    titulo: "Sectores",
+    texto: "Construcción, ferreterías, hoteles, limpieza, contadores y comercio: qué hacemos en cada uno.",
+    accion: "Ver sectores",
+    icono: "M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6",
   },
 ];
 
-const permanencia = [
-  {
-    cuando: "3 meses",
-    que: "Una publicación dedicada a su negocio en las redes de Muestre.",
-  },
-  { cuando: "6 meses", que: "Un mes gratis del plan de arriba." },
-  {
-    cuando: "1 año",
-    que: "13 meses por 12 al renovar, su informe «un año en números» y el sello «En Muestre desde».",
-  },
-  {
-    cuando: "2 años",
-    que: "Su precio queda congelado mientras siga con nosotros.",
-  },
-];
-
-const nuncaHacemos = [
-  "Tocar su perfil sin su autorización firmada.",
-  "Pedirle su contraseña.",
-  "Responder reseñas sin que usted apruebe cada respuesta.",
-  "Pedir reseñas solo a los clientes contentos, ni ofrecer algo a cambio.",
-  "Prometerle clientes, ventas ni el primer lugar en Google.",
-  "Cobrarle sin avisarle cinco días antes.",
-];
-
-const preguntas = [
-  {
-    pregunta: "¿Me garantizan más clientes?",
-    respuesta:
-      "No. Nadie honesto puede garantizarlo. Lo que sí hacemos es que lo encuentren con información correcta, y cada mes le mostramos lo que pasó.",
-  },
-  {
-    pregunta: "¿Tengo que darles mi contraseña?",
-    respuesta: "Nunca. Usted nos invita como administradores desde su propio perfil y nos puede quitar el acceso cuando quiera.",
-  },
-  {
-    pregunta: "¿Quién es el dueño de mis perfiles?",
-    respuesta: "Usted. Solo los administramos con su autorización firmada y, si se va, le entregamos el control completo.",
-  },
-  {
-    pregunta: "¿Cómo llega mi negocio a Muestre?",
-    respuesta:
-      "Solo si usted, o quien lo administra, lo registra y autoriza. No copiamos datos de otros directorios. Si quiere retirarlo, se lo quitamos con un mensaje.",
-  },
-  {
-    pregunta: "¿Para qué negocios es Muestre?",
-    respuesta:
-      "Para negocios independientes de Pereira y Dosquebradas: construcción y oficios, ferreterías, hoteles y restaurantes, limpieza y mantenimiento, contadores y abogados, y comercio.",
-  },
-  {
-    pregunta: "¿Y si quiero cancelar?",
-    respuesta: "Cancela con un mensaje, sin multa ni trucos. También puede pausar de uno a tres meses.",
-  },
-];
-
-const plataformas = ["Google", "Bing", "Apple Maps", "Asistentes de IA", "Tejido, la red de Muestre"];
-const opcionesSector = SECTORES.map((s) => ({
-  slug: s.slug,
-  nombre: s.nombre,
-}));
-
-function Icono({ d, className = "size-5" }: { d: string; className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const ICONO_WHATSAPP = "M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z";
+// Preguntas generales; las del proceso están en /como-funciona.
+const preguntasInicio = preguntas.filter((q) =>
+  ["¿Me garantizan más clientes?", "¿Para qué negocios es Muestre?", "¿Y si quiero cancelar?"].includes(q.pregunta),
+);
 
 export default function Inicio() {
   return (
     <>
       <ActivarAnimaciones />
-      <JsonLd datos={schemaPreguntasLista(preguntas)} />
+      <JsonLd datos={schemaPreguntasLista(preguntasInicio)} />
 
       {/* 1. Portada */}
       <section className="contenedor grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
@@ -171,7 +88,7 @@ export default function Inicio() {
             atiende; nosotros hacemos el trabajo y el día 3 de cada mes le mostramos qué pasó.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="#diagnostico" className="boton px-6 text-base">
+            <Link href="/fundadores#diagnostico" className="boton px-6 text-base">
               <Icono d={ICONO_WHATSAPP} />
               Pedir mi diagnóstico gratis
             </Link>
@@ -199,74 +116,57 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* 3. Cómo funciona */}
-      <section id="como-funciona" className="contenedor grid scroll-mt-20 gap-12 py-20 lg:grid-cols-2 lg:py-28">
-        <div>
-          <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">Empieza con una pregunta: ¿qué dice la IA de su negocio?</h2>
-          <p className="mt-4 max-w-lg text-lg text-gris">
-            Les preguntamos a los asistentes de IA y a los mapas por su negocio y le contamos por WhatsApp qué está bien, qué está mal y qué
-            falta. Gratis y sin compromiso.
-          </p>
-          <Ilustracion nombre="cafe" className="mt-10 max-w-[420px]" />
-        </div>
-        <div className="self-center">
-          <ol className="border-t border-slate-200">
+      {/* 3. Todo Muestre, por secciones */}
+      <section aria-labelledby="secciones" className="contenedor py-20 lg:py-24">
+        <h2 id="secciones" className="text-3xl font-extrabold leading-tight sm:text-4xl">
+          Todo lo que hace Muestre, por partes
+        </h2>
+        <p className="mt-3 max-w-2xl text-lg text-gris">Escoja por dónde empezar. Cada sección le explica una cosa, sin letra pequeña.</p>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SECCIONES.map((c) => (
+            <li key={c.ruta}>
+              <Link
+                href={c.ruta}
+                className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 text-tinta no-underline transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-lg hover:shadow-slate-900/5"
+              >
+                <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-azul">
+                  <Icono d={c.icono} />
+                </span>
+                <span className="mt-4 text-lg font-bold">{c.titulo}</span>
+                <span className="mt-1.5 flex-1 text-gris">{c.texto}</span>
+                <span className="mt-4 text-sm font-semibold text-azul">
+                  {c.accion}{" "}
+                  <span aria-hidden="true" className="inline-block transition group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 4. Cómo funciona, en corto */}
+      <section aria-labelledby="pasos" className="border-y border-slate-200 bg-white">
+        <div className="contenedor py-16 lg:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="pasos" className="text-2xl font-extrabold sm:text-3xl">
+              Cómo funciona, en cuatro pasos
+            </h2>
+            <Link href="/como-funciona" className="font-semibold">
+              Ver el proceso completo
+            </Link>
+          </div>
+          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {pasos.map((p, i) => (
-              <li key={p.titulo} className="grid grid-cols-[3.5rem_1fr] gap-2 border-b border-slate-200 py-7">
-                <span aria-hidden="true" className="font-titulo text-2xl font-extrabold text-azul/80">
+              <li key={p.titulo} className="border-t-4 border-azul pt-4">
+                <span aria-hidden="true" className="font-titulo text-sm font-extrabold text-ambar">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <div>
-                  <h3 className="text-xl font-bold text-tinta">{p.titulo}</h3>
-                  <p className="mt-1.5 text-gris">{p.texto}</p>
-                </div>
+                <h3 className="mt-1 text-lg font-bold text-tinta">{p.titulo}</h3>
               </li>
             ))}
           </ol>
-          <div
-            suppressHydrationWarning
-            className="informe mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:ml-14"
-          >
-            <p className="text-xs font-semibold text-verde">Así se ve su informe del día 3 · por WhatsApp</p>
-            <dl className="mt-3 space-y-2.5 text-sm">
-              {[
-                { que: "Lo vieron", ancho: "w-[86%]" },
-                { que: "Le escribieron", ancho: "w-[52%]" },
-                { que: "Pidieron cómo llegar", ancho: "w-[34%]" },
-              ].map((m) => (
-                <div key={m.que}>
-                  <dt className="text-gris">{m.que}</dt>
-                  <dd className="mt-1 h-2 rounded-full bg-slate-100">
-                    <span className={`barra block h-2 rounded-full bg-azul ${m.ancho}`} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-xs text-gris">Ejemplo. Cada negocio recibe sus propias cifras, con una captura.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Lo que hacemos */}
-      <section className="bg-white">
-        <div className="contenedor grid gap-12 py-20 lg:grid-cols-[1fr_2fr] lg:py-28">
-          <div>
-            <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">Lo que hacemos por usted, mes a mes</h2>
-            <Ilustracion nombre="vitrinaQr" className="mt-10 max-w-[360px]" />
-          </div>
-          <ul className="grid gap-x-10 sm:grid-cols-2">
-            {servicios.map((s) => (
-              <li key={s.titulo} className="flex gap-4 border-t border-slate-200 py-6">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-azul">
-                  <Icono d={s.icono} />
-                </span>
-                <div>
-                  <h3 className="font-semibold text-tinta">{s.titulo}</h3>
-                  <p className="mt-1 text-gris">{s.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -336,7 +236,7 @@ export default function Inicio() {
       </section>
 
       {/* 6. Planes */}
-      <section id="planes" className="contenedor scroll-mt-20 py-20 lg:py-28">
+      <section className="contenedor py-20 lg:py-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h2 className="text-3xl font-extrabold sm:text-4xl">Planes claros, sin letra pequeña</h2>
@@ -374,7 +274,7 @@ export default function Inicio() {
               </ul>
               <div className="mt-auto pt-7">
                 <Link
-                  href={p.id === "gratis" ? "/reclamar" : "#diagnostico"}
+                  href={p.id === "gratis" ? "/reclamar" : "/fundadores#diagnostico"}
                   className={`flex min-h-12 items-center justify-center rounded-xl font-semibold no-underline ${p.destacado ? "bg-azul text-white hover:bg-tinta" : "border border-slate-300 text-azul hover:border-azul"}`}
                 >
                   {p.id === "gratis" ? "Empezar gratis" : `Elegir ${p.nombre}`}
@@ -389,66 +289,8 @@ export default function Inicio() {
         </p>
       </section>
 
-      {/* 7. Beneficios por permanencia */}
-      <section className="bg-white">
-        <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
-          <div>
-            <h2 className="text-3xl font-extrabold sm:text-4xl">Entre más tiempo, más le damos</h2>
-            <p className="mt-3 text-gris">En todos los planes pagos. Se regala tiempo, nunca se juega con el precio.</p>
-            <Ilustracion nombre="escalera" className="mt-8 max-w-[300px]" />
-          </div>
-          <ol className="grid gap-6 sm:grid-cols-2">
-            {permanencia.map((b, i) => (
-              <li key={b.cuando} className={`border-t-4 pt-4 ${i === permanencia.length - 1 ? "border-verde" : "border-azul"}`}>
-                <h3 className={`text-xl font-bold ${i === permanencia.length - 1 ? "text-verde" : ""}`}>{b.cuando}</h3>
-                <p className="mt-1.5 text-gris">{b.que}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 8. Fundadores y diagnóstico */}
-      <section id="fundadores" className="contenedor grid scroll-mt-20 items-start gap-12 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28">
-        <div>
-          <p className="text-sm font-semibold text-amber-800">Fundadores 2027 · 60 cupos en tres grupos de 20</p>
-          <h2 className="mt-3 text-3xl font-extrabold leading-tight text-tinta sm:text-[2.6rem]">
-            Buscamos 60 negocios de Pereira y Dosquebradas para empezar juntos.
-          </h2>
-          <p className="mt-4 text-lg text-gris">Negocios de varios sectores que se compran entre sí:</p>
-          <ul id="sectores" className="mt-4 flex scroll-mt-20 flex-wrap gap-2">
-            {SECTORES.map((s) => (
-              <li key={s.slug}>
-                <Link
-                  href={rutaSector(s)}
-                  className="inline-block rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-tinta no-underline hover:border-azul hover:text-azul"
-                >
-                  {s.nombre}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <dl className="mt-8 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3">
-            <dt className="font-bold text-azul">3 meses</dt>
-            <dd className="text-gris">del plan Crece, becados.</dd>
-            <dt className="font-bold text-azul">15 meses</dt>
-            <dd className="text-gris">después, por $999.000. Le avisamos cinco días antes del primer cobro.</dd>
-            <dt className="font-bold text-azul">Grupos</dt>
-            <dd className="text-gris">12 de enero, 2 de febrero y 23 de febrero de 2027.</dd>
-          </dl>
-          <Ilustracion nombre="equipo" className="mt-10 max-w-[420px]" />
-        </div>
-        <div id="diagnostico" className="scroll-mt-20 lg:sticky lg:top-24">
-          <h2 className="text-2xl font-bold text-tinta">Empiece por el diagnóstico gratis</h2>
-          <p className="mt-2 text-sm text-gris">Le escribe una persona: Liz o Santi.</p>
-          <div className="mt-5 [&_form]:shadow-xl [&_form]:shadow-slate-900/5">
-            <FormularioDiagnostico sectores={opcionesSector} />
-          </div>
-        </div>
-      </section>
-
       {/* 9. Para cámaras y programas */}
-      <section id="camaras" className="scroll-mt-20 bg-tinta text-white">
+      <section className="bg-tinta text-white">
         <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-24">
           <div>
             <div className="max-w-[260px] rounded-2xl bg-white/[0.04] p-2 ring-1 ring-white/10">
@@ -459,7 +301,7 @@ export default function Inicio() {
               Con el plan Reactivación, su entidad lleva negocios a internet y recibe indicadores que puede reportar.
             </p>
             <Link
-              href="#diagnostico"
+              href="/fundadores#diagnostico"
               className="mt-7 inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10"
             >
               Pedir una reunión
@@ -484,24 +326,21 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* 10. Lo que nunca hacemos y preguntas */}
+      {/* 8. Preguntas generales y siguiente paso */}
       <section className="contenedor grid gap-12 py-20 lg:grid-cols-[1fr_1.4fr] lg:py-28">
         <div>
           <Ilustracion nombre="pensando" className="max-w-[180px]" />
-          <h2 className="mt-6 text-2xl font-extrabold">Lo que nunca hacemos</h2>
-          <ul className="mt-5 space-y-3">
-            {nuncaHacemos.map((n) => (
-              <li key={n} className="flex gap-3 text-tinta">
-                <Icono d="M6 6l12 12M18 6L6 18" className="mt-0.5 size-5 shrink-0 text-red-700" />
-                {n}
-              </li>
-            ))}
-          </ul>
+          <h2 className="mt-6 text-2xl font-extrabold">¿Listo para empezar?</h2>
+          <p className="mt-3 text-gris">El primer paso es un diagnóstico gratis: le decimos qué dice la IA de su negocio y qué falta.</p>
+          <Link href="/fundadores#diagnostico" className="boton mt-6">
+            <Icono d={ICONO_WHATSAPP} />
+            Pedir mi diagnóstico gratis
+          </Link>
         </div>
         <div>
           <h2 className="text-3xl font-extrabold">Preguntas frecuentes</h2>
           <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
-            {preguntas.map((q) => (
+            {preguntasInicio.map((q) => (
               <details key={q.pregunta} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold text-tinta [&::-webkit-details-marker]:hidden">
                   {q.pregunta}
@@ -521,7 +360,7 @@ export default function Inicio() {
 
       {/* Botón fijo en celular */}
       <div className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <Link href="#diagnostico" className="boton w-full">
+        <Link href="/fundadores#diagnostico" className="boton w-full">
           <Icono d={ICONO_WHATSAPP} />
           Pedir mi diagnóstico gratis
         </Link>

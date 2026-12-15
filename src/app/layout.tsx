@@ -28,11 +28,11 @@ export const viewport: Viewport = {
 };
 
 const MENU = [
-  { ruta: "/#como-funciona", texto: "Cómo funciona" },
+  { ruta: "/como-funciona", texto: "Cómo funciona" },
   { ruta: "/negocios", texto: "Negocios" },
   { ruta: "/tejido", texto: "Tejido" },
   { ruta: "/planes", texto: "Planes" },
-  { ruta: "/#fundadores", texto: "Fundadores 2027" },
+  { ruta: "/fundadores", texto: "Fundadores 2027" },
 ];
 // En el celular "Entrar" va en la fila del menú.
 const MENU_CELULAR = [...MENU, { ruta: "/entrar", texto: "Entrar" }];
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/entrar" className="hidden text-sm font-semibold text-tinta no-underline hover:text-azul sm:inline">
                 Entrar
               </Link>
-              <Link href="/#diagnostico" className="boton text-sm">
+              <Link href="/fundadores#diagnostico" className="boton text-sm">
                 Diagnóstico gratis
               </Link>
             </div>
@@ -126,7 +126,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#diagnostico" className="text-blue-100 no-underline hover:text-white">
+                  <Link href="/fundadores#diagnostico" className="text-blue-100 no-underline hover:text-white">
                     Diagnóstico gratis
                   </Link>
                 </li>

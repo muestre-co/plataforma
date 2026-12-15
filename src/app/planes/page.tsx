@@ -91,7 +91,7 @@ export default function Planes() {
                 ))}
               </ul>
               <div className="mt-auto pt-6">
-                <Link href="/#diagnostico" className={`${p.destacado ? "boton" : "enlace-secundario"} w-full`}>
+                <Link href="/fundadores#diagnostico" className={`${p.destacado ? "boton" : "enlace-secundario"} w-full`}>
                   {p.mes ? "Pedir diagnóstico" : "Reclamar mi perfil"}
                 </Link>
               </div>

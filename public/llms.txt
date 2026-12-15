@@ -4,7 +4,10 @@
 
 ## Qué hay en este sitio
 
-- [Inicio](https://muestre.com/): qué hace Muestre, cómo funciona, sectores, programa de empresas fundadoras y preguntas frecuentes.
+- [Inicio](https://muestre.com/): qué hace Muestre, en resumen, con enlaces a cada sección.
+- [Cómo funciona](https://muestre.com/como-funciona): diagnóstico gratis, autorización del dueño, trabajo mensual, informe del día 3 y lo que Muestre nunca hace.
+- [Fundadores 2027](https://muestre.com/fundadores): 60 negocios en tres grupos de 20, con tres meses del plan Crece becados, y el formulario de diagnóstico.
+- [Sectores](https://muestre.com/sectores): los seis sectores de Muestre.
 - [Planes y precios](https://muestre.com/planes): Gratis, Visible (44.900 al mes), Crece (99.900 al mes) y Líder (219.900 al mes), con IVA incluido.
 - [Tejido](https://muestre.com/tejido): la red de negocios verificados de Muestre para pedirse cotizaciones, ofrecerse beneficios y comprar juntos.
 - [Negocios](https://muestre.com/negocios): directorio de los negocios con perfil en Muestre, con filtros por municipio y sector.

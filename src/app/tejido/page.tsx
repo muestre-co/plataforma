@@ -106,7 +106,7 @@ export default function Tejido() {
             Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería necesita a quién
             venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
           </p>
-          <Link href="/#diagnostico" className="boton mt-8">
+          <Link href="/fundadores#diagnostico" className="boton mt-8">
             Quiero entrar a Tejido
           </Link>
         </div>
@@ -234,7 +234,7 @@ export default function Tejido() {
             <h2 className="text-2xl font-bold sm:text-3xl">Preguntas sobre Tejido</h2>
             <p className="mt-3 text-gris">Lo que más nos preguntan los dueños antes de entrar.</p>
             <p className="mt-6 text-sm text-gris">¿Tiene otra pregunta? Se la respondemos cuando le hagamos el diagnóstico.</p>
-            <Link href="/#diagnostico" className="enlace-secundario mt-3 w-fit">
+            <Link href="/fundadores#diagnostico" className="enlace-secundario mt-3 w-fit">
               Pedir mi diagnóstico gratis
             </Link>
           </div>

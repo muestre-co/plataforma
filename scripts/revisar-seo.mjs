@@ -48,7 +48,8 @@ try {
   revisar(jsonLd(inicio.html).some((d) => d["@type"] === "Organization"), "Inicio sin JSON-LD Organization");
 
   revisar(jsonLd(inicio.html).some((d) => d["@type"] === "FAQPage"), "Inicio sin JSON-LD FAQPage");
-  revisar(/<form/.test(inicio.html) && inicio.html.includes('name="whatsapp"'), "El formulario de diagnóstico no viene en el HTML");
+  const fundadores = await pedir("/fundadores");
+  revisar(/<form/.test(fundadores.html) && fundadores.html.includes('name="whatsapp"'), "El formulario de diagnóstico no viene en el HTML de /fundadores");
 
   // Páginas de sector, planes y Tejido: contenido en el HTML, un h1, canonical y datos estructurados
   const SECTORES = [
@@ -59,13 +60,13 @@ try {
     "contadores-y-abogados",
     "comercio-y-distribucion",
   ];
-  for (const ruta of [...SECTORES.map((s) => `/sectores/${s}`), "/planes", "/tejido"]) {
+  for (const ruta of [...SECTORES.map((s) => `/sectores/${s}`), "/planes", "/tejido", "/como-funciona", "/fundadores", "/sectores"]) {
     const p = await pedir(ruta);
     revisar(p.estado === 200, `${ruta} no responde 200`);
     revisar((p.html.match(/<h1[\s>]/g) ?? []).length === 1, `${ruta} debe tener un solo h1`);
     revisar(new RegExp(`rel="canonical" href="[^"]*${ruta}"`).test(p.html), `${ruta} sin canonical propio`);
     const d = jsonLd(p.html);
-    revisar(d.some((x) => x["@type"] === "Service"), `${ruta} sin JSON-LD Service`);
+    if (ruta !== "/sectores") revisar(d.some((x) => x["@type"] === "Service"), `${ruta} sin JSON-LD Service`);
     revisar(d.some((x) => x["@type"] === "BreadcrumbList"), `${ruta} sin BreadcrumbList`);
     revisar(!/<meta name="robots" content="noindex/.test(p.html), `${ruta} no debe ser noindex`);
   }
