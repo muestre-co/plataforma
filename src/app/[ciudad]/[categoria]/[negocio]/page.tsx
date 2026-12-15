@@ -225,7 +225,8 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
   const sector = buscarSector(n.categoria.slug);
   const consultaMapa = n.geo
     ? `${n.geo.lat},${n.geo.lng}`
-    : [n.direccion.calle || n.nombre, n.direccion.barrio, n.ciudad.nombre, n.ciudad.departamento, "Colombia"].filter(Boolean).join(", ");
+    : // Sin el nombre: el mapa no debe señalar otro negocio que se llame parecido.
+      [n.direccion.calle, n.direccion.barrio, n.ciudad.nombre, n.ciudad.departamento, "Colombia"].filter(Boolean).join(", ");
   const mapa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(consultaMapa)}`;
   const mapaEmbebido = `https://www.google.com/maps?q=${encodeURIComponent(consultaMapa)}&z=${n.direccion.calle || n.geo ? 16 : 14}&output=embed`;
   const whatsapp = n.whatsapp
@@ -412,7 +413,6 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                 </dl>
               </div>
             )}
-
           </div>
         </aside>
 
