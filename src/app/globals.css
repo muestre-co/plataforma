@@ -207,3 +207,19 @@ a:focus-visible {
     animation: none !important;
   }
 }
+
+/* Contenedor único del sitio (como los sistemas de diseño de Stripe, Vercel o Tailwind UI):
+   un solo ancho máximo para encabezado, contenido y pie, con márgenes que crecen con la
+   pantalla. Así todo queda alineado al mismo borde izquierdo y derecho. */
+@utility contenedor {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem; /* 1216 px */
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}

@@ -94,7 +94,7 @@ export default function Tejido() {
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
 
       <section className="bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+        <div className="contenedor py-12 sm:py-16">
           <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
           <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">Encuentre con quién hacer negocios en Pereira</h1>
           <p className="mt-4 max-w-2xl text-lg text-gris">
@@ -105,7 +105,7 @@ export default function Tejido() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-14">
+      <section className="contenedor py-14">
         <h2 className="text-2xl font-bold">Quién le compra a quién</h2>
         <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[640px] text-left text-sm">
@@ -132,7 +132,7 @@ export default function Tejido() {
       </section>
 
       <section className="bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-14">
+        <div className="contenedor py-14">
           <h2 className="text-2xl font-bold">Cómo va a crecer</h2>
           <ol className="mt-6 grid gap-5 sm:grid-cols-3">
             {etapas.map((e, i) => (
@@ -146,7 +146,7 @@ export default function Tejido() {
         </div>
       </section>
 
-      <section id="reglas" className="mx-auto max-w-5xl px-4 py-14">
+      <section id="reglas" className="contenedor py-14">
         <p className="sello bg-green-50 text-verde">Así cuidamos la red</p>
         <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Las reglas de Tejido</h2>
         <p className="mt-2 max-w-2xl text-gris">Diez reglas que valen igual para todos los negocios, en cualquier plan.</p>
@@ -189,7 +189,7 @@ export default function Tejido() {
       </section>
 
       <section id="preguntas" className="bg-white">
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-14 lg:grid-cols-[1fr_2fr]">
+        <div className="contenedor grid gap-8 py-14 lg:grid-cols-[1fr_2fr]">
           <div>
             <h2 className="text-2xl font-bold sm:text-3xl">Preguntas sobre Tejido</h2>
             <p className="mt-3 text-gris">Lo que más nos preguntan los dueños antes de entrar.</p>

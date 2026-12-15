@@ -51,7 +51,7 @@ export default function Planes() {
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
 
       <section className="bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+        <div className="contenedor py-12 sm:py-16">
           <h1 className="text-3xl font-extrabold sm:text-4xl">Planes y precios</h1>
           <p className="mt-4 max-w-2xl text-lg text-gris">
             Empiece gratis. Pague solo si quiere que hagamos el trabajo por usted. Precios con IVA incluido; el plan
@@ -60,7 +60,7 @@ export default function Planes() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
+      <section className="contenedor py-12">
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {PLANES.map((p) => (
             <li
@@ -102,7 +102,7 @@ export default function Planes() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-14">
+      <section className="contenedor pb-14">
         <h2 className="text-2xl font-bold">Premios por quedarse</h2>
         <p className="mt-2 max-w-2xl text-gris">
           Para todos los planes pagos. Cuentan los meses pagos; si pausa, la cuenta sigue donde iba. Su informe mensual le
@@ -118,7 +118,7 @@ export default function Planes() {
         </ol>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-14">
+      <section className="contenedor pb-14">
         <h2 className="text-2xl font-bold">Preguntas sobre los planes</h2>
         <dl className="mt-6 space-y-6">
           {preguntas.map((q) => (

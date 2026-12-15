@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <JsonLd datos={schemaOrganizacion()} />
         <header className="border-b border-slate-200 bg-white">
-          <nav aria-label="Principal" className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <nav aria-label="Principal" className="contenedor flex items-center justify-between gap-4 py-3">
             <Link href="/" className="shrink-0" aria-label="Muestre, inicio">
               {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}
               <img src="/muestre-logo.svg" alt="Muestre" width={137} height={36} className="h-9 w-auto" />
@@ -84,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="bg-azul text-white">
-          <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-3">
+          <div className="contenedor grid gap-8 py-10 sm:grid-cols-3">
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}
               <img src="/muestre-logo-sobre-azul.svg" alt="Muestre" width={142} height={40} className="h-10 w-auto" />

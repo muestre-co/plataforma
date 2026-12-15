@@ -37,7 +37,7 @@ export default async function Directorio({ searchParams }: { searchParams: Promi
   const negocios = filtrar(todos, { ...filtros, estado: "" });
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
+    <section className="contenedor py-10">
       <h1 className="text-3xl font-extrabold sm:text-4xl">Negocios de Pereira y Dosquebradas</h1>
       <p className="mt-2 max-w-2xl text-gris">
         Negocios independientes que administran su propio perfil en Muestre. Busque por nombre o por lo que necesita.

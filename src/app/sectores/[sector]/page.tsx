@@ -46,7 +46,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
       <JsonLd datos={schemaPreguntasLista(s.preguntas)} />
 
       <section className="bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+        <div className="contenedor py-12 sm:py-16">
           <nav aria-label="Ruta" className="text-sm text-gris">
             <Link href="/" className="text-gris">Inicio</Link> <span aria-hidden="true">›</span> {s.nombre}
           </nav>
@@ -59,7 +59,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-4 py-14 lg:grid-cols-2">
+      <section className="contenedor grid gap-10 py-14 lg:grid-cols-2">
         <div>
           <h2 className="text-2xl font-bold">Así lo buscan hoy</h2>
           <p className="mt-2 text-gris">Ejemplos de lo que la gente escribe en Google o le pregunta a la IA:</p>
@@ -85,7 +85,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
       </section>
 
       <section className="bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-14">
+        <div className="contenedor py-14">
           <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
           <h2 className="mt-3 text-2xl font-bold">Sus negocios con otros negocios de Pereira</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -106,7 +106,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-14">
+      <section className="contenedor py-14">
         <h2 className="text-2xl font-bold">Preguntas de {s.nombre.toLowerCase()}</h2>
         <dl className="mt-6 space-y-6">
           {s.preguntas.map((q) => (
@@ -119,7 +119,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
       </section>
 
       <section id="diagnostico" className="bg-white scroll-mt-4">
-        <div className="mx-auto max-w-5xl px-4 py-14">
+        <div className="contenedor py-14">
           <h2 className="text-2xl font-bold">Diagnóstico gratis para su negocio</h2>
           <p className="mt-2 max-w-2xl text-gris">En 15 minutos le mostramos cómo aparece hoy y qué le falta.</p>
           <div className="mt-6">

@@ -110,7 +110,7 @@ export default async function NegociosRegistrados({ searchParams }: { searchPara
   const extra: Record<string, string> = enTabla ? { vista: "tabla" } : {};
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-12">
+    <section className="contenedor py-12">
       <nav aria-label="Ruta" className="text-sm text-gris">
         <Link href="/equipo">Panel del equipo</Link> / Negocios registrados
       </nav>

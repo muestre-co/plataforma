@@ -59,7 +59,7 @@ export default async function Equipo() {
   const diagnosticos = (solicitudes ?? []) as Solicitud[];
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-12">
+    <section className="contenedor py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">Panel del equipo</h1>

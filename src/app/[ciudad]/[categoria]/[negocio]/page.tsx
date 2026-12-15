@@ -302,7 +302,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
       {/* Encabezado: quién es, qué hace y dónde, en 5 segundos. */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:pb-10">
+        <div className="contenedor pb-8 pt-6 sm:pb-10">
           <nav aria-label="Ruta" className="text-sm text-gris">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
@@ -375,7 +375,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+      <div className="contenedor grid gap-6 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
         {/* Contacto: primero en el celular, fijo al lado en el computador. */}
         <aside className="lg:order-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
@@ -605,7 +605,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
       {/* Pie del perfil: dónde está, con mapa. El mapa carga solo al acercarse (lazy). */}
       <section aria-labelledby="ubicacion" className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="contenedor grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-fondo">
             <iframe
               title={`Mapa de ${n.nombre}`}
@@ -655,7 +655,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
       {cercanos.length > 0 && (
         <section aria-labelledby="relacionados" className="border-t border-slate-200 bg-fondo">
-          <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="contenedor py-10">
             <h2 id="relacionados" className="text-2xl font-bold">
               Negocios relacionados
             </h2>
@@ -690,7 +690,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
         </section>
       )}
 
-      <footer className="mx-auto max-w-6xl px-4 py-6 text-sm text-gris">
+      <footer className="contenedor py-6 text-sm text-gris">
         <p>
           Información actualizada el <time dateTime={n.actualizado}>{fecha}</time>.{" "}
           {n.verificado ? "Verificado: Muestre confirmó el NIT y habló con el negocio por teléfono. " : ""}

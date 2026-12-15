@@ -154,7 +154,7 @@ export default function Inicio() {
       <JsonLd datos={schemaPreguntasLista(preguntas)} />
 
       {/* 1. Portada */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+      <section className="contenedor grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-gris">
             <span aria-hidden="true" className="relative flex size-2">
@@ -189,7 +189,7 @@ export default function Inicio() {
 
       {/* 2. Dónde lo ponemos */}
       <section aria-label="Dónde lo ponemos" className="border-y border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 text-sm">
+        <div className="contenedor flex flex-wrap items-center gap-x-8 gap-y-3 py-5 text-sm">
           <p className="font-semibold text-tinta">Donde lo buscan, ahí lo ponemos:</p>
           <ul className="flex flex-wrap gap-x-8 gap-y-2 text-gris">
             {plataformas.map((p) => (
@@ -200,7 +200,7 @@ export default function Inicio() {
       </section>
 
       {/* 3. Cómo funciona */}
-      <section id="como-funciona" className="mx-auto grid max-w-6xl scroll-mt-20 gap-12 px-4 py-20 lg:grid-cols-2 lg:py-28">
+      <section id="como-funciona" className="contenedor grid scroll-mt-20 gap-12 py-20 lg:grid-cols-2 lg:py-28">
         <div>
           <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">Empieza con una pregunta: ¿qué dice la IA de su negocio?</h2>
           <p className="mt-4 max-w-lg text-lg text-gris">
@@ -249,7 +249,7 @@ export default function Inicio() {
 
       {/* 4. Lo que hacemos */}
       <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[1fr_2fr] lg:py-28">
+        <div className="contenedor grid gap-12 py-20 lg:grid-cols-[1fr_2fr] lg:py-28">
           <div>
             <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">Lo que hacemos por usted, mes a mes</h2>
             <Ilustracion nombre="vitrinaQr" className="mt-10 max-w-[360px]" />
@@ -272,7 +272,7 @@ export default function Inicio() {
 
       {/* 5. Tejido */}
       <section className="bg-azul text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 lg:grid-cols-2 lg:py-28">
+        <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
           <div>
             <p className="text-sm font-semibold text-amber-300">Tejido, la red de Muestre</p>
             <h2 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-[2.6rem]">
@@ -336,7 +336,7 @@ export default function Inicio() {
       </section>
 
       {/* 6. Planes */}
-      <section id="planes" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 lg:py-28">
+      <section id="planes" className="contenedor scroll-mt-20 py-20 lg:py-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h2 className="text-3xl font-extrabold sm:text-4xl">Planes claros, sin letra pequeña</h2>
@@ -391,7 +391,7 @@ export default function Inicio() {
 
       {/* 7. Beneficios por permanencia */}
       <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+        <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
           <div>
             <h2 className="text-3xl font-extrabold sm:text-4xl">Entre más tiempo, más le damos</h2>
             <p className="mt-3 text-gris">En todos los planes pagos. Se regala tiempo, nunca se juega con el precio.</p>
@@ -411,7 +411,7 @@ export default function Inicio() {
       {/* 8. Fundadores y diagnóstico */}
       <section
         id="fundadores"
-        className="mx-auto grid max-w-6xl scroll-mt-20 items-start gap-12 px-4 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28"
+        className="contenedor grid scroll-mt-20 items-start gap-12 py-20 lg:grid-cols-[1fr_1.15fr] lg:py-28"
       >
         <div>
           <p className="text-sm font-semibold text-amber-800">Fundadores 2027 · 60 cupos en tres grupos de 20</p>
@@ -452,7 +452,7 @@ export default function Inicio() {
 
       {/* 9. Para cámaras y programas */}
       <section id="camaras" className="scroll-mt-20 bg-tinta text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 lg:grid-cols-2 lg:py-24">
+        <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-24">
           <div>
             <div className="max-w-[260px] rounded-2xl bg-white/[0.04] p-2 ring-1 ring-white/10">
               <Ilustracion nombre="tablero" />
@@ -488,7 +488,7 @@ export default function Inicio() {
       </section>
 
       {/* 10. Lo que nunca hacemos y preguntas */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[1fr_1.4fr] lg:py-28">
+      <section className="contenedor grid gap-12 py-20 lg:grid-cols-[1fr_1.4fr] lg:py-28">
         <div>
           <Ilustracion nombre="pensando" className="max-w-[180px]" />
           <h2 className="mt-6 text-2xl font-extrabold">Lo que nunca hacemos</h2>
