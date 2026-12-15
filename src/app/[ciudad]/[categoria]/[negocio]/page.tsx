@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description: n.resumen,
       url: rutaNegocio(n),
       type: "website",
-      images: foto ? [urlFoto(foto.ruta)] : undefined,
+      images: foto ? [urlFoto(foto)] : undefined,
     },
   };
 }
@@ -418,12 +418,19 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
 
         <div className="min-w-0 space-y-6 lg:order-1">
           {fotos.length > 0 && (
-            <Seccion id="fotos" titulo="Productos y trabajos" icono={I.foto} subtitulo="Fotos publicadas por el negocio.">
+            <Seccion
+              id="fotos"
+              titulo="Productos y trabajos"
+              icono={I.foto}
+              subtitulo={
+                fotos.some((f) => f.url) ? "Fotos libres de ejemplo para este negocio de prueba." : "Fotos publicadas por el negocio."
+              }
+            >
               <Carrusel etiqueta={`Fotos de ${n.nombre}`} ancho="w-[85%] sm:w-[60%] lg:w-[48%]">
                 {fotos.map((f, i) => (
-                  <figure key={f.ruta} className="overflow-hidden rounded-xl border border-slate-200 bg-fondo">
+                  <figure key={f.ruta ?? f.url} className="overflow-hidden rounded-xl border border-slate-200 bg-fondo">
                     <img
-                      src={urlFoto(f.ruta)}
+                      src={urlFoto(f)}
                       alt={f.texto || `Foto ${i + 1} de ${n.nombre}`}
                       width={800}
                       height={600}
@@ -431,7 +438,31 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                       decoding="async"
                       className="aspect-[4/3] w-full object-cover"
                     />
-                    {f.texto && <figcaption className="px-4 py-3 text-sm text-tinta">{f.texto}</figcaption>}
+                    {(f.texto || f.usuario) && (
+                      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm text-tinta">
+                        {f.texto && <span>{f.texto}</span>}
+                        {f.url && f.usuario && (
+                          <span className="text-xs text-gris">
+                            Foto:{" "}
+                            <a
+                              href={`https://unsplash.com/@${f.usuario}?utm_source=muestre&utm_medium=referral`}
+                              rel="noopener nofollow"
+                              className="text-gris"
+                            >
+                              {f.usuario}
+                            </a>{" "}
+                            en{" "}
+                            <a
+                              href="https://unsplash.com/?utm_source=muestre&utm_medium=referral"
+                              rel="noopener nofollow"
+                              className="text-gris"
+                            >
+                              Unsplash
+                            </a>
+                          </span>
+                        )}
+                      </figcaption>
+                    )}
                   </figure>
                 ))}
               </Carrusel>
@@ -439,27 +470,25 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
           )}
 
           {n.servicios.length > 0 && (
-            <Seccion id="servicios" titulo="Servicios" icono={I.check} subtitulo={`Lo que ofrece ${n.nombre}.`}>
-              <ol className="grid gap-3 sm:grid-cols-2">
-                {n.servicios.map((s, i) => {
+            <Seccion id="servicios" titulo="Servicios" icono={I.check}>
+              <ul className="grid gap-x-8 sm:grid-cols-2">
+                {n.servicios.map((s) => {
                   const [titulo, ...resto] = s.split(/\s*[:—]\s*/);
                   const detalle = resto.join(": ");
                   return (
                     <li
                       key={s}
-                      className="flex gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-azul/40 hover:bg-blue-50/30"
+                      className="flex items-start gap-2.5 border-b border-slate-100 py-2.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0"
                     >
-                      <span className="font-titulo text-sm font-extrabold tabular-nums text-ambar" aria-hidden="true">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span>
-                        <span className="block font-semibold text-tinta">{titulo}</span>
-                        {detalle && <span className="mt-0.5 block text-sm text-gris">{detalle}</span>}
+                      <Icono d={I.check} className="mt-1 size-4 shrink-0 text-verde" />
+                      <span className="leading-snug">
+                        <span className="font-medium text-tinta">{titulo}</span>
+                        {detalle && <span className="block text-sm text-gris">{detalle}</span>}
                       </span>
                     </li>
                   );
                 })}
-              </ol>
+              </ul>
             </Seccion>
           )}
 

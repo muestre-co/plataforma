@@ -497,3 +497,20 @@ update negocios set retirado = true where id in (select negocio_id from resenas)
 set role anon;
 select pg_temp.debe((select count(*) from resenas) = 0, 'no se ven reseñas de negocios retirados');
 reset role;
+
+-- Fotos de banco (Unsplash) solo en negocios de prueba; un negocio real usa fotos propias.
+do $$ begin
+  update negocios set galeria = '[{"url":"https://images.unsplash.com/photo-1604335398980-ededcadcc37d","usuario":"autor"}]'
+   where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: un negocio real guardó una foto de banco';
+exception when check_violation then raise notice 'ok: un negocio real no usa fotos de banco';
+end $$;
+do $$ begin
+  update negocios set galeria = '[{"texto":"sin foto"}]' where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FALLÓ: guardó una foto sin dirección';
+exception when check_violation then raise notice 'ok: cada foto necesita su dirección';
+end $$;
+update negocios set prueba = true where id = 'a0000000-0000-0000-0000-000000000002';
+update negocios set galeria = '[{"url":"https://images.unsplash.com/photo-1604335398980-ededcadcc37d","usuario":"autor"}]'
+ where id = 'a0000000-0000-0000-0000-000000000002';
+select pg_temp.debe((select jsonb_array_length(galeria) = 1 from negocios where id = 'a0000000-0000-0000-0000-000000000002'), 'un negocio de prueba puede usar fotos libres');

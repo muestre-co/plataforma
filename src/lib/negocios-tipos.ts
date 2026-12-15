@@ -1,13 +1,6 @@
 // Tipos de un perfil de negocio (sin código de servidor: los usan también los formularios).
 
-export type DiaSemana =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday";
+export type DiaSemana = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
 
 export interface Horario {
   dias: DiaSemana[];
@@ -50,7 +43,15 @@ export interface Negocio {
   // El dueño eligió aparecer en Tejido.
   enTejido?: boolean;
   // Fotos de productos o trabajos que sube el dueño (opcional, máximo 8).
-  galeria?: { ruta: string; texto?: string }[];
+  // Negocios reales: "ruta" en su carpeta. Negocios de prueba: "url" de Unsplash y su autor.
+  galeria?: Foto[];
+}
+
+export interface Foto {
+  ruta?: string;
+  url?: string;
+  usuario?: string;
+  texto?: string;
 }
 
 // Reseña de un negocio de Tejido que contrató a este negocio (única fuente de estrellas).
@@ -61,4 +62,3 @@ export interface Resena {
   creado: string;
   autor: { nombre: string; ruta: string; sector: string } | null;
 }
-

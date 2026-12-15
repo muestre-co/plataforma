@@ -25,11 +25,7 @@ export const SECTORES: Sector[] = [
     resumen:
       "Para contratistas, maestros de obra, electricistas, plomeros, pintores y ventaneros que trabajan por su cuenta en Pereira y Dosquebradas.",
     quienes: ["Contratistas y maestros de obra", "Electricistas", "Plomeros", "Pintores", "Ventaneros y cerrajeros"],
-    busquedas: [
-      "electricista cerca de mí",
-      "quién arregla grietas después del temblor en Pereira",
-      "plomero a domicilio en Dosquebradas",
-    ],
+    busquedas: ["electricista cerca de mí", "quién arregla grietas después del temblor en Pereira", "plomero a domicilio en Dosquebradas"],
     queHacemos: [
       "Dejamos su perfil completo y verificado en Google, Apple, Bing y Muestre, con los servicios que hace y la zona que atiende.",
       "Le pedimos reseñas a todos sus clientes recientes por WhatsApp, sin escoger solo a los contentos.",
@@ -40,8 +36,7 @@ export const SECTORES: Sector[] = [
     preguntas: [
       {
         pregunta: "Trabajo solo y no tengo local. ¿Puedo estar en Muestre?",
-        respuesta:
-          "Sí. Su perfil muestra la zona que atiende en vez de una dirección, y los clientes lo contactan por llamada o WhatsApp.",
+        respuesta: "Sí. Su perfil muestra la zona que atiende en vez de una dirección, y los clientes lo contactan por llamada o WhatsApp.",
       },
       {
         pregunta: "¿Me consiguen obras?",
@@ -54,14 +49,9 @@ export const SECTORES: Sector[] = [
     slug: "ferreterias-y-materiales",
     nombre: "Ferreterías y proveedores de materiales",
     titulo: "Ferreterías y depósitos de Pereira: que los contratistas lo encuentren primero",
-    resumen:
-      "Para ferreterías, depósitos de materiales y distribuidores que les venden a contratistas, hoteles y comercios de Pereira.",
+    resumen: "Para ferreterías, depósitos de materiales y distribuidores que les venden a contratistas, hoteles y comercios de Pereira.",
     quienes: ["Ferreterías de barrio", "Depósitos de materiales", "Distribuidores de pintura, eléctricos y plomería"],
-    busquedas: [
-      "ferretería abierta cerca",
-      "depósito de materiales en Pereira con domicilio",
-      "dónde venden tejas en Dosquebradas",
-    ],
+    busquedas: ["ferretería abierta cerca", "depósito de materiales en Pereira con domicilio", "dónde venden tejas en Dosquebradas"],
     queHacemos: [
       "Su perfil con horario real, domicilios, productos principales y botones para llamar o escribir.",
       "Un catálogo de lo que vende, para que los contratistas de Tejido le pidan cotización.",
@@ -120,11 +110,7 @@ export const SECTORES: Sector[] = [
     resumen:
       "Para empresas de aseo, mantenimiento de edificios, jardinería, fumigación y vigilancia que atienden hogares y negocios de Pereira.",
     quienes: ["Empresas de aseo", "Mantenimiento de edificios y conjuntos", "Fumigación y jardinería", "Vigilancia"],
-    busquedas: [
-      "empresa de aseo para oficinas en Pereira",
-      "limpieza después de obra",
-      "mantenimiento de piscinas en Dosquebradas",
-    ],
+    busquedas: ["empresa de aseo para oficinas en Pereira", "limpieza después de obra", "mantenimiento de piscinas en Dosquebradas"],
     queHacemos: [
       "Su perfil con los servicios, la zona que cubre y cómo pedir una visita.",
       "Pedidos de cotización de hoteles, oficinas y obras que están en Tejido.",
@@ -135,8 +121,7 @@ export const SECTORES: Sector[] = [
     preguntas: [
       {
         pregunta: "Trabajo sobre todo con empresas. ¿Me sirve?",
-        respuesta:
-          "Sí. Ese es el fuerte de Tejido: hoteles, oficinas y contratistas de la red piden cotizaciones de aseo y mantenimiento.",
+        respuesta: "Sí. Ese es el fuerte de Tejido: hoteles, oficinas y contratistas de la red piden cotizaciones de aseo y mantenimiento.",
       },
       {
         pregunta: "¿Cuánto tarda en aparecer mi perfil?",
@@ -149,8 +134,7 @@ export const SECTORES: Sector[] = [
     slug: "contadores-y-abogados",
     nombre: "Contadores y abogados",
     titulo: "Contadores y abogados en Pereira: que las empresas lo encuentren verificado",
-    resumen:
-      "Para oficinas independientes de contabilidad y de derecho que atienden a pequeñas y medianas empresas de Pereira.",
+    resumen: "Para oficinas independientes de contabilidad y de derecho que atienden a pequeñas y medianas empresas de Pereira.",
     quienes: ["Contadores públicos", "Revisores fiscales", "Abogados de empresa, laboral y contratos"],
     busquedas: [
       "contador para pequeña empresa en Pereira",
@@ -171,8 +155,7 @@ export const SECTORES: Sector[] = [
       },
       {
         pregunta: "¿Cómo se verifican mis datos?",
-        respuesta:
-          "Confirmamos su identidad y su registro antes de mostrar el sello Verificado. Sin esa confirmación el sello no aparece.",
+        respuesta: "Confirmamos su identidad y su registro antes de mostrar el sello Verificado. Sin esa confirmación el sello no aparece.",
       },
     ],
   },

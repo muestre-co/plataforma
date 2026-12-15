@@ -7,7 +7,7 @@ import { buscarSector } from "@/lib/sectores";
 // Todas las páginas leen a través de estas funciones.
 
 export type { DiaSemana, Horario, Categoria, Negocio } from "./negocios-tipos";
-import type { Horario, Negocio, Resena } from "./negocios-tipos";
+import type { Foto, Horario, Negocio, Resena } from "./negocios-tipos";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 
 const NEGOCIOS: Negocio[] = [
@@ -88,7 +88,7 @@ type Fila = {
   autorizado: boolean;
   prueba: boolean;
   en_tejido: boolean;
-  galeria: { ruta: string; texto?: string }[] | null;
+  galeria: Foto[] | null;
   actualizado: string;
 };
 
@@ -130,7 +130,7 @@ function deFila(f: Fila): Negocio {
     autorizado: f.autorizado,
     prueba: f.prueba === true,
     enTejido: f.en_tejido === true,
-    galeria: (f.galeria ?? []).filter((g) => typeof g?.ruta === "string"),
+    galeria: (f.galeria ?? []).filter((g) => typeof g?.ruta === "string" || typeof g?.url === "string"),
   };
 }
 
@@ -193,8 +193,10 @@ export function rutaNegocio(n: Pick<Negocio, "ciudad" | "categoria" | "slug">): 
 }
 
 // Dirección pública de una foto de la galería (carpeta pública "galeria" de Supabase).
-export function urlFoto(ruta: string): string {
-  return `${SUPABASE_URL}/storage/v1/object/public/galeria/${ruta}`;
+export function urlFoto(foto: Foto | string, ancho = 1200): string {
+  const f = typeof foto === "string" ? { ruta: foto } : foto;
+  if (f.url) return `${f.url}?w=${ancho}&q=75&auto=format&fit=crop`;
+  return `${SUPABASE_URL}/storage/v1/object/public/galeria/${f.ruta}`;
 }
 
 type FilaResena = {

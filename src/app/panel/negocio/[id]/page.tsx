@@ -42,7 +42,7 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
     autorizado: boolean;
     en_tejido: boolean;
     enlaces: string[] | null;
-    galeria: { ruta: string; texto?: string }[] | null;
+    galeria: { ruta?: string; url?: string; texto?: string }[] | null;
   };
   const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;
   if (!fila) notFound();
@@ -86,7 +86,10 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
         <p className="mt-1 text-sm text-gris">
           Opcional. Hasta 8 fotos; se ven en un carrusel en su perfil. Suba solo fotos propias, sin personas que no hayan dado permiso.
         </p>
-        <EditorGaleria negocio={n.id} inicial={n.galeria} />
+        <EditorGaleria
+          negocio={n.id}
+          inicial={n.galeria.filter((f): f is { ruta: string; texto?: string } => typeof f.ruta === "string")}
+        />
       </div>
     </section>
   );
