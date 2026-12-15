@@ -16,7 +16,7 @@ export const pasos = [
   },
   {
     titulo: "Le mostramos el resultado",
-    texto: "El día 3 de cada mes: tres números y una captura por WhatsApp. Después, Liz o Santi lo llaman.",
+    texto: "El día 3 de cada mes: tres números y una captura por WhatsApp. Si tiene dudas, responde ese mismo mensaje.",
   },
 ];
 
