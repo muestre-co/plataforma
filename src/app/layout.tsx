@@ -126,6 +126,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/como-funciona" className="text-blue-100 no-underline hover:text-white">
+                    Cómo funciona y preguntas
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/planes#camaras" className="text-blue-100 no-underline hover:text-white">
+                    Para cámaras de comercio
+                  </Link>
+                </li>
+                <li>
                   <Link href="/fundadores#diagnostico" className="text-blue-100 no-underline hover:text-white">
                     Diagnóstico gratis
                   </Link>

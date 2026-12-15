@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PERMANENCIA, PLANES, SITIO_WEB, pesos } from "@/lib/planes";
 import { JsonLd } from "@/components/JsonLd";
+import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -135,6 +136,42 @@ export default function Planes() {
             </div>
           ))}
         </dl>
+      </section>
+      {/* Para cámaras y programas (plan Reactivación) */}
+      <section id="camaras" className="scroll-mt-20 bg-tinta text-white">
+        <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-24">
+          <div>
+            <div className="max-w-[260px] rounded-2xl bg-white/[0.04] p-2 ring-1 ring-white/10">
+              <Ilustracion nombre="tablero" />
+            </div>
+            <h2 className="mt-8 text-3xl font-extrabold text-white">Para cámaras de comercio y programas de apoyo</h2>
+            <p className="mt-3 text-lg text-slate-300">
+              Con el plan Reactivación, su entidad lleva negocios a internet y recibe indicadores que puede reportar.
+            </p>
+            <Link
+              href="/fundadores#diagnostico"
+              className="mt-7 inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 font-semibold text-white no-underline hover:bg-white/10"
+            >
+              Pedir una reunión
+            </Link>
+          </div>
+          <dl className="grid overflow-hidden rounded-2xl border border-white/10 sm:grid-cols-2">
+            {[
+              ["Perfiles verificados", "por sector y barrio"],
+              ["Llamadas y mensajes", "que recibieron los negocios"],
+              ["Cotizaciones en Tejido", "entre negocios de la región"],
+              ["Informe mensual", "listo para su reporte"],
+            ].map(([t, d]) => (
+              <div
+                key={t}
+                className="border-white/10 p-6 [&:nth-child(n+2)]:border-t sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(even)]:border-l"
+              >
+                <dt className="font-semibold text-white">{t}</dt>
+                <dd className="mt-1 text-sm text-slate-400">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </>
   );

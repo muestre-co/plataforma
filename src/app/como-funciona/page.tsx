@@ -13,10 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/como-funciona" },
 };
 
-// Preguntas sobre el proceso (las generales están en el inicio).
-const preguntasProceso = preguntas.filter((q) =>
-  ["¿Tengo que darles mi contraseña?", "¿Quién es el dueño de mis perfiles?", "¿Cómo llega mi negocio a Muestre?"].includes(q.pregunta),
-);
+// Todas las preguntas frecuentes viven aquí; el inicio solo resume y enlaza.
+const preguntasProceso = preguntas;
 
 export default function ComoFunciona() {
   return (
@@ -149,7 +147,7 @@ export default function ComoFunciona() {
             </ul>
           </div>
           <div>
-            <h2 className="text-3xl font-extrabold">Preguntas sobre el proceso</h2>
+            <h2 className="text-3xl font-extrabold">Preguntas frecuentes</h2>
             <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
               {preguntasProceso.map((q) => (
                 <details key={q.pregunta} className="group">

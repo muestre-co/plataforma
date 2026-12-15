@@ -47,7 +47,7 @@ try {
   revisar(/rel="canonical"/.test(inicio.html), "Inicio sin canonical");
   revisar(jsonLd(inicio.html).some((d) => d["@type"] === "Organization"), "Inicio sin JSON-LD Organization");
 
-  revisar(jsonLd(inicio.html).some((d) => d["@type"] === "FAQPage"), "Inicio sin JSON-LD FAQPage");
+  revisar(jsonLd((await pedir("/como-funciona")).html).some((d) => d["@type"] === "FAQPage"), "Cómo funciona sin JSON-LD FAQPage");
   const fundadores = await pedir("/fundadores");
   revisar(/<form/.test(fundadores.html) && fundadores.html.includes('name="whatsapp"'), "El formulario de diagnóstico no viene en el HTML de /fundadores");
 
