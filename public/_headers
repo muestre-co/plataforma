@@ -1,0 +1,3 @@
+# Encabezados de los archivos estáticos en Cloudflare: el texto va en UTF-8 para que las tildes lleguen bien.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
