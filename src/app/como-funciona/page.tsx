@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
-import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
+import { VisualEscudo, VisualRadar, VisualSincronia } from "@/components/visuales/Visuales";
 import { ICONO_WHATSAPP, Icono, nuncaHacemos, pasos, plataformas, preguntas, servicios } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
@@ -59,7 +59,7 @@ export default function ComoFunciona() {
             ))}
           </ul>
         </div>
-        <Ilustracion nombre="cafe" className="mx-auto w-full max-w-[460px]" />
+        <VisualRadar className="mx-auto w-full max-w-[480px]" />
       </section>
 
       {/* Los 4 pasos */}
@@ -112,7 +112,7 @@ export default function ComoFunciona() {
           <h2 id="hacemos" className="text-3xl font-extrabold leading-tight sm:text-4xl">
             Lo que hacemos por usted, mes a mes
           </h2>
-          <Ilustracion nombre="vitrinaQr" className="mt-10 max-w-[360px]" />
+          <VisualSincronia className="mt-10 max-w-[380px]" />
         </div>
         <ul className="grid gap-x-10 sm:grid-cols-2">
           {servicios.map((s) => (
@@ -133,7 +133,7 @@ export default function ComoFunciona() {
       <section className="border-t border-slate-200 bg-white">
         <div className="contenedor grid gap-12 py-20 lg:grid-cols-[1fr_1.4fr] lg:py-24">
           <div>
-            <Ilustracion nombre="pensando" className="max-w-[180px]" />
+            <VisualEscudo className="max-w-[150px]" />
             <h2 className="mt-6 text-2xl font-extrabold">Lo que nunca hacemos</h2>
             <ul className="mt-5 space-y-3">
               {nuncaHacemos.map((n) => (

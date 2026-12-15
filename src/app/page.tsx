@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
-import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
+import { VisualBusqueda } from "@/components/visuales/Visuales";
 import { ICONO_WHATSAPP, Icono, plataformas } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
@@ -89,7 +89,7 @@ export default function Inicio() {
           </p>
         </div>
 
-        <Ilustracion nombre="tienda" className="mx-auto w-full max-w-[340px] sm:max-w-[600px]" />
+        <VisualBusqueda className="mx-auto w-full max-w-[380px] sm:max-w-[560px]" />
       </section>
 
       {/* 2. Dónde lo ponemos */}

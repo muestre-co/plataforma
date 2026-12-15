@@ -4,7 +4,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import Link from "next/link";
 import { MenuCelular } from "@/components/MenuCelular";
-import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimaciones";
+import { ActivarAnimaciones } from "@/components/visuales/ActivarAnimaciones";
 import { ES_SITIO_PRINCIPAL, SITIO } from "@/lib/sitio";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";

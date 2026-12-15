@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PERMANENCIA, PLANES, SITIO_WEB, pesos } from "@/lib/planes";
 import { JsonLd } from "@/components/JsonLd";
-import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
+import { VisualTablero } from "@/components/visuales/Visuales";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -149,8 +149,8 @@ export default function Planes() {
       <section id="camaras" className="scroll-mt-20 bg-tinta text-white">
         <div className="contenedor grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-24">
           <div>
-            <div className="max-w-[260px] rounded-2xl bg-white/[0.04] p-2 ring-1 ring-white/10">
-              <Ilustracion nombre="tablero" />
+            <div className="max-w-[360px]">
+              <VisualTablero />
             </div>
             <h2 className="mt-8 text-3xl font-extrabold text-white">Para cámaras de comercio y programas de apoyo</h2>
             <p className="mt-3 text-lg text-slate-300">

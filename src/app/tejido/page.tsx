@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SECTORES, enFrase, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
-import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
+import { VisualRed } from "@/components/visuales/Visuales";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -111,7 +111,7 @@ export default function Tejido() {
               Quiero entrar a Tejido
             </Link>
           </div>
-          <Ilustracion nombre="hotel" className="mx-auto hidden w-full max-w-[420px] sm:block" />
+          <VisualRed className="mx-auto hidden w-full max-w-[460px] sm:block" />
         </div>
       </section>
 

@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 import { SECTORES, rutaSector } from "@/lib/sectores";
 import { FormularioDiagnostico } from "@/components/FormularioDiagnostico";
-import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
+import { VisualCupos } from "@/components/visuales/Visuales";
 import { Icono, opcionesSector } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
@@ -86,7 +86,7 @@ export default function Fundadores() {
             <dt className="font-bold text-azul">Grupos</dt>
             <dd className="text-gris">12 de enero, 2 de febrero y 23 de febrero de 2027.</dd>
           </dl>
-          <Ilustracion nombre="equipo" className="mt-10 hidden max-w-[420px] lg:block" />
+          <VisualCupos className="mt-10 hidden max-w-[440px] lg:block" />
         </div>
         <div id="diagnostico" className="scroll-mt-24 lg:sticky lg:top-24">
           <h2 className="text-2xl font-bold text-tinta">Empiece por el diagnóstico gratis</h2>
