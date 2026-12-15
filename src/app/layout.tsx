@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   description: SITIO.descripcion,
   openGraph: { siteName: SITIO.nombre, locale: "es_CO", type: "website" },
   alternates: { canonical: "/" },
+  // Verificación de Bing Webmaster Tools (cuenta lizdeangel2@gmail.com). No quitar.
+  verification: { other: { "msvalidate.01": "567C4392A242A4543666B6FB2137D772" } },
   // Fuera del dominio definitivo, ninguna página se indexa.
   ...(ES_SITIO_PRINCIPAL ? {} : { robots: { index: false, follow: false } }),
 };
