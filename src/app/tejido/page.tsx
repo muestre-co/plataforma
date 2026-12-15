@@ -5,9 +5,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Tejido, la red de negocios de Muestre",
+  title: "Tejido: red de negocios verificados de Pereira",
   description:
-    "Tejido conecta negocios verificados de Pereira para pedirse cotizaciones, ofrecerse beneficios y comprar juntos. Muestre conecta; cada negocio le paga directamente al otro.",
+    "Pida cotizaciones a negocios verificados de Pereira y Dosquebradas, por turnos y sin comisión. Muestre conecta; cada negocio le paga directo al otro.",
   alternates: { canonical: "/tejido" },
 };
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listarNegocios, rutaNegocio } from "@/lib/negocios";
+import { listarNegocios, rutaNegocio, urlFoto } from "@/lib/negocios";
 import { BarraFiltros } from "@/components/directorio/BarraFiltros";
 import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
 import { filtrar, horarioEntreSemana, leerFiltros, nombreMunicipio, type TarjetaNegocio } from "@/lib/directorio";
@@ -8,7 +8,7 @@ import { filtrar, horarioEntreSemana, leerFiltros, nombreMunicipio, type Tarjeta
 export const metadata: Metadata = {
   title: "Negocios de Pereira y Dosquebradas",
   description:
-    "Directorio de negocios independientes de Pereira y Dosquebradas administrados por sus dueños en Muestre: construcción, ferreterías, hoteles, limpieza, contadores, abogados y comercio.",
+    "Directorio de negocios verificados de Pereira y Dosquebradas: construcción, ferreterías, hoteles, limpieza, contadores y comercio, con horario y contacto.",
   alternates: { canonical: "/negocios" },
 };
 
@@ -32,6 +32,7 @@ export default async function Directorio({ searchParams }: { searchParams: Promi
       verificado: n.verificado,
       prueba: n.prueba,
       enTejido: n.enTejido,
+      foto: n.galeria?.[0] ? { src: urlFoto(n.galeria[0], 600), alt: n.galeria[0].texto || `Foto de ${n.nombre}` } : undefined,
       ruta: rutaNegocio(n),
     }));
   const negocios = filtrar(todos, { ...filtros, estado: "" });

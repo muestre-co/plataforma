@@ -75,8 +75,8 @@ export default function Inicio() {
             Que a su negocio lo encuentren, le crean y le compren.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-gris">
-            Ponemos su negocio a la vista en Google, Bing, Apple Maps y los asistentes de IA, con datos correctos y verificados. Usted
-            atiende; nosotros hacemos el trabajo y el día 3 de cada mes le mostramos qué pasó.
+            Ponemos su negocio a la vista en Google, Apple Maps y los asistentes de IA. Usted atiende; nosotros hacemos el trabajo y cada
+            mes le mostramos el resultado.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/fundadores#diagnostico" className="boton px-6 text-base">
@@ -92,7 +92,7 @@ export default function Inicio() {
           </p>
         </div>
 
-        <Ilustracion nombre="tienda" className="mx-auto w-full max-w-[600px]" />
+        <Ilustracion nombre="tienda" className="mx-auto w-full max-w-[340px] sm:max-w-[600px]" />
       </section>
 
       {/* 2. Dónde lo ponemos */}
@@ -118,7 +118,7 @@ export default function Inicio() {
             <li key={c.ruta}>
               <Link
                 href={c.ruta}
-                className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 text-tinta no-underline transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-lg hover:shadow-slate-900/5"
+                className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 text-tinta sm:p-6 no-underline transition hover:-translate-y-0.5 hover:border-azul/40 hover:shadow-lg hover:shadow-slate-900/5"
               >
                 <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-azul">
                   <Icono d={c.icono} />
@@ -150,14 +150,6 @@ export default function Inicio() {
           </Link>
         </div>
       </section>
-
-      {/* Botón fijo en celular */}
-      <div className="sticky bottom-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <Link href="/fundadores#diagnostico" className="boton w-full">
-          <Icono d={ICONO_WHATSAPP} />
-          Pedir mi diagnóstico gratis
-        </Link>
-      </div>
     </>
   );
 }

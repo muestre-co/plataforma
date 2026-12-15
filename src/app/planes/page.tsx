@@ -6,9 +6,9 @@ import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
 import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Planes y precios",
+  title: "Planes y precios para negocios de Pereira",
   description:
-    "Planes de Muestre para negocios de Pereira: Gratis, Visible, Crece y Líder, con IVA incluido. Cancele o pause cuando quiera.",
+    "Planes de Muestre con IVA incluido: Gratis, Visible desde $44.900, Crece y Líder. Pause o cancele cuando quiera, sin multa.",
   alternates: { canonical: "/planes" },
 };
 

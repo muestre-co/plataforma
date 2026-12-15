@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!n) return {};
   const foto = n.galeria?.[0];
   return {
-    title: `${n.nombre}: ${n.categoria.nombre} en ${n.ciudad.nombre}`,
-    description: n.resumen,
+    title: `${n.nombre} en ${n.ciudad.nombre}`,
+    description: recortar(`${n.categoria.nombre} en ${n.ciudad.nombre}. ${n.resumen}`, 155),
     alternates: { canonical: rutaNegocio(n) },
     // Perfiles de ejemplo, de prueba o incompletos quedan fuera del índice (regla 4).
     robots: ES_SITIO_PRINCIPAL && perfilCompleto(n) ? { index: true, follow: true } : { index: false, follow: true },
@@ -36,6 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       images: foto ? [urlFoto(foto)] : undefined,
     },
   };
+}
+
+// Corta en el último espacio para que Google no muestre una palabra a medias.
+function recortar(texto: string, maximo: number) {
+  if (texto.length <= maximo) return texto;
+  return `${texto.slice(0, texto.lastIndexOf(" ", maximo - 1))}…`;
 }
 
 const SEMANA = [

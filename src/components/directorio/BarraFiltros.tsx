@@ -24,32 +24,59 @@ export function BarraFiltros({ base, filtros, total, extra = {}, estados }: Prop
         ))}
         {filtros.sector && <input type="hidden" name="sector" value={filtros.sector} />}
         <div className="relative min-w-[220px] flex-1">
-          <label htmlFor="q" className="sr-only">Buscar por nombre o servicio</label>
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gris" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <label htmlFor="q" className="sr-only">
+            Buscar por nombre o servicio
+          </label>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gris"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          >
             <circle cx="9" cy="9" r="6" />
             <path d="M13.5 13.5L17 17" />
           </svg>
-          <input id="q" name="q" type="search" defaultValue={filtros.q} placeholder="Buscar por nombre o servicio" className={`${campo} w-full pl-10`} />
+          <input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={filtros.q}
+            placeholder="Buscar por nombre o servicio"
+            className={`${campo} w-full pl-10`}
+          />
         </div>
-        <label htmlFor="municipio" className="sr-only">Municipio</label>
+        <label htmlFor="municipio" className="sr-only">
+          Municipio
+        </label>
         <select id="municipio" name="municipio" defaultValue={filtros.municipio} className={campo}>
           <option value="">Todos los municipios</option>
           {MUNICIPIOS.map((m) => (
-            <option key={m.valor} value={m.valor}>{m.texto}</option>
+            <option key={m.valor} value={m.valor}>
+              {m.texto}
+            </option>
           ))}
         </select>
         {estados && (
           <>
-            <label htmlFor="estado" className="sr-only">Estado</label>
+            <label htmlFor="estado" className="sr-only">
+              Estado
+            </label>
             <select id="estado" name="estado" defaultValue={filtros.estado} className={campo}>
               <option value="">Todos los estados</option>
               {estados.map((e) => (
-                <option key={e.valor} value={e.valor}>{e.texto}</option>
+                <option key={e.valor} value={e.valor}>
+                  {e.texto}
+                </option>
               ))}
             </select>
           </>
         )}
-        <button type="submit" className="boton h-11 py-0 text-sm">Buscar</button>
+        <button type="submit" className="boton h-11 py-0 text-sm">
+          Buscar
+        </button>
       </form>
 
       <nav aria-label="Sectores" className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
@@ -75,7 +102,9 @@ export function BarraFiltros({ base, filtros, total, extra = {}, estados }: Prop
           {total} {total === 1 ? "negocio" : "negocios"}
         </p>
         {hayFiltros && (
-          <Link href={conFiltros(base, extra)} className="font-semibold">Quitar filtros</Link>
+          <Link href={conFiltros(base, extra)} className="font-semibold">
+            Quitar filtros
+          </Link>
         )}
       </div>
     </div>

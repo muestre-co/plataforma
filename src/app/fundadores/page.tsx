@@ -8,9 +8,9 @@ import { Ilustracion } from "@/components/ilustraciones/Ilustracion";
 import { Icono, opcionesSector } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
-  title: "Fundadores 2027",
+  title: "Fundadores 2027: 60 negocios de Pereira",
   description:
-    "Programa Fundadores 2027 de Muestre: 60 negocios de Pereira y Dosquebradas, en tres grupos de 20, con tres meses del plan Crece becados. Pida su diagnóstico gratis.",
+    "60 negocios de Pereira y Dosquebradas en tres grupos de 20, con tres meses del plan Crece becados. Empiece con un diagnóstico gratis.",
   alternates: { canonical: "/fundadores" },
 };
 
@@ -86,7 +86,7 @@ export default function Fundadores() {
             <dt className="font-bold text-azul">Grupos</dt>
             <dd className="text-gris">12 de enero, 2 de febrero y 23 de febrero de 2027.</dd>
           </dl>
-          <Ilustracion nombre="equipo" className="mt-10 max-w-[420px]" />
+          <Ilustracion nombre="equipo" className="mt-10 hidden max-w-[420px] lg:block" />
         </div>
         <div id="diagnostico" className="scroll-mt-24 lg:sticky lg:top-24">
           <h2 className="text-2xl font-bold text-tinta">Empiece por el diagnóstico gratis</h2>

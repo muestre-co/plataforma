@@ -7,9 +7,9 @@ import { ActivarAnimaciones } from "@/components/ilustraciones/ActivarAnimacione
 import { ICONO_WHATSAPP, Icono, nuncaHacemos, pasos, plataformas, preguntas, servicios } from "@/components/inicio/datos";
 
 export const metadata: Metadata = {
-  title: "Cómo funciona",
+  title: "Cómo funciona: su negocio en Google, Apple Maps y la IA",
   description:
-    "Cómo Muestre pone su negocio a la vista en Google, Bing, Apple Maps y los asistentes de IA: diagnóstico gratis, autorización, trabajo mensual e informe el día 3.",
+    "Diagnóstico gratis, su autorización, trabajo mensual e informe el día 3: así pone Muestre su negocio a la vista en Google, Bing, Apple Maps y la IA.",
   alternates: { canonical: "/como-funciona" },
 };
 

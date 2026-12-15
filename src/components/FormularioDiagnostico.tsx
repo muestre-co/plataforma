@@ -35,12 +35,26 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
   }
 
   return (
-    <form key={estado.intento ?? 0} action={enviar} noValidate className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2">
+    <form
+      key={estado.intento ?? 0}
+      action={enviar}
+      noValidate
+      className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2"
+    >
       <div className="sm:col-span-2">
         <label htmlFor="negocio" className="font-semibold">
           Nombre de su negocio
         </label>
-        <input id="negocio" name="negocio" defaultValue={v.negocio} required autoComplete="organization" className={campo} aria-invalid={Boolean(e.negocio)} aria-describedby={e.negocio ? "error-negocio" : undefined} />
+        <input
+          id="negocio"
+          name="negocio"
+          defaultValue={v.negocio}
+          required
+          autoComplete="organization"
+          className={campo}
+          aria-invalid={Boolean(e.negocio)}
+          aria-describedby={e.negocio ? "error-negocio" : undefined}
+        />
         <Error id="error-negocio" texto={e.negocio} />
       </div>
 
@@ -48,7 +62,15 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
         <label htmlFor="sector" className="font-semibold">
           Sector
         </label>
-        <select id="sector" name="sector" required defaultValue={v.sector ?? sectorInicial ?? ""} className={campo} aria-invalid={Boolean(e.sector)} aria-describedby={e.sector ? "error-sector" : undefined}>
+        <select
+          id="sector"
+          name="sector"
+          required
+          defaultValue={v.sector ?? sectorInicial ?? ""}
+          className={campo}
+          aria-invalid={Boolean(e.sector)}
+          aria-describedby={e.sector ? "error-sector" : undefined}
+        >
           <option value="" disabled>
             Elija uno
           </option>
@@ -66,14 +88,30 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
         <label htmlFor="municipio" className="font-semibold">
           Municipio <span className="font-normal text-gris">(opcional)</span>
         </label>
-        <input id="municipio" name="municipio" defaultValue={v.municipio} autoComplete="address-level2" placeholder="Pereira" className={campo} />
+        <input
+          id="municipio"
+          name="municipio"
+          defaultValue={v.municipio}
+          autoComplete="address-level2"
+          placeholder="Pereira"
+          className={campo}
+        />
       </div>
 
       <div>
         <label htmlFor="contacto" className="font-semibold">
           Su nombre
         </label>
-        <input id="contacto" name="contacto" defaultValue={v.contacto} required autoComplete="name" className={campo} aria-invalid={Boolean(e.contacto)} aria-describedby={e.contacto ? "error-contacto" : undefined} />
+        <input
+          id="contacto"
+          name="contacto"
+          defaultValue={v.contacto}
+          required
+          autoComplete="name"
+          className={campo}
+          aria-invalid={Boolean(e.contacto)}
+          aria-describedby={e.contacto ? "error-contacto" : undefined}
+        />
         <Error id="error-contacto" texto={e.contacto} />
       </div>
 
@@ -81,7 +119,19 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
         <label htmlFor="whatsapp" className="font-semibold">
           Celular con WhatsApp
         </label>
-        <input id="whatsapp" name="whatsapp" defaultValue={v.whatsapp} type="tel" inputMode="tel" required autoComplete="tel-national" placeholder="310 123 4567" className={campo} aria-invalid={Boolean(e.whatsapp)} aria-describedby={e.whatsapp ? "error-whatsapp" : undefined} />
+        <input
+          id="whatsapp"
+          name="whatsapp"
+          defaultValue={v.whatsapp}
+          type="tel"
+          inputMode="tel"
+          required
+          autoComplete="tel-national"
+          placeholder="310 123 4567"
+          className={campo}
+          aria-invalid={Boolean(e.whatsapp)}
+          aria-describedby={e.whatsapp ? "error-whatsapp" : undefined}
+        />
         <Error id="error-whatsapp" texto={e.whatsapp} />
       </div>
 
@@ -93,7 +143,15 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
 
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="autorizo" value="si" required className="mt-1 size-5 shrink-0 accent-[#1e3a8a]" aria-invalid={Boolean(e.autorizo)} aria-describedby={e.autorizo ? "error-autorizo" : undefined} />
+          <input
+            type="checkbox"
+            name="autorizo"
+            value="si"
+            required
+            className="mt-1 size-5 shrink-0 accent-[#1e3a8a]"
+            aria-invalid={Boolean(e.autorizo)}
+            aria-describedby={e.autorizo ? "error-autorizo" : undefined}
+          />
           <span className="text-sm text-gris">{TEXTO_AUTORIZACION}</span>
         </label>
         <Error id="error-autorizo" texto={e.autorizo} />
@@ -107,7 +165,10 @@ export function FormularioDiagnostico({ sectores, sectorInicial }: { sectores: O
       </div>
 
       {estado.mensaje && (
-        <p aria-live="polite" className={`sm:col-span-2 rounded-xl p-3 text-sm ${estado.estado === "no_disponible" ? "bg-amber-50 text-tinta" : "bg-red-50 text-red-800"}`}>
+        <p
+          aria-live="polite"
+          className={`sm:col-span-2 rounded-xl p-3 text-sm ${estado.estado === "no_disponible" ? "bg-amber-50 text-tinta" : "bg-red-50 text-red-800"}`}
+        >
           {estado.mensaje}
         </p>
       )}

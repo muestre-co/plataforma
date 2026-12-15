@@ -5,9 +5,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { schemaMigasRuta } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Sectores",
+  title: "Sectores de negocios en Pereira y Dosquebradas",
   description:
-    "Los seis sectores de Muestre en Pereira y Dosquebradas: construcción y oficios, ferreterías, hoteles y restaurantes, limpieza y mantenimiento, contadores y abogados, y comercio.",
+    "Construcción, ferreterías, hoteles, limpieza, contadores y comercio: qué hace Muestre por cada sector de Pereira y Dosquebradas.",
   alternates: { canonical: "/sectores" },
 };
 

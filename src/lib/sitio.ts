@@ -7,7 +7,7 @@ export const SITIO = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://muestre.com").replace(/\/$/, ""),
   ciudadBase: "Pereira",
   descripcion:
-    "Muestre pone a los negocios independientes de Pereira a la vista en Google, Apple, la IA y Tejido, lo hace por ellos y les muestra el resultado cada mes, sin pedirles su contraseña.",
+    "Muestre pone su negocio de Pereira a la vista en Google, Apple Maps y la IA, hace el trabajo por usted y le muestra el resultado cada mes.",
   idioma: "es-CO",
 } as const;
 
