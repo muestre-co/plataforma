@@ -766,7 +766,7 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
       <footer className="contenedor py-6 text-sm text-gris">
         <p>
           Información actualizada el <time dateTime={n.actualizado}>{fecha}</time>.{" "}
-          {n.verificado ? "Verificado: Muestre confirmó el NIT y habló con el negocio por teléfono. " : ""}
+          {n.verificado ? "Verificado: Muestre confirmó el NIT del negocio. " : ""}
           {n.demo ? (
             <>
               ¿Quiere un perfil así? <Link href="/reclamar">Registre su negocio gratis</Link>.

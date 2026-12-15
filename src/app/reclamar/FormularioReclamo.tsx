@@ -2,7 +2,11 @@
 
 import { useActionState } from "react";
 import { pedirReclamo } from "./acciones";
-import { type EstadoReclamo, RELACIONES, TEXTO_AUTORIZACION_RECLAMO } from "@/lib/reclamo";
+import {
+  type EstadoReclamo,
+  RELACIONES,
+  TEXTO_AUTORIZACION_RECLAMO,
+} from "@/lib/reclamo";
 
 type Opcion = { slug: string; nombre: string };
 const campo =
@@ -16,13 +20,27 @@ function Error({ id, texto }: { id: string; texto?: string }) {
   ) : null;
 }
 
-export function FormularioReclamo({ sectores, negocio }: { sectores: Opcion[]; negocio?: { id: string; nombre: string; sector: string } }) {
-  const [estado, enviar, enviando] = useActionState<EstadoReclamo, FormData>(pedirReclamo, { estado: "inicial", mensaje: "" });
+export function FormularioReclamo({
+  sectores,
+  negocio,
+}: {
+  sectores: Opcion[];
+  negocio?: { id: string; nombre: string; sector: string };
+}) {
+  const [estado, enviar, enviando] = useActionState<EstadoReclamo, FormData>(
+    pedirReclamo,
+    { estado: "inicial", mensaje: "" },
+  );
   const e = estado.errores ?? {};
   const v = estado.valores ?? {};
 
   return (
-    <form key={estado.intento ?? 0} action={enviar} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form
+      key={estado.intento ?? 0}
+      action={enviar}
+      noValidate
+      className="grid gap-5 sm:grid-cols-2"
+    >
       <input type="hidden" name="negocio_id" value={negocio?.id ?? ""} />
       <div className="sm:col-span-2">
         <label htmlFor="nombre" className="font-semibold">
@@ -90,13 +108,28 @@ export function FormularioReclamo({ sectores, negocio }: { sectores: Opcion[]; n
         <label htmlFor="municipio" className="font-semibold">
           Municipio
         </label>
-        <input id="municipio" name="municipio" defaultValue={v.municipio ?? "Pereira"} autoComplete="address-level2" className={campo} />
+        <input
+          id="municipio"
+          name="municipio"
+          defaultValue={v.municipio ?? "Pereira"}
+          autoComplete="address-level2"
+          className={campo}
+        />
       </div>
       <div>
         <label htmlFor="direccion" className="font-semibold">
-          Dirección <span className="font-normal text-gris">(si atiende en un local)</span>
+          Dirección{" "}
+          <span className="font-normal text-gris">
+            (si atiende en un local)
+          </span>
         </label>
-        <input id="direccion" name="direccion" defaultValue={v.direccion} autoComplete="street-address" className={campo} />
+        <input
+          id="direccion"
+          name="direccion"
+          defaultValue={v.direccion}
+          autoComplete="street-address"
+          className={campo}
+        />
       </div>
       <div>
         <label htmlFor="telefono" className="font-semibold">
@@ -118,7 +151,7 @@ export function FormularioReclamo({ sectores, negocio }: { sectores: Opcion[]; n
           <Error id="e-telefono" texto={e.telefono} />
         ) : (
           <p id="ayuda-telefono" className="mt-1 text-sm text-gris">
-            Lo llamamos a este número para confirmar que el negocio es suyo.
+            Es el número que verán sus clientes para llamarlo o escribirle.
           </p>
         )}
       </div>
@@ -150,7 +183,9 @@ export function FormularioReclamo({ sectores, negocio }: { sectores: Opcion[]; n
             aria-invalid={Boolean(e.autorizo)}
             aria-describedby={e.autorizo ? "e-autorizo" : undefined}
           />
-          <span className="text-sm text-tinta">{TEXTO_AUTORIZACION_RECLAMO}</span>
+          <span className="text-sm text-tinta">
+            {TEXTO_AUTORIZACION_RECLAMO}
+          </span>
         </label>
         <Error id="e-autorizo" texto={e.autorizo} />
       </div>
@@ -160,7 +195,10 @@ export function FormularioReclamo({ sectores, negocio }: { sectores: Opcion[]; n
         </button>
       </div>
       {estado.mensaje && (
-        <p role="alert" className="sm:col-span-2 rounded-xl bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="sm:col-span-2 rounded-xl bg-red-50 p-3 text-sm text-red-800"
+        >
           {estado.mensaje}
         </p>
       )}

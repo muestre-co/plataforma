@@ -29,10 +29,13 @@ function local(e164: string | null) {
 }
 
 export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
-  const [estado, enviar, enviando] = useActionState<EstadoEdicion, FormData>(guardarPerfil.bind(null, perfil.id), {
-    estado: "inicial",
-    mensaje: "",
-  });
+  const [estado, enviar, enviando] = useActionState<EstadoEdicion, FormData>(
+    guardarPerfil.bind(null, perfil.id),
+    {
+      estado: "inicial",
+      mensaje: "",
+    },
+  );
   return (
     <form action={enviar} className="grid gap-5">
       <div>
@@ -49,12 +52,14 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           aria-describedby="ayuda-resumen"
         />
         <p id="ayuda-resumen" className="mt-1 text-sm text-gris">
-          Es la primera línea de su perfil. Ejemplo: “Electricistas en Pereira para hogares y locales, con visita el mismo día”.
+          Es la primera línea de su perfil. Ejemplo: “Electricistas en Pereira
+          para hogares y locales, con visita el mismo día”.
         </p>
       </div>
       <div>
         <label htmlFor="servicios" className="font-semibold">
-          Servicios <span className="font-normal text-gris">(uno por línea)</span>
+          Servicios{" "}
+          <span className="font-normal text-gris">(uno por línea)</span>
         </label>
         <textarea
           id="servicios"
@@ -65,18 +70,29 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           aria-describedby="ayuda-servicios"
         />
         <p id="ayuda-servicios" className="mt-1 text-sm text-gris">
-          Puede agregar un detalle después de dos puntos. Ejemplo: “Lavado de cortinas: con recogida y entrega”.
+          Puede agregar un detalle después de dos puntos. Ejemplo: “Lavado de
+          cortinas: con recogida y entrega”.
         </p>
       </div>
       <div>
         <label htmlFor="zona" className="font-semibold">
-          Dónde atiende <span className="font-normal text-gris">(separado por comas)</span>
+          Dónde atiende{" "}
+          <span className="font-normal text-gris">(separado por comas)</span>
         </label>
-        <input id="zona" name="zona" defaultValue={perfil.zona_servicio.join(", ")} placeholder="Pereira, Dosquebradas" className={campo} />
+        <input
+          id="zona"
+          name="zona"
+          defaultValue={perfil.zona_servicio.join(", ")}
+          placeholder="Pereira, Dosquebradas"
+          className={campo}
+        />
       </div>
       <div>
         <label htmlFor="enlaces" className="font-semibold">
-          Redes sociales y página web <span className="font-normal text-gris">(una por línea, máximo 8)</span>
+          Redes sociales y página web{" "}
+          <span className="font-normal text-gris">
+            (una por línea, máximo 8)
+          </span>
         </label>
         <textarea
           id="enlaces"
@@ -89,10 +105,12 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
       </div>
       <fieldset className="grid gap-4 rounded-xl border border-slate-200 p-4">
         <legend className="px-1 font-semibold">
-          Conozca al dueño <span className="font-normal text-gris">(opcional)</span>
+          Conozca al dueño{" "}
+          <span className="font-normal text-gris">(opcional)</span>
         </legend>
         <p className="-mt-1 text-sm text-gris">
-          Si lo llena, su perfil muestra quién atiende. Los clientes confían más cuando saben con quién hablan.
+          Si lo llena, su perfil muestra quién atiende. Los clientes confían más
+          cuando saben con quién hablan.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -124,7 +142,8 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
         </div>
         <div>
           <label htmlFor="dueno_texto" className="text-sm font-semibold">
-            Presentación <span className="font-normal text-gris">(máximo 400 letras)</span>
+            Presentación{" "}
+            <span className="font-normal text-gris">(máximo 400 letras)</span>
           </label>
           <textarea
             id="dueno_texto"
@@ -142,13 +161,27 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           <label htmlFor="telefono" className="font-semibold">
             Teléfono para llamar
           </label>
-          <input id="telefono" name="telefono" type="tel" inputMode="tel" defaultValue={local(perfil.telefono)} className={campo} />
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            inputMode="tel"
+            defaultValue={local(perfil.telefono)}
+            className={campo}
+          />
         </div>
         <div>
           <label htmlFor="whatsapp" className="font-semibold">
             WhatsApp
           </label>
-          <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" defaultValue={local(perfil.whatsapp)} className={campo} />
+          <input
+            id="whatsapp"
+            name="whatsapp"
+            type="tel"
+            inputMode="tel"
+            defaultValue={local(perfil.whatsapp)}
+            className={campo}
+          />
         </div>
       </div>
       <fieldset className="grid gap-5 sm:grid-cols-3">
@@ -170,23 +203,38 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           <label htmlFor="barrio" className="text-sm">
             Barrio
           </label>
-          <input id="barrio" name="barrio" defaultValue={perfil.direccion?.barrio ?? ""} className={campo} />
+          <input
+            id="barrio"
+            name="barrio"
+            defaultValue={perfil.direccion?.barrio ?? ""}
+            className={campo}
+          />
         </div>
         <div>
           <label htmlFor="municipio" className="text-sm">
             Municipio
           </label>
-          <input id="municipio" name="municipio" defaultValue={perfil.direccion?.municipio ?? "Pereira"} className={campo} />
+          <input
+            id="municipio"
+            name="municipio"
+            defaultValue={perfil.direccion?.municipio ?? "Pereira"}
+            className={campo}
+          />
         </div>
       </fieldset>
       <fieldset>
         <legend className="font-semibold">Horario</legend>
-        <p className="mt-1 text-sm text-gris">Marque los días que abre y escriba la hora de abrir y de cerrar.</p>
+        <p className="mt-1 text-sm text-gris">
+          Marque los días que abre y escriba la hora de abrir y de cerrar.
+        </p>
         <div className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
           {FRANJAS.map((f) => {
             const h = franjaDe(perfil.horarios, f.dias);
             return (
-              <div key={f.clave} className="flex flex-wrap items-center gap-3 p-3">
+              <div
+                key={f.clave}
+                className="flex flex-wrap items-center gap-3 p-3"
+              >
                 <label className="flex w-40 items-center gap-2 font-medium">
                   <input
                     type="checkbox"
@@ -226,11 +274,18 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
         </div>
       </fieldset>
       <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-        <input type="checkbox" name="en_tejido" value="si" defaultChecked={perfil.en_tejido} className="mt-1 size-5 accent-[#1e3a8a]" />
+        <input
+          type="checkbox"
+          name="en_tejido"
+          value="si"
+          defaultChecked={perfil.en_tejido}
+          className="mt-1 size-5 accent-[#1e3a8a]"
+        />
         <span>
           <span className="font-semibold">Aparecer en Tejido</span>
           <span className="block text-sm text-gris">
-            Le llegan pedidos de cotización de otros negocios verificados de su sector, por turnos. Puede salir cuando quiera.
+            Le llegan pedidos de cotización de otros negocios verificados de su
+            sector, por turnos. Puede salir cuando quiera.
           </span>
         </span>
       </label>

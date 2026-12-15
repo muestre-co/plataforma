@@ -5,11 +5,17 @@ import { notFound, redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { buscarSector } from "@/lib/sectores";
-import { celularLegible, ESTADOS_SOLICITUD, personaDelEquipo } from "@/lib/equipo";
-import { RevisarReclamo } from "./RevisarReclamo";
+import {
+  celularLegible,
+  ESTADOS_SOLICITUD,
+  personaDelEquipo,
+} from "@/lib/equipo";
 import { cambiarEstadoSolicitud } from "./acciones";
 
-export const metadata: Metadata = { title: "Equipo", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Equipo",
+  robots: { index: false, follow: false },
+};
 
 type Reclamo = {
   id: number;
@@ -39,7 +45,11 @@ type Solicitud = {
 };
 
 const fecha = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(iso));
+  new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Bogota",
+  }).format(new Date(iso));
 const sector = (slug: string) => buscarSector(slug)?.nombre ?? slug;
 
 export default async function Equipo() {
@@ -54,18 +64,22 @@ export default async function Equipo() {
 
   const campos =
     "id, negocio_id, nombre_negocio, sector, nit, municipio, direccion, telefono, relacion, correo, estado, nota_revision, creado, revisado";
-  const [{ data: pendientes }, { data: revisados }, { data: solicitudes }] = await Promise.all([
-    supabase.from("reclamos").select(campos).eq("estado", "pendiente").order("creado", { ascending: true }),
-    supabase.from("reclamos").select(campos).neq("estado", "pendiente").order("revisado", { ascending: false }).limit(15),
+  const [{ data: recientes }, { data: solicitudes }] = await Promise.all([
+    supabase
+      .from("reclamos")
+      .select(campos)
+      .order("creado", { ascending: false })
+      .limit(20),
     supabase
       .from("solicitudes_diagnostico")
-      .select("id, negocio, sector, contacto, whatsapp, municipio, estado, creado")
+      .select(
+        "id, negocio, sector, contacto, whatsapp, municipio, estado, creado",
+      )
       .in("estado", ["nueva", "contactada"])
       .order("creado", { ascending: true })
       .limit(50),
   ]);
-  const lista = (pendientes ?? []) as Reclamo[];
-  const hechos = (revisados ?? []) as Reclamo[];
+  const lista = (recientes ?? []) as Reclamo[];
   const diagnosticos = (solicitudes ?? []) as Solicitud[];
 
   return (
@@ -73,7 +87,10 @@ export default async function Equipo() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">Panel del equipo</h1>
-          <p className="mt-1 text-sm text-gris">Hola, {persona.nombre}. Lo que espera revisión, del más antiguo al más reciente.</p>
+          <p className="mt-1 text-sm text-gris">
+            Hola, {persona.nombre}. Registros recientes y solicitudes de
+            diagnóstico.
+          </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/equipo/negocios" className="enlace-secundario">
@@ -86,32 +103,48 @@ export default async function Equipo() {
       </div>
 
       <h2 className="mt-10 text-2xl font-bold">
-        Reclamos por revisar <span className="text-gris">({lista.length})</span>
+        Últimos registros <span className="text-gris">({lista.length})</span>
       </h2>
       <p className="mt-2 text-sm text-gris">
-        Regla 1: antes de aprobar, llame al celular del negocio y confirme que quien lo pide es el dueño o lo administra.
+        Se aprueban solos: quien entra con su correo y firma la autorización
+        queda como dueño. Aquí solo se ven.
       </p>
       {lista.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-white p-4 text-gris">No hay reclamos pendientes.</p>
+        <p className="mt-4 rounded-xl bg-white p-4 text-gris">
+          Todavía no hay registros.
+        </p>
       ) : (
         <ul className="mt-4 space-y-4">
           {lista.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <li
+              key={r.id}
+              className="rounded-2xl border border-slate-200 bg-white p-5"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-lg font-bold text-azul">{r.nombre_negocio}</p>
+                  <p className="text-lg font-bold text-azul">
+                    {r.nombre_negocio}
+                  </p>
                   <p className="text-sm text-gris">
                     {sector(r.sector)} · {r.municipio}
                     {r.direccion ? ` · ${r.direccion}` : ""}
                   </p>
                 </div>
-                <span className="sello bg-amber-100 text-tinta">{r.negocio_id ? "Reclama un perfil existente" : "Negocio nuevo"}</span>
+                <span className="sello bg-amber-100 text-tinta">
+                  {r.negocio_id
+                    ? "Reclamó un perfil existente"
+                    : "Negocio nuevo"}
+                </span>
               </div>
               <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="inline font-semibold">Celular del negocio: </dt>
+                  <dt className="inline font-semibold">
+                    Celular del negocio:{" "}
+                  </dt>
                   <dd className="inline">
-                    <a href={`tel:${r.telefono}`}>{celularLegible(r.telefono)}</a>
+                    <a href={`tel:${r.telefono}`}>
+                      {celularLegible(r.telefono)}
+                    </a>
                   </dd>
                 </div>
                 <div>
@@ -130,30 +163,41 @@ export default async function Equipo() {
                   <dd className="inline">{fecha(r.creado)}</dd>
                 </div>
               </dl>
-              <RevisarReclamo id={r.id} />
             </li>
           ))}
         </ul>
       )}
 
       <h2 className="mt-12 text-2xl font-bold">
-        Solicitudes de diagnóstico <span className="text-gris">({diagnosticos.length})</span>
+        Solicitudes de diagnóstico{" "}
+        <span className="text-gris">({diagnosticos.length})</span>
       </h2>
       {diagnosticos.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-white p-4 text-gris">No hay solicitudes nuevas ni por terminar.</p>
+        <p className="mt-4 rounded-xl bg-white p-4 text-gris">
+          No hay solicitudes nuevas ni por terminar.
+        </p>
       ) : (
         <ul className="mt-4 space-y-3">
           {diagnosticos.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
+            <li
+              key={s.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4"
+            >
               <div>
                 <p className="font-semibold">{s.negocio}</p>
                 <p className="text-sm text-gris">
-                  {s.contacto} · <a href={`https://wa.me/${s.whatsapp.replace("+", "")}`}>{celularLegible(s.whatsapp)}</a> ·{" "}
-                  {sector(s.sector)}
+                  {s.contacto} ·{" "}
+                  <a href={`https://wa.me/${s.whatsapp.replace("+", "")}`}>
+                    {celularLegible(s.whatsapp)}
+                  </a>{" "}
+                  · {sector(s.sector)}
                   {s.municipio ? ` · ${s.municipio}` : ""} · {fecha(s.creado)}
                 </p>
               </div>
-              <form action={cambiarEstadoSolicitud.bind(null, s.id)} className="flex items-center gap-2">
+              <form
+                action={cambiarEstadoSolicitud.bind(null, s.id)}
+                className="flex items-center gap-2"
+              >
                 <label htmlFor={`estado-${s.id}`} className="sr-only">
                   Estado
                 </label>
@@ -176,24 +220,6 @@ export default async function Equipo() {
             </li>
           ))}
         </ul>
-      )}
-
-      {hechos.length > 0 && (
-        <>
-          <h2 className="mt-12 text-2xl font-bold">Revisados hace poco</h2>
-          <ul className="mt-4 space-y-2 text-sm">
-            {hechos.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3">
-                <span className="font-semibold">{r.nombre_negocio}</span>
-                <span className="text-gris">
-                  {r.estado === "aprobado" ? "Aprobado" : r.estado === "rechazado" ? "Rechazado" : "Retirado"}
-                  {r.revisado ? ` · ${fecha(r.revisado)}` : ""}
-                  {r.nota_revision ? ` · ${r.nota_revision}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
       )}
     </section>
   );

@@ -165,22 +165,23 @@ select pg_temp.debe(not puede_usar_ia('00000000-0000-0000-0000-00000000000a'), '
 select pg_temp.debe(puede_usar_ia('00000000-0000-0000-0000-00000000000b'), 'el tope de un negocio no frena a los demás');
 reset role;
 
--- Reclamos: pedir, ver los propios, aprobar solo el servidor.
+-- Reclamos: registro automático (sin llamada). Quien firma la autorización queda dueño.
 set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-4444-444444444444',false);
 select pg_temp.debe(
   pedir_reclamo(null, 'Aseo Brillante', 'limpieza-y-mantenimiento', '900123456', 'Pereira', 'Calle 1', '+573101112233', 'dueno', 'texto', true) > 0,
-  'una persona con sesión pide administrar un negocio nuevo');
-select pedir_reclamo('00000000-0000-0000-0000-00000000000a', 'Ferretería A', 'ferreterias-y-materiales', null, 'Pereira', null, '+573104445566', 'administrador', 'texto', true);
+  'una persona con sesión registra un negocio nuevo');
+select pg_temp.debe((select estado from reclamos where nombre_negocio = 'Aseo Brillante') = 'aprobado', 'el registro queda aprobado solo, sin llamada');
+select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id where n.slug = 'aseo-brillante') = 1, 'la persona queda dueña de inmediato');
 do $$ begin
   perform pedir_reclamo('00000000-0000-0000-0000-00000000000a', 'Ferretería A', 'ferreterias-y-materiales', null, 'Pereira', null, '+573104445566', 'administrador', 'texto', true);
-  raise exception 'FALLÓ: se pidió dos veces el mismo negocio';
-exception when unique_violation then raise notice 'ok: no se repite una solicitud pendiente del mismo negocio';
+  raise exception 'FALLÓ: se reclamó un negocio que ya tiene dueño';
+exception when object_in_use then raise notice 'ok: un negocio con dueño no se puede reclamar';
 end $$;
 do $$ begin
   perform pedir_reclamo(null, 'Sin permiso', 'comercio-y-distribucion', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', false);
   raise exception 'FALLÓ: se pidió sin autorización';
-exception when check_violation then raise notice 'ok: sin autorización no hay solicitud';
+exception when check_violation then raise notice 'ok: sin autorización no hay registro';
 end $$;
 do $$ begin
   insert into reclamos (usuario_id, nombre_negocio, sector, telefono, relacion, texto_autorizacion, autorizo)
@@ -188,18 +189,24 @@ do $$ begin
   raise exception 'FALLÓ: se insertó un reclamo sin la función';
 exception when insufficient_privilege then raise notice 'ok: los reclamos solo se crean con la función';
 end $$;
-select pg_temp.debe((select count(*) from reclamos) = 2, 'la persona ve sus dos solicitudes');
 do $$ begin
   perform aprobar_reclamo((select min(id) from reclamos));
-  raise exception 'FALLÓ: una persona aprobó su propio reclamo';
-exception when insufficient_privilege then raise notice 'ok: nadie aprueba su propio reclamo';
+  raise exception 'FALLÓ: una persona llamó la aprobación interna';
+exception when insufficient_privilege then raise notice 'ok: la aprobación interna no se llama desde afuera';
 end $$;
-select pg_temp.debe((select count(*) from negocios where slug = 'pinturas-b') = 0, 'quien pide un reclamo todavía no ve perfiles privados');
+select pg_temp.debe((select count(*) from negocios where slug = 'pinturas-b') = 0, 'quien registra no ve perfiles privados ajenos');
+-- Freno: máximo 5 registros cada 24 horas.
+select pedir_reclamo(null, 'Extra ' || i, 'otro', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true) from generate_series(1, 4) i;
+do $$ begin
+  perform pedir_reclamo(null, 'Extra 5', 'otro', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true);
+  raise exception 'FALLÓ: se pasó del tope de registros por día';
+exception when program_limit_exceeded then raise notice 'ok: máximo 5 registros por día';
+end $$;
 reset role;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
-select pg_temp.debe((select count(*) from reclamos) = 0, 'una persona no ve las solicitudes de otra');
+select pg_temp.debe((select count(*) from reclamos) = 0, 'una persona no ve los registros de otra');
 do $$ begin
   perform pedir_reclamo('00000000-0000-0000-0000-00000000000b', 'Pinturas B', 'construccion-y-oficios', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true);
   raise exception 'FALLÓ: pidió un negocio que ya administra';
@@ -211,19 +218,14 @@ set role anon;
 select set_config('request.jwt.claim.sub','',false);
 do $$ begin
   perform pedir_reclamo(null, 'Anónimo', 'otro', null, 'Pereira', null, '+573101112233', 'dueno', 'texto', true);
-  raise exception 'FALLÓ: un visitante sin sesión pidió un reclamo';
-exception when insufficient_privilege then raise notice 'ok: sin sesión no se puede pedir un reclamo';
+  raise exception 'FALLÓ: un visitante sin sesión registró un negocio';
+exception when insufficient_privilege then raise notice 'ok: sin sesión no se puede registrar';
 end $$;
 reset role;
 
--- El servidor aprueba: crea el negocio nuevo y vuelve dueña a la persona.
-set role service_role;
-select pg_temp.debe(aprobar_reclamo((select id from reclamos where nombre_negocio = 'Aseo Brillante')) is not null, 'Muestre aprueba el reclamo');
-reset role;
-select pg_temp.debe((select autorizado from negocios where slug = 'aseo-brillante'), 'el negocio aprobado queda creado y autorizado');
+select pg_temp.debe((select autorizado from negocios where slug = 'aseo-brillante'), 'el negocio registrado queda creado y autorizado');
 set role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-4444-444444444444',false);
-select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id where n.slug = 'aseo-brillante') = 1, 'tras la aprobación la persona es dueña de su negocio');
 update negocios set resumen = 'Aseo para oficinas y hoteles' where slug = 'aseo-brillante';
 update negocios set
   horarios = '[{"dias":["Monday","Tuesday","Wednesday","Thursday","Friday"],"abre":"07:00","cierra":"17:00"}]'::jsonb,
@@ -232,7 +234,7 @@ where slug = 'aseo-brillante';
 reset role;
 select pg_temp.debe((select horarios->0->>'abre' = '07:00' and direccion->>'barrio' = 'Centro' from negocios where slug = 'aseo-brillante'), 'la dueña guarda horario y dirección');
 set role anon;
-select pg_temp.debe((select count(*) from negocios where slug = 'aseo-brillante') = 1, 'el perfil aprobado ya es público');
+select pg_temp.debe((select count(*) from negocios where slug = 'aseo-brillante') = 1, 'el perfil registrado ya es público');
 reset role;
 select pg_temp.debe((select resumen from negocios where slug = 'aseo-brillante') = 'Aseo para oficinas y hoteles', 'la nueva dueña edita su perfil');
 
@@ -240,77 +242,44 @@ select pg_temp.debe((select resumen from negocios where slug = 'aseo-brillante')
 -- Panel interno (/equipo).
 insert into equipo (usuario_id, nombre) values ('99999999-9999-9999-9999-999999999999', 'Liz');
 
--- Una persona común pide un reclamo nuevo (queda con su correo).
 set role authenticated;
 select set_config('request.jwt.claim.sub','55555555-5555-5555-5555-555555555555',false);
 select set_config('request.jwt.claims','{"email":"Dueno@Ejemplo.com"}',false);
-select pg_temp.debe(pedir_reclamo(null, 'Hotel Centro', 'hoteles-y-restaurantes', null, 'Dosquebradas', null, '+573107778899', 'dueno', 'texto', true) > 0, 'se pide un reclamo para el equipo');
-select pg_temp.debe((select correo from reclamos where nombre_negocio = 'Hotel Centro') = 'dueno@ejemplo.com', 'el reclamo guarda el correo de quien lo pide');
+select pg_temp.debe(pedir_reclamo(null, 'Hotel Centro', 'hoteles-y-restaurantes', null, 'Dosquebradas', null, '+573107778899', 'dueno', 'texto', true) > 0, 'se registra el Hotel Centro');
+select pg_temp.debe((select correo from reclamos where nombre_negocio = 'Hotel Centro') = 'dueno@ejemplo.com', 'el registro guarda el correo de quien lo pide');
 select pg_temp.debe(not es_equipo(), 'una persona común no es del equipo');
-select pg_temp.no_ve('select 1 from reclamos where nombre_negocio = ''Aseo Brillante''', 'una persona común no ve reclamos ajenos');
+select pg_temp.no_ve('select 1 from reclamos where nombre_negocio = ''Aseo Brillante''', 'una persona común no ve registros ajenos');
 select pg_temp.no_ve('select 1 from solicitudes_diagnostico', 'una persona común no ve solicitudes de diagnóstico');
 select pg_temp.no_ve('select 1 from equipo', 'una persona común no ve quién es del equipo');
-do $$ begin
-  perform equipo_aprobar_reclamo((select id from reclamos where nombre_negocio = 'Hotel Centro'), true);
-  raise exception 'FALLÓ: una persona común aprobó un reclamo';
-exception when insufficient_privilege then raise notice 'ok: una persona común no puede aprobar';
-end $$;
 do $$ begin
   insert into equipo (usuario_id, nombre) values ('55555555-5555-5555-5555-555555555555', 'Intruso');
   raise exception 'FALLÓ: alguien se agregó solo al equipo';
 exception when insufficient_privilege then raise notice 'ok: nadie se agrega solo al equipo';
 end $$;
 reset role;
+select pg_temp.debe((select ciudad_slug from negocios where nombre = 'Hotel Centro') = 'dosquebradas', 'el negocio registrado queda en su municipio');
+select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id
+  where n.nombre = 'Hotel Centro' and m.usuario_id = '55555555-5555-5555-5555-555555555555' and m.rol = 'dueno') = 1, 'quien registró queda como dueño');
+select pg_temp.debe(to_regprocedure('equipo_aprobar_reclamo(bigint,boolean)') is null, 'ya no existe la aprobación con llamada');
 
 -- Una solicitud de diagnóstico para que el equipo la vea.
 insert into solicitudes_diagnostico (negocio, sector, contacto, whatsapp, autorizo, texto_autorizacion)
 values ('Panadería Sol', 'comercio-y-distribucion', 'Ana', '+573101234567', true, 'texto');
 
--- El equipo revisa.
 set role authenticated;
 select set_config('request.jwt.claim.sub','99999999-9999-9999-9999-999999999999',false);
 select set_config('request.jwt.claims','{"email":"liz@muestre.com.co"}',false);
 select pg_temp.debe(es_equipo(), 'Liz es del equipo');
-select pg_temp.debe((select count(*) from reclamos) >= 3, 'el equipo ve todos los reclamos');
+select pg_temp.debe((select count(*) from reclamos) >= 3, 'el equipo ve todos los registros');
 select pg_temp.debe((select count(*) from solicitudes_diagnostico where negocio = 'Panadería Sol') = 1, 'el equipo ve las solicitudes de diagnóstico');
 select equipo_estado_solicitud((select id from solicitudes_diagnostico where negocio = 'Panadería Sol'), 'contactada');
 do $$ begin
   update solicitudes_diagnostico set whatsapp = '+573100000000' where negocio = 'Panadería Sol';
 exception when insufficient_privilege then null;
 end $$;
-do $$ begin
-  perform equipo_aprobar_reclamo((select id from reclamos where nombre_negocio = 'Hotel Centro'), false);
-  raise exception 'FALLÓ: se aprobó sin confirmar la llamada';
-exception when check_violation then raise notice 'ok: sin llamada confirmada no se aprueba';
-end $$;
-select pg_temp.debe(equipo_aprobar_reclamo((select id from reclamos where nombre_negocio = 'Hotel Centro'), true) is not null, 'el equipo aprueba tras la llamada');
-do $$ begin
-  perform equipo_rechazar_reclamo((select id from reclamos where nombre_negocio = 'Hotel Centro'), 'ya aprobado');
-  raise exception 'FALLÓ: se rechazó un reclamo ya aprobado';
-exception when object_not_in_prerequisite_state then raise notice 'ok: un reclamo aprobado no se puede rechazar';
-end $$;
 reset role;
 select pg_temp.debe((select estado = 'contactada' from solicitudes_diagnostico where negocio = 'Panadería Sol'), 'el estado de la solicitud cambió');
 select pg_temp.debe((select whatsapp from solicitudes_diagnostico where negocio = 'Panadería Sol') = '+573101234567', 'el equipo no puede cambiar los datos de la solicitud');
-select pg_temp.debe((select revisado_por from reclamos where nombre_negocio = 'Hotel Centro') = '99999999-9999-9999-9999-999999999999', 'queda quién aprobó');
-select pg_temp.debe((select ciudad_slug from negocios where nombre = 'Hotel Centro') = 'dosquebradas', 'el negocio aprobado queda en su municipio');
-select pg_temp.debe((select count(*) from miembros m join negocios n on n.id = m.negocio_id
-  where n.nombre = 'Hotel Centro' and m.usuario_id = '55555555-5555-5555-5555-555555555555' and m.rol = 'dueno') = 1, 'quien pidió queda como dueño');
-
--- Rechazo con motivo.
-set role authenticated;
-select set_config('request.jwt.claim.sub','55555555-5555-5555-5555-555555555555',false);
-select pedir_reclamo(null, 'Taller Falso', 'construccion-y-oficios', null, 'Pereira', null, '+573107778800', 'dueno', 'texto', true);
-select set_config('request.jwt.claim.sub','99999999-9999-9999-9999-999999999999',false);
-do $$ begin
-  perform equipo_rechazar_reclamo((select id from reclamos where nombre_negocio = 'Taller Falso'), '');
-  raise exception 'FALLÓ: se rechazó sin motivo';
-exception when check_violation then raise notice 'ok: rechazar exige motivo';
-end $$;
-select equipo_rechazar_reclamo((select id from reclamos where nombre_negocio = 'Taller Falso'), 'El número no es del negocio');
-select set_config('request.jwt.claim.sub','55555555-5555-5555-5555-555555555555',false);
-select pg_temp.debe((select nota_revision from reclamos where nombre_negocio = 'Taller Falso') = 'El número no es del negocio', 'quien pidió ve el motivo del rechazo');
-reset role;
 
 -- El equipo ve todos los negocios y sus miembros; una persona común no.
 update negocios set retirado = true where nombre = 'Hotel Centro';

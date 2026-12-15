@@ -8,7 +8,7 @@ export const pasos = [
   },
   {
     titulo: "Usted autoriza, por escrito",
-    texto: "Confirmamos que el negocio es suyo llamando a su número y revisando el NIT. Sin su autorización no tocamos ningún perfil.",
+    texto: "Entra con su correo, registra su negocio y firma la autorización en línea, en un minuto. Sin su autorización no tocamos ningún perfil.",
   },
   {
     titulo: "Lo dejamos a la vista",

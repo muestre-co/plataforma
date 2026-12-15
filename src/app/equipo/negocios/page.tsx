@@ -7,12 +7,22 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { buscarSector } from "@/lib/sectores";
 import { BarraFiltros } from "@/components/directorio/BarraFiltros";
 import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
-import { conFiltros, filtrar, horarioEntreSemana, leerFiltros, nombreMunicipio, type TarjetaNegocio } from "@/lib/directorio";
+import {
+  conFiltros,
+  filtrar,
+  horarioEntreSemana,
+  leerFiltros,
+  nombreMunicipio,
+  type TarjetaNegocio,
+} from "@/lib/directorio";
 import { celularLegible, personaDelEquipo } from "@/lib/equipo";
 import { faltantesPerfil } from "@/lib/negocios";
 import type { Horario } from "@/lib/negocios-tipos";
 
-export const metadata: Metadata = { title: "Negocios registrados", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Negocios registrados",
+  robots: { index: false, follow: false },
+};
 
 type Fila = {
   id: string;
@@ -37,7 +47,11 @@ type Fila = {
   miembros: { rol: string }[];
 };
 
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" }).format(new Date(iso));
+const fecha = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "medium",
+    timeZone: "America/Bogota",
+  }).format(new Date(iso));
 
 const ESTADOS = [
   { valor: "completo", texto: "Publicado y completo" },
@@ -47,8 +61,18 @@ const ESTADOS = [
 ];
 
 function estado(n: Fila): { texto: string; clase: string; clave: string } {
-  if (n.retirado) return { texto: "Retirado", clase: "bg-slate-100 text-gris", clave: "retirado" };
-  if (!n.autorizado) return { texto: "Sin autorizar", clase: "bg-red-50 text-red-800", clave: "sin-autorizar" };
+  if (n.retirado)
+    return {
+      texto: "Retirado",
+      clase: "bg-slate-100 text-gris",
+      clave: "retirado",
+    };
+  if (!n.autorizado)
+    return {
+      texto: "Sin autorizar",
+      clase: "bg-red-50 text-red-800",
+      clave: "sin-autorizar",
+    };
   const falta = faltantesPerfil({
     resumen: n.resumen ?? "",
     servicios: n.servicios ?? [],
@@ -57,8 +81,16 @@ function estado(n: Fila): { texto: string; clase: string; clave: string } {
     direccion: { calle: n.direccion?.calle ?? "" },
   });
   return falta.length === 0
-    ? { texto: "Publicado y completo", clase: "bg-green-50 text-verde", clave: "completo" }
-    : { texto: `Le falta: ${falta.join(", ")}`, clase: "bg-amber-50 text-tinta", clave: "incompleto" };
+    ? {
+        texto: "Publicado y completo",
+        clase: "bg-green-50 text-verde",
+        clave: "completo",
+      }
+    : {
+        texto: `Le falta: ${falta.join(", ")}`,
+        clase: "bg-amber-50 text-tinta",
+        clave: "incompleto",
+      };
 }
 
 export default async function NegociosRegistrados({
@@ -94,7 +126,9 @@ export default async function NegociosRegistrados({
     sector: n.categoria_slug,
     sectorNombre: buscarSector(n.categoria_slug)?.nombre ?? n.categoria_slug,
     municipio: n.ciudad_slug,
-    lugar: [n.direccion?.barrio, nombreMunicipio(n.ciudad_slug)].filter(Boolean).join(", "),
+    lugar: [n.direccion?.barrio, nombreMunicipio(n.ciudad_slug)]
+      .filter(Boolean)
+      .join(", "),
     resumen: n.resumen ?? "",
     servicios: n.servicios ?? [],
     horarioSemana: horarioEntreSemana(n.horarios ?? []),
@@ -102,7 +136,10 @@ export default async function NegociosRegistrados({
     verificado: n.verificado,
     prueba: n.prueba,
     enTejido: n.en_tejido,
-    ruta: n.autorizado && !n.retirado ? `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}` : null,
+    ruta:
+      n.autorizado && !n.retirado
+        ? `/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`
+        : null,
     estado: estado(n),
     creado: n.creado,
   }));
@@ -119,12 +156,17 @@ export default async function NegociosRegistrados({
       </nav>
       <h1 className="mt-3 text-3xl font-extrabold">Negocios registrados</h1>
       <p className="mt-2 text-gris">
-        {filas.length} {filas.length === 1 ? "registrado" : "registrados"} · {publicados} {publicados === 1 ? "publicado" : "publicados"} ·{" "}
+        {filas.length} {filas.length === 1 ? "registrado" : "registrados"} ·{" "}
+        {publicados} {publicados === 1 ? "publicado" : "publicados"} ·{" "}
         {completos} {completos === 1 ? "completo" : "completos"}
       </p>
 
       <div className="mt-4 flex justify-end">
-        <div className="flex rounded-xl border border-slate-300 bg-white p-1 text-sm" role="group" aria-label="Cómo ver la lista">
+        <div
+          className="flex rounded-xl border border-slate-300 bg-white p-1 text-sm"
+          role="group"
+          aria-label="Cómo ver la lista"
+        >
           <Link
             href={conFiltros("/equipo/negocios", {
               q: filtros.q,
@@ -153,17 +195,27 @@ export default async function NegociosRegistrados({
         </div>
       </div>
       <div className="mt-2">
-        <BarraFiltros base="/equipo/negocios" filtros={filtros} total={negocios.length} extra={extra} estados={ESTADOS} />
+        <BarraFiltros
+          base="/equipo/negocios"
+          filtros={filtros}
+          total={negocios.length}
+          extra={extra}
+          estados={ESTADOS}
+        />
       </div>
 
       {negocios.length === 0 ? (
-        <p className="mt-6 rounded-xl bg-white p-4 text-gris">No hay negocios con esos filtros.</p>
+        <p className="mt-6 rounded-xl bg-white p-4 text-gris">
+          No hay negocios con esos filtros.
+        </p>
       ) : !enTabla ? (
         <MosaicoNegocios negocios={lista} />
       ) : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <caption className="sr-only">Negocios registrados en Muestre</caption>
+            <caption className="sr-only">
+              Negocios registrados en Muestre
+            </caption>
             <thead className="border-b border-slate-200 bg-fondo text-gris">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -191,23 +243,53 @@ export default async function NegociosRegistrados({
                   <tr key={n.id} className="align-top">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-tinta">
-                        {publico ? <Link href={`/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`}>{n.nombre}</Link> : n.nombre}
-                        {n.verificado && <span className="sello ml-2 bg-green-50 text-verde">Verificado</span>}
+                        {publico ? (
+                          <Link
+                            href={`/${n.ciudad_slug}/${n.categoria_slug}/${n.slug}`}
+                          >
+                            {n.nombre}
+                          </Link>
+                        ) : (
+                          n.nombre
+                        )}
+                        {n.verificado && (
+                          <span className="sello ml-2 bg-green-50 text-verde">
+                            Verificado
+                          </span>
+                        )}
                       </p>
                       <p className="text-gris">
-                        {buscarSector(n.categoria_slug)?.nombre ?? n.categoria_slug} ·{" "}
-                        {n.ciudad_slug === "dosquebradas" ? "Dosquebradas" : "Pereira"}
-                        {n.miembros.length === 0 ? " · sin dueño en Muestre" : ""}
+                        {buscarSector(n.categoria_slug)?.nombre ??
+                          n.categoria_slug}{" "}
+                        ·{" "}
+                        {n.ciudad_slug === "dosquebradas"
+                          ? "Dosquebradas"
+                          : "Pereira"}
+                        {n.miembros.length === 0
+                          ? " · sin dueño en Muestre"
+                          : ""}
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-block rounded-lg px-2 py-1 text-xs font-semibold ${e.clase}`}>{e.texto}</span>
+                      <span
+                        className={`inline-block rounded-lg px-2 py-1 text-xs font-semibold ${e.clase}`}
+                      >
+                        {e.texto}
+                      </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {n.telefono ? <a href={`tel:${n.telefono}`}>{celularLegible(n.telefono)}</a> : <span className="text-gris">—</span>}
+                      {n.telefono ? (
+                        <a href={`tel:${n.telefono}`}>
+                          {celularLegible(n.telefono)}
+                        </a>
+                      ) : (
+                        <span className="text-gris">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 capitalize">{n.plan}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-gris">{fecha(n.creado)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-gris">
+                      {fecha(n.creado)}
+                    </td>
                   </tr>
                 );
               })}

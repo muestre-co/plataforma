@@ -9,11 +9,20 @@ import { leerHorario } from "@/lib/horario";
 import { avisarIndexNow } from "@/lib/indexnow";
 import { urlPublicaSiCompleto } from "@/lib/negocios";
 
-export type EstadoEdicion = { estado: "inicial" | "guardado" | "error"; mensaje: string; intento?: number };
+export type EstadoEdicion = {
+  estado: "inicial" | "guardado" | "error";
+  mensaje: string;
+  intento?: number;
+};
 
-export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: FormData): Promise<EstadoEdicion> {
+export async function guardarPerfil(
+  id: string,
+  anterior: EstadoEdicion,
+  datos: FormData,
+): Promise<EstadoEdicion> {
   const intento = (anterior.intento ?? 0) + 1;
-  if (!(await usuarioActual())) redirect(`/entrar?siguiente=/panel/negocio/${id}`);
+  if (!(await usuarioActual()))
+    redirect(`/entrar?siguiente=/panel/negocio/${id}`);
   const supabase = (await clienteSupabase())!;
 
   const resumen = limpiar(datos.get("resumen"), 300);
@@ -33,12 +42,18 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
   const telefono = telefonoTexto ? normalizarCelular(telefonoTexto) : null;
   const whatsapp = whatsappTexto ? normalizarCelular(whatsappTexto) : null;
   if ((telefonoTexto && !telefono) || (whatsappTexto && !whatsapp)) {
-    return { estado: "error", mensaje: "Los celulares deben ser de Colombia, de 10 dígitos.", intento };
+    return {
+      estado: "error",
+      mensaje: "Los celulares deben ser de Colombia, de 10 dígitos.",
+      intento,
+    };
   }
   const horario = leerHorario(datos);
-  if ("error" in horario) return { estado: "error", mensaje: horario.error, intento };
+  if ("error" in horario)
+    return { estado: "error", mensaje: horario.error, intento };
   const enlaces = leerEnlaces(String(datos.get("enlaces") ?? ""));
-  if (enlaces.error) return { estado: "error", mensaje: enlaces.error, intento };
+  if (enlaces.error)
+    return { estado: "error", mensaje: enlaces.error, intento };
   const calle = limpiar(datos.get("calle"), 120);
   const barrio = limpiar(datos.get("barrio"), 80);
   const municipio = limpiar(datos.get("municipio"), 60);
@@ -67,13 +82,21 @@ export async function guardarPerfil(id: string, anterior: EstadoEdicion, datos: 
     .eq("id", id)
     .select("id");
   if (error || !data?.length) {
-    return { estado: "error", mensaje: "No pudimos guardar. Revise que este negocio sea suyo.", intento };
+    return {
+      estado: "error",
+      mensaje: "No pudimos guardar. Revise que este negocio sea suyo.",
+      intento,
+    };
   }
   revalidatePath(`/panel/negocio/${id}`);
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
   revalidatePath("/panel/tejido");
   avisarCambio(id);
-  return { estado: "guardado", mensaje: "Guardado. Los cambios se ven en su perfil de Muestre.", intento };
+  return {
+    estado: "guardado",
+    mensaje: "Guardado. Los cambios se ven en su perfil de Muestre.",
+    intento,
+  };
 }
 
 // Después de responder, avisa a Bing por IndexNow si el perfil quedó completo (regla 6).
@@ -90,13 +113,21 @@ function leerEnlaces(texto: string): { lista: string[]; error?: string } {
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
-  if (lineas.length > 8) return { lista: [], error: "Puede poner máximo 8 redes o enlaces." };
+  if (lineas.length > 8)
+    return { lista: [], error: "Puede poner máximo 8 redes o enlaces." };
   const lista: string[] = [];
   for (const l of lineas) {
-    const conProtocolo = /^https?:\/\//i.test(l) ? l.replace(/^http:/i, "https:") : `https://${l}`;
+    const conProtocolo = /^https?:\/\//i.test(l)
+      ? l.replace(/^http:/i, "https:")
+      : `https://${l}`;
     try {
       const url = new URL(conProtocolo);
-      if (!url.hostname.includes(".") || /[<>"\s]/.test(conProtocolo) || conProtocolo.length > 300) throw new Error();
+      if (
+        !url.hostname.includes(".") ||
+        /[<>"\s]/.test(conProtocolo) ||
+        conProtocolo.length > 300
+      )
+        throw new Error();
       lista.push(url.toString());
     } catch {
       return { lista: [], error: `Revise este enlace: ${l.slice(0, 60)}` };
@@ -105,9 +136,14 @@ function leerEnlaces(texto: string): { lista: string[]; error?: string } {
   return { lista: [...new Set(lista)] };
 }
 
-export async function guardarGaleria(id: string, fotos: { ruta: string; texto?: string }[]): Promise<{ ok: boolean; mensaje: string }> {
-  if (!(await usuarioActual())) return { ok: false, mensaje: "Su sesión se cerró. Entre de nuevo." };
-  if (!Array.isArray(fotos) || fotos.length > 8) return { ok: false, mensaje: "Máximo 8 fotos." };
+export async function guardarGaleria(
+  id: string,
+  fotos: { ruta: string; texto?: string }[],
+): Promise<{ ok: boolean; mensaje: string }> {
+  if (!(await usuarioActual()))
+    return { ok: false, mensaje: "Su sesión se cerró. Entre de nuevo." };
+  if (!Array.isArray(fotos) || fotos.length > 8)
+    return { ok: false, mensaje: "Máximo 8 fotos." };
   const limpias = fotos.map((f) => ({
     ruta: String(f.ruta),
     texto: String(f.texto ?? "")
@@ -117,8 +153,16 @@ export async function guardarGaleria(id: string, fotos: { ruta: string; texto?: 
   }));
   const supabase = (await clienteSupabase())!;
   // La base revisa que cada foto esté en la carpeta de este negocio.
-  const { data, error } = await supabase.from("negocios").update({ galeria: limpias }).eq("id", id).select("id");
-  if (error || !data?.length) return { ok: false, mensaje: "No pudimos guardar las fotos. Intente de nuevo." };
+  const { data, error } = await supabase
+    .from("negocios")
+    .update({ galeria: limpias })
+    .eq("id", id)
+    .select("id");
+  if (error || !data?.length)
+    return {
+      ok: false,
+      mensaje: "No pudimos guardar las fotos. Intente de nuevo.",
+    };
   revalidatePath(`/panel/negocio/${id}`);
   revalidatePath("/[ciudad]/[categoria]/[negocio]", "page");
   avisarCambio(id);

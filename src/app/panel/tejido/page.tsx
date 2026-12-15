@@ -7,9 +7,16 @@ import { supabaseConfigurado } from "@/lib/supabase/config";
 import { SECTORES, buscarSector } from "@/lib/sectores";
 import { celularLegible } from "@/lib/equipo";
 import { cerrarPedido } from "./acciones";
-import { FormularioPedir, FormularioResena, FormularioResponder } from "./Formularios";
+import {
+  FormularioPedir,
+  FormularioResena,
+  FormularioResponder,
+} from "./Formularios";
 
-export const metadata: Metadata = { title: "Tejido · Su panel", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Tejido · Su panel",
+  robots: { index: false, follow: false },
+};
 
 type NegocioPropio = {
   id: string;
@@ -53,9 +60,18 @@ type Pedido = {
   elegido_id?: string | null;
 };
 type PedidoPropio = Pedido & { tejido_destinos: Destino[] };
-type Recibido = Omit<Destino, "negocios"> & { creado: string; tejido_pedidos: (Pedido & { negocios: Perfil | null }) | null };
+type Recibido = Omit<Destino, "negocios"> & {
+  creado: string;
+  tejido_pedidos: (Pedido & { negocios: Perfil | null }) | null;
+};
 
-const CUPO: Record<string, number | null> = { gratis: 0, visible: 3, reactivacion: 3, crece: null, lider: null };
+const CUPO: Record<string, number | null> = {
+  gratis: 0,
+  visible: 3,
+  reactivacion: 3,
+  crece: null,
+  lider: null,
+};
 const NOMBRE_PLAN: Record<string, string> = {
   gratis: "Gratis",
   visible: "Visible",
@@ -64,7 +80,11 @@ const NOMBRE_PLAN: Record<string, string> = {
   reactivacion: "Reactivación",
 };
 
-const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const pesos = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
 const fecha = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
   month: "short",
@@ -107,9 +127,13 @@ export default async function TejidoPanel({
 
   const { data: miembros } = await supabase
     .from("miembros")
-    .select("negocios(id, nombre, plan, autorizado, retirado, en_tejido, categoria_slug)")
+    .select(
+      "negocios(id, nombre, plan, autorizado, retirado, en_tejido, categoria_slug)",
+    )
     .eq("usuario_id", usuario.id);
-  const propios = ((miembros ?? []) as unknown as { negocios: NegocioPropio | null }[])
+  const propios = (
+    (miembros ?? []) as unknown as { negocios: NegocioPropio | null }[]
+  )
     .map((m) => m.negocios)
     .filter(Boolean) as NegocioPropio[];
   if (propios.length === 0) {
@@ -119,7 +143,10 @@ export default async function TejidoPanel({
           ← Volver al panel
         </Link>
         <h1 className="mt-3 text-3xl font-extrabold">Tejido</h1>
-        <p className="mt-4 text-gris">Para entrar a Tejido primero registre o reclame su negocio. Lo confirmamos con una llamada.</p>
+        <p className="mt-4 text-gris">
+          Para entrar a Tejido primero registre o reclame su negocio. Es gratis
+          y queda listo en un minuto.
+        </p>
         <Link href="/reclamar" className="boton mt-6">
           Registrar mi negocio
         </Link>
@@ -129,7 +156,13 @@ export default async function TejidoPanel({
   const negocio = propios.find((n) => n.id === params.negocio) ?? propios[0];
   const ahora = momentoActual();
 
-  const [{ data: recibidosData }, { data: pedidosData }, { data: usados }, { data: red }, { data: misResenas }] = await Promise.all([
+  const [
+    { data: recibidosData },
+    { data: pedidosData },
+    { data: usados },
+    { data: red },
+    { data: misResenas },
+  ] = await Promise.all([
     supabase
       .from("tejido_destinos")
       .select(
@@ -147,30 +180,51 @@ export default async function TejidoPanel({
       .order("creado", { ascending: false })
       .limit(30),
     supabase.rpc("tejido_pedidos_mes", { p_negocio: negocio.id }),
-    supabase.from("negocios").select("id, categoria_slug").eq("en_tejido", true),
-    supabase.from("resenas").select("pedido_id, negocio_id, estrellas").eq("autor_id", negocio.id),
+    supabase
+      .from("negocios")
+      .select("id, categoria_slug")
+      .eq("en_tejido", true),
+    supabase
+      .from("resenas")
+      .select("pedido_id, negocio_id, estrellas")
+      .eq("autor_id", negocio.id),
   ]);
   const resenaDe = new Map(
-    ((misResenas ?? []) as { pedido_id: number; negocio_id: string; estrellas: number }[]).map((r) => [r.pedido_id, r]),
+    (
+      (misResenas ?? []) as {
+        pedido_id: number;
+        negocio_id: string;
+        estrellas: number;
+      }[]
+    ).map((r) => [r.pedido_id, r]),
   );
   const recibidos = (recibidosData ?? []) as unknown as Recibido[];
   const pedidos = (pedidosData ?? []) as unknown as PedidoPropio[];
   const porResponder = recibidos.filter(
-    (r) => r.estado === "pendiente" && r.tejido_pedidos?.estado === "abierto" && faltaPara(r.tejido_pedidos.vence, ahora),
+    (r) =>
+      r.estado === "pendiente" &&
+      r.tejido_pedidos?.estado === "abierto" &&
+      faltaPara(r.tejido_pedidos.vence, ahora),
   );
   const cupo = CUPO[negocio.plan] ?? null;
-  const restantes = cupo === null ? null : Math.max(0, cupo - Number(usados ?? 0));
-  const enRed = ((red ?? []) as { id: string; categoria_slug: string }[]).filter((n) => n.id !== negocio.id);
+  const restantes =
+    cupo === null ? null : Math.max(0, cupo - Number(usados ?? 0));
+  const enRed = (
+    (red ?? []) as { id: string; categoria_slug: string }[]
+  ).filter((n) => n.id !== negocio.id);
   const sectores = SECTORES.map((s) => ({
     slug: s.slug,
     nombre: s.nombre,
     cuantos: enRed.filter((n) => n.categoria_slug === s.slug).length,
   }));
 
-  const verificado = negocio.autorizado && !negocio.retirado;
-  const puedePedir = verificado && negocio.en_tejido && cupo !== 0 && restantes !== 0;
+  const activo = negocio.autorizado && !negocio.retirado;
+  const puedePedir =
+    activo && negocio.en_tejido && cupo !== 0 && restantes !== 0;
   const ver =
-    params.ver === "pedir" || params.ver === "pedidos" || params.ver === "recibidos"
+    params.ver === "pedir" ||
+    params.ver === "pedidos" ||
+    params.ver === "recibidos"
       ? params.ver
       : porResponder.length > 0
         ? "recibidos"
@@ -178,7 +232,13 @@ export default async function TejidoPanel({
   const enlace = (v: string) => `/panel/tejido?negocio=${negocio.id}&ver=${v}`;
   const pestanas = [
     { clave: "recibidos", texto: "Le piden", cuenta: porResponder.length },
-    { clave: "pedidos", texto: "Sus pedidos", cuenta: pedidos.filter((p) => p.estado === "abierto" && faltaPara(p.vence, ahora)).length },
+    {
+      clave: "pedidos",
+      texto: "Sus pedidos",
+      cuenta: pedidos.filter(
+        (p) => p.estado === "abierto" && faltaPara(p.vence, ahora),
+      ).length,
+    },
     { clave: "pedir", texto: "Pedir cotización", cuenta: 0 },
   ];
 
@@ -189,7 +249,9 @@ export default async function TejidoPanel({
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
+          <p className="sello bg-blue-50 text-azul">
+            Tejido, la red de Muestre
+          </p>
           <h1 className="mt-2 text-3xl font-extrabold">{negocio.nombre}</h1>
         </div>
         {propios.length > 1 && (
@@ -212,16 +274,25 @@ export default async function TejidoPanel({
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <dt className="text-sm text-gris">En Tejido</dt>
           <dd className="mt-1 font-bold">
-            {!verificado ? "Pendiente de verificación" : negocio.en_tejido ? "Sí, le llegan pedidos" : "No aparece"}
+            {!activo
+              ? "Retirado de Muestre"
+              : negocio.en_tejido
+                ? "Sí, le llegan pedidos"
+                : "No aparece"}
           </dd>
-          {verificado && !negocio.en_tejido && (
-            <Link href={`/panel/negocio/${negocio.id}`} className="mt-1 inline-block text-sm">
+          {activo && !negocio.en_tejido && (
+            <Link
+              href={`/panel/negocio/${negocio.id}`}
+              className="mt-1 inline-block text-sm"
+            >
               Activarlo en su perfil
             </Link>
           )}
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <dt className="text-sm text-gris">Plan {NOMBRE_PLAN[negocio.plan] ?? negocio.plan}</dt>
+          <dt className="text-sm text-gris">
+            Plan {NOMBRE_PLAN[negocio.plan] ?? negocio.plan}
+          </dt>
           <dd className="mt-1 font-bold">
             {cupo === 0
               ? "Responde cotizaciones"
@@ -238,7 +309,8 @@ export default async function TejidoPanel({
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <dt className="text-sm text-gris">Negocios en la red</dt>
           <dd className="mt-1 font-bold">
-            {enRed.length} en {sectores.filter((s) => s.cuantos > 0).length} sectores
+            {enRed.length} en {sectores.filter((s) => s.cuantos > 0).length}{" "}
+            sectores
           </dd>
           <Link href="/negocios" className="mt-1 inline-block text-sm">
             Ver el directorio
@@ -248,11 +320,15 @@ export default async function TejidoPanel({
 
       {params.enviado && (
         <p role="status" className="mt-6 rounded-xl bg-green-50 p-4 text-tinta">
-          Pedido enviado. Los negocios tienen 24 horas para responder; las respuestas le aparecen aquí.
+          Pedido enviado. Los negocios tienen 24 horas para responder; las
+          respuestas le aparecen aquí.
         </p>
       )}
 
-      <nav aria-label="Secciones de Tejido" className="mt-8 flex gap-1 overflow-x-auto border-b border-slate-200">
+      <nav
+        aria-label="Secciones de Tejido"
+        className="mt-8 flex gap-1 overflow-x-auto border-b border-slate-200"
+      >
         {pestanas.map((p) => (
           <Link
             key={p.clave}
@@ -261,7 +337,11 @@ export default async function TejidoPanel({
             className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold no-underline ${ver === p.clave ? "border-azul text-azul" : "border-transparent text-gris hover:text-tinta"}`}
           >
             {p.texto}
-            {p.cuenta > 0 && <span className="rounded-full bg-ambar px-2 py-0.5 text-xs text-tinta">{p.cuenta}</span>}
+            {p.cuenta > 0 && (
+              <span className="rounded-full bg-ambar px-2 py-0.5 text-xs text-tinta">
+                {p.cuenta}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
@@ -280,30 +360,48 @@ export default async function TejidoPanel({
                 const p = r.tejido_pedidos;
                 if (!p) return null;
                 const falta = faltaPara(p.vence, ahora);
-                const abierto = r.estado === "pendiente" && p.estado === "abierto" && falta;
+                const abierto =
+                  r.estado === "pendiente" && p.estado === "abierto" && falta;
                 const estado =
                   r.estado === "respondido"
                     ? { texto: "Respondido", clase: "bg-green-50 text-verde" }
                     : r.estado === "no_puede"
                       ? { texto: "No pudo", clase: "bg-slate-100 text-gris" }
                       : abierto
-                        ? { texto: `Responda en ${falta}`, clase: "bg-amber-100 text-tinta" }
+                        ? {
+                            texto: `Responda en ${falta}`,
+                            clase: "bg-amber-100 text-tinta",
+                          }
                         : { texto: "Venció", clase: "bg-slate-100 text-gris" };
                 return (
-                  <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <li
+                    key={r.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                  >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="text-sm text-gris">
-                          {p.negocios ? <Link href={rutaPerfil(p.negocios)}>{p.negocios.nombre}</Link> : "Un negocio de Tejido"}
-                          {p.negocios?.verificado && " · Verificado"} · {fecha.format(new Date(p.creado))}
+                          {p.negocios ? (
+                            <Link href={rutaPerfil(p.negocios)}>
+                              {p.negocios.nombre}
+                            </Link>
+                          ) : (
+                            "Un negocio de Tejido"
+                          )}
+                          {p.negocios?.verificado && " · Verificado"} ·{" "}
+                          {fecha.format(new Date(p.creado))}
                         </p>
                         <h2 className="mt-1 text-lg font-bold">{p.titulo}</h2>
                       </div>
                       <Sellito {...estado} />
                     </div>
-                    <p className="mt-2 whitespace-pre-line text-tinta">{p.detalle}</p>
+                    <p className="mt-2 whitespace-pre-line text-tinta">
+                      {p.detalle}
+                    </p>
                     <p className="mt-2 text-sm text-gris">
-                      {[p.para_cuando && `Para: ${p.para_cuando}`, p.municipio].filter(Boolean).join(" · ")}
+                      {[p.para_cuando && `Para: ${p.para_cuando}`, p.municipio]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                     {abierto ? (
                       <FormularioResponder destino={r.id} />
@@ -311,10 +409,17 @@ export default async function TejidoPanel({
                       r.respuesta && (
                         <div className="mt-4 rounded-xl bg-fondo p-4 text-sm">
                           <p className="font-semibold">Su respuesta</p>
-                          <p className="mt-1 whitespace-pre-line">{r.respuesta}</p>
+                          <p className="mt-1 whitespace-pre-line">
+                            {r.respuesta}
+                          </p>
                           {(r.valor !== null || r.plazo) && (
                             <p className="mt-1 text-gris">
-                              {[r.valor !== null && pesos.format(r.valor), r.plazo].filter(Boolean).join(" · ")}
+                              {[
+                                r.valor !== null && pesos.format(r.valor),
+                                r.plazo,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </p>
                           )}
                         </div>
@@ -344,25 +449,49 @@ export default async function TejidoPanel({
               {pedidos.map((p) => {
                 const falta = faltaPara(p.vence, ahora);
                 const abierto = p.estado === "abierto" && falta;
-                const respondidos = p.tejido_destinos.filter((d) => d.estado === "respondido");
-                const orden = { respondido: 0, pendiente: 1, no_puede: 2 } as Record<string, number>;
-                const destinos = [...p.tejido_destinos].sort((a, b) => (orden[a.estado] ?? 3) - (orden[b.estado] ?? 3));
+                const respondidos = p.tejido_destinos.filter(
+                  (d) => d.estado === "respondido",
+                );
+                const orden = {
+                  respondido: 0,
+                  pendiente: 1,
+                  no_puede: 2,
+                } as Record<string, number>;
+                const destinos = [...p.tejido_destinos].sort(
+                  (a, b) => (orden[a.estado] ?? 3) - (orden[b.estado] ?? 3),
+                );
                 return (
-                  <li key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <li
+                    key={p.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                  >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="text-sm text-gris">
-                          {buscarSector(p.sector)?.nombre ?? p.sector} · {fecha.format(new Date(p.creado))}
+                          {buscarSector(p.sector)?.nombre ?? p.sector} ·{" "}
+                          {fecha.format(new Date(p.creado))}
                         </p>
                         <h2 className="mt-1 text-lg font-bold">{p.titulo}</h2>
                       </div>
                       <Sellito
-                        texto={abierto ? `Abierto · cierra en ${falta}` : p.estado === "cerrado" ? "Cerrado" : "Terminó el plazo"}
-                        clase={abierto ? "bg-amber-100 text-tinta" : "bg-slate-100 text-gris"}
+                        texto={
+                          abierto
+                            ? `Abierto · cierra en ${falta}`
+                            : p.estado === "cerrado"
+                              ? "Cerrado"
+                              : "Terminó el plazo"
+                        }
+                        clase={
+                          abierto
+                            ? "bg-amber-100 text-tinta"
+                            : "bg-slate-100 text-gris"
+                        }
                       />
                     </div>
                     <p className="mt-2 text-sm text-gris">
-                      Le llegó a {p.tejido_destinos.length} {p.tejido_destinos.length === 1 ? "negocio" : "negocios"} · {respondidos.length}{" "}
+                      Le llegó a {p.tejido_destinos.length}{" "}
+                      {p.tejido_destinos.length === 1 ? "negocio" : "negocios"}{" "}
+                      · {respondidos.length}{" "}
                       {respondidos.length === 1 ? "respondió" : "respondieron"}
                     </p>
                     <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -375,24 +504,51 @@ export default async function TejidoPanel({
                             className={`rounded-xl border p-4 ${d.estado === "respondido" ? "border-azul/30 bg-blue-50/40" : "border-slate-200"}`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="font-semibold">{n ? <Link href={rutaPerfil(n)}>{n.nombre}</Link> : "Negocio de Tejido"}</p>
-                              {n?.prueba && <span className="sello bg-amber-100 text-tinta">De prueba</span>}
+                              <p className="font-semibold">
+                                {n ? (
+                                  <Link href={rutaPerfil(n)}>{n.nombre}</Link>
+                                ) : (
+                                  "Negocio de Tejido"
+                                )}
+                              </p>
+                              {n?.prueba && (
+                                <span className="sello bg-amber-100 text-tinta">
+                                  De prueba
+                                </span>
+                              )}
                             </div>
                             {d.estado === "respondido" ? (
                               <>
-                                {d.valor !== null && <p className="mt-2 text-xl font-extrabold text-azul">{pesos.format(d.valor)}</p>}
-                                {d.plazo && <p className="text-sm text-gris">Plazo: {d.plazo}</p>}
-                                <p className="mt-2 whitespace-pre-line text-sm">{d.respuesta}</p>
+                                {d.valor !== null && (
+                                  <p className="mt-2 text-xl font-extrabold text-azul">
+                                    {pesos.format(d.valor)}
+                                  </p>
+                                )}
+                                {d.plazo && (
+                                  <p className="text-sm text-gris">
+                                    Plazo: {d.plazo}
+                                  </p>
+                                )}
+                                <p className="mt-2 whitespace-pre-line text-sm">
+                                  {d.respuesta}
+                                </p>
                                 {(() => {
                                   const hecha = resenaDe.get(p.id);
                                   if (hecha?.negocio_id === d.negocio_id)
                                     return (
                                       <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-verde">
-                                        Hizo negocio · {"★".repeat(hecha.estrellas)}
+                                        Hizo negocio ·{" "}
+                                        {"★".repeat(hecha.estrellas)}
                                       </p>
                                     );
                                   if (hecha) return null;
-                                  return <FormularioResena pedido={p.id} elegido={d.negocio_id} nombre={n?.nombre ?? "este negocio"} />;
+                                  return (
+                                    <FormularioResena
+                                      pedido={p.id}
+                                      elegido={d.negocio_id}
+                                      nombre={n?.nombre ?? "este negocio"}
+                                    />
+                                  );
                                 })()}
                                 {n?.whatsapp ? (
                                   <a
@@ -402,19 +558,31 @@ export default async function TejidoPanel({
                                     Escribir por WhatsApp
                                   </a>
                                 ) : contacto ? (
-                                  <p className="mt-3 text-sm">Llamar: {celularLegible(contacto)}</p>
+                                  <p className="mt-3 text-sm">
+                                    Llamar: {celularLegible(contacto)}
+                                  </p>
                                 ) : (
                                   n && (
-                                    <Link href={rutaPerfil(n)} className="mt-3 inline-block text-sm">
+                                    <Link
+                                      href={rutaPerfil(n)}
+                                      className="mt-3 inline-block text-sm"
+                                    >
                                       Ver su perfil y contacto
                                     </Link>
                                   )
                                 )}
                               </>
                             ) : d.estado === "no_puede" ? (
-                              <p className="mt-2 text-sm text-gris">Esta vez no puede{d.respuesta ? `: ${d.respuesta}` : "."}</p>
+                              <p className="mt-2 text-sm text-gris">
+                                Esta vez no puede
+                                {d.respuesta ? `: ${d.respuesta}` : "."}
+                              </p>
                             ) : (
-                              <p className="mt-2 text-sm text-gris">{abierto ? "Todavía no responde." : "No respondió a tiempo."}</p>
+                              <p className="mt-2 text-sm text-gris">
+                                {abierto
+                                  ? "Todavía no responde."
+                                  : "No respondió a tiempo."}
+                              </p>
                             )}
                           </li>
                         );
@@ -423,7 +591,11 @@ export default async function TejidoPanel({
                     {p.estado === "abierto" && falta && (
                       <form action={cerrarPedido} className="mt-4">
                         <input type="hidden" name="pedido" value={p.id} />
-                        <input type="hidden" name="negocio" value={negocio.id} />
+                        <input
+                          type="hidden"
+                          name="negocio"
+                          value={negocio.id}
+                        />
                         <button type="submit" className="enlace-secundario">
                           Ya escogí, cerrar el pedido
                         </button>
@@ -435,7 +607,8 @@ export default async function TejidoPanel({
             </ul>
           )}
           <p className="mt-6 text-sm text-gris">
-            Muestre no cobra comisión ni maneja la plata: usted acuerda y paga directo con el negocio que escoja.
+            Muestre no cobra comisión ni maneja la plata: usted acuerda y paga
+            directo con el negocio que escoja.
           </p>
         </div>
       )}
@@ -443,20 +616,28 @@ export default async function TejidoPanel({
       {ver === "pedir" && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="text-xl font-bold">Pedir una cotización</h2>
-          {!verificado ? (
-            <p className="mt-3 text-gris">Podrá pedir cotizaciones cuando confirmemos su negocio con la llamada.</p>
+          {!activo ? (
+            <p className="mt-3 text-gris">
+              Podrá pedir cotizaciones cuando su negocio esté activo en Muestre.
+            </p>
           ) : !negocio.en_tejido ? (
             <p className="mt-3 text-gris">
-              Primero <Link href={`/panel/negocio/${negocio.id}`}>active Tejido en su perfil</Link>.
+              Primero{" "}
+              <Link href={`/panel/negocio/${negocio.id}`}>
+                active Tejido en su perfil
+              </Link>
+              .
             </p>
           ) : cupo === 0 ? (
             <p className="mt-3 text-gris">
-              Con el plan Gratis responde las cotizaciones que le pidan. Para pedirlas necesita el plan Visible (hasta 3 al mes) o Crece
-              (sin límite). <Link href="/planes">Ver planes</Link>
+              Con el plan Gratis responde las cotizaciones que le pidan. Para
+              pedirlas necesita el plan Visible (hasta 3 al mes) o Crece (sin
+              límite). <Link href="/planes">Ver planes</Link>
             </p>
           ) : restantes === 0 ? (
             <p className="mt-3 text-gris">
-              Ya usó sus {cupo} pedidos de este mes. El cupo se renueva el primer día del mes; con Crece no tiene límite.
+              Ya usó sus {cupo} pedidos de este mes. El cupo se renueva el
+              primer día del mes; con Crece no tiene límite.
             </p>
           ) : (
             <div className="mt-4">
