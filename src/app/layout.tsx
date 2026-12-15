@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <JsonLd datos={schemaOrganizacion()} />
         <JsonLd datos={schemaSitio()} />
-        <header className="relative z-30 border-b border-slate-200 bg-white">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
           <nav aria-label="Principal" className="contenedor flex items-center justify-between gap-4 py-3">
             <Link href="/" className="shrink-0" aria-label="Muestre, inicio">
               {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático del logo */}

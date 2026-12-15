@@ -138,7 +138,7 @@ export default async function PaginaSector({ params }: { params: Promise<Params>
         </dl>
       </section>
 
-      <section id="diagnostico" className="bg-white scroll-mt-4">
+      <section id="diagnostico" className="bg-white scroll-mt-24">
         <div className="contenedor py-14">
           <h2 className="text-2xl font-bold">Diagnóstico gratis para su negocio</h2>
           <p className="mt-2 max-w-2xl text-gris">En 15 minutos le mostramos cómo aparece hoy y qué le falta.</p>
