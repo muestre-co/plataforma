@@ -3,7 +3,13 @@ import Link from "next/link";
 import { listarNegocios, rutaNegocio, urlFoto } from "@/lib/negocios";
 import { BarraFiltros } from "@/components/directorio/BarraFiltros";
 import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
-import { filtrar, horarioEntreSemana, leerFiltros, nombreMunicipio, type TarjetaNegocio } from "@/lib/directorio";
+import {
+  filtrar,
+  horarioEntreSemana,
+  leerFiltros,
+  nombreMunicipio,
+  type TarjetaNegocio,
+} from "@/lib/directorio";
 
 export const metadata: Metadata = {
   title: "Negocios de Pereira y Dosquebradas",
@@ -15,7 +21,11 @@ export const metadata: Metadata = {
 // Se arma en cada visita: un negocio aprobado aparece aquí de inmediato.
 export const dynamic = "force-dynamic";
 
-export default async function Directorio({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Directorio({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const filtros = leerFiltros(await searchParams);
   const todos: TarjetaNegocio[] = (await listarNegocios())
     .filter((n) => !n.demo)
@@ -25,33 +35,61 @@ export default async function Directorio({ searchParams }: { searchParams: Promi
       sector: n.categoria.slug,
       sectorNombre: n.categoria.nombre,
       municipio: n.ciudad.slug,
-      lugar: [n.direccion.barrio, nombreMunicipio(n.ciudad.slug)].filter(Boolean).join(", "),
+      lugar: [n.direccion.barrio, nombreMunicipio(n.ciudad.slug)]
+        .filter(Boolean)
+        .join(", "),
       resumen: n.resumen,
       servicios: n.servicios,
       horarioSemana: horarioEntreSemana(n.horarios),
       verificado: n.verificado,
       prueba: n.prueba,
       enTejido: n.enTejido,
-      foto: n.galeria?.[0] ? { src: urlFoto(n.galeria[0], 600), alt: n.galeria[0].texto || `Foto de ${n.nombre}` } : undefined,
+      foto: n.galeria?.[0]
+        ? {
+            src: urlFoto(n.galeria[0], 600),
+            alt: n.galeria[0].texto || `Foto de ${n.nombre}`,
+          }
+        : undefined,
       ruta: rutaNegocio(n),
     }));
   const negocios = filtrar(todos, { ...filtros, estado: "" });
+  // Cuántos hay en cada sector con la búsqueda y el municipio actuales.
+  const conteos: Record<string, number> = {};
+  for (const n of filtrar(todos, { ...filtros, sector: "", estado: "" }))
+    conteos[n.sector] = (conteos[n.sector] ?? 0) + 1;
+  // Primero los perfiles reales y verificados; los de prueba al final.
+  negocios.sort(
+    (a, b) =>
+      Number(Boolean(a.prueba)) - Number(Boolean(b.prueba)) ||
+      Number(b.verificado) - Number(a.verificado) ||
+      a.nombre.localeCompare(b.nombre, "es"),
+  );
 
   return (
     <section className="contenedor py-10">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">Negocios de Pereira y Dosquebradas</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">
+        Negocios de Pereira y Dosquebradas
+      </h1>
       <p className="mt-2 max-w-2xl text-gris">
-        Negocios independientes que administran su propio perfil en Muestre. Busque por nombre o por lo que necesita.
+        Negocios independientes que administran su propio perfil en Muestre.
+        Busque por nombre o por lo que necesita.
       </p>
       <div className="mt-6">
-        <BarraFiltros base="/negocios" filtros={{ ...filtros, estado: "" }} total={negocios.length} />
+        <BarraFiltros
+          base="/negocios"
+          filtros={{ ...filtros, estado: "" }}
+          total={negocios.length}
+          conteos={conteos}
+        />
       </div>
       {negocios.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="font-semibold">No encontramos negocios con esos filtros.</p>
+          <p className="font-semibold">
+            No encontramos negocios con esos filtros.
+          </p>
           <p className="mt-1 text-sm text-gris">
-            Pruebe con otra palabra o <Link href="/negocios">vea todos</Link>. ¿Tiene un negocio?{" "}
-            <Link href="/reclamar">Regístrelo gratis</Link>.
+            Pruebe con otra palabra o <Link href="/negocios">vea todos</Link>.
+            ¿Tiene un negocio? <Link href="/reclamar">Regístrelo gratis</Link>.
           </p>
         </div>
       ) : (
