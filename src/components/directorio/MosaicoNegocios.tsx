@@ -34,7 +34,7 @@ const ICONO_HORA = (
 export function MosaicoNegocios({ negocios }: { negocios: TarjetaNegocio[] }) {
   return (
     <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {negocios.map((n) => (
+      {negocios.map((n, i) => (
         <li key={n.id}>
           <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-azul/40 hover:shadow-md">
             <div className="relative aspect-[2/1] bg-blue-50 sm:aspect-[16/9]">
@@ -47,7 +47,9 @@ export function MosaicoNegocios({ negocios }: { negocios: TarjetaNegocio[] }) {
                   alt={n.foto.alt}
                   width={600}
                   height={338}
-                  loading="lazy"
+                  // Las primeras fotos se ven al abrir: cargan de una (la primera es el LCP).
+                  loading={i < 3 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : undefined}
                   decoding="async"
                   className="size-full object-cover"
                 />
