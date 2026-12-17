@@ -4,6 +4,9 @@ import { useRef } from "react";
 
 // Carrusel liviano: desplazamiento nativo con "scroll-snap" (funciona con el dedo y sin
 // JavaScript); los botones solo mueven la fila. Sin librerías.
+// Sin scroll-smooth en la fila: con snap, el navegador hace un desplazamiento suave al
+// cargar y Chrome lo toma como interacción, así que deja de medir el LCP (PageSpeed sin nota).
+// El desplazamiento suave de los botones va en scrollBy.
 export function Carrusel({
   etiqueta,
   children,
@@ -56,7 +59,7 @@ export function Carrusel({
           </button>
         </div>
       )}
-      <ul ref={fila} className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 [scrollbar-width:thin]">
+      <ul ref={fila} className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 [scrollbar-width:thin]">
         {children.map((hijo, i) => (
           <li key={i} className={`shrink-0 snap-start ${ancho}`}>
             {hijo}

@@ -204,7 +204,16 @@ export function rutaNegocio(n: Pick<Negocio, "ciudad" | "categoria" | "slug">): 
 export function urlFoto(foto: Foto | string, ancho = 1200): string {
   const f = typeof foto === "string" ? { ruta: foto } : foto;
   if (f.url) return `${f.url}?w=${ancho}&q=75&auto=format&fit=crop`;
-  return `${SUPABASE_URL}/storage/v1/object/public/galeria/${f.ruta}`;
+  const ruta = f.miniatura && ancho <= 600 && f.ruta ? f.ruta.replace(/\.webp$/, "-600.webp") : f.ruta;
+  return `${SUPABASE_URL}/storage/v1/object/public/galeria/${ruta}`;
+}
+
+// Tamaños disponibles de una foto para srcset: el navegador baja la más pequeña que le sirve
+// (600 px en el celular, la grande en pantallas anchas). Sin copia pequeña, no hay srcset.
+export function srcsetFoto(foto: Foto): string | undefined {
+  if (foto.url) return [400, 600, 900, 1200].map((w) => `${urlFoto(foto, w)} ${w}w`).join(", ");
+  if (foto.miniatura) return `${urlFoto(foto, 600)} 600w, ${urlFoto(foto, 1600)} 1600w`;
+  return undefined;
 }
 
 type FilaResena = {

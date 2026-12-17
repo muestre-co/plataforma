@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cargarPerfil, perfilCompleto, rutaNegocio, urlFoto } from "@/lib/negocios";
+import { cargarPerfil, perfilCompleto, rutaNegocio, srcsetFoto, urlFoto } from "@/lib/negocios";
 import type { Horario, Negocio, Resena, Respuesta } from "@/lib/negocios-tipos";
 import { schemaMigas, schemaNegocio, schemaPreguntas } from "@/lib/schema";
 import { JsonLd } from "@/components/JsonLd";
@@ -434,6 +434,8 @@ export default async function PerfilNegocio({ params }: { params: Promise<Params
                   <figure key={f.ruta ?? f.url} className="overflow-hidden rounded-xl border border-slate-200 bg-fondo">
                     <img
                       src={urlFoto(f)}
+                      srcSet={srcsetFoto(f)}
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 85vw"
                       alt={f.texto || `Foto ${i + 1} de ${n.nombre}`}
                       width={800}
                       height={600}

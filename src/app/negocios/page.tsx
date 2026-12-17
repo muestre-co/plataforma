@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listarNegocios, rutaNegocio, urlFoto } from "@/lib/negocios";
+import { listarNegocios, rutaNegocio, srcsetFoto, urlFoto } from "@/lib/negocios";
 import { BarraFiltros } from "@/components/directorio/BarraFiltros";
 import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
 import {
@@ -47,6 +47,7 @@ export default async function Directorio({
       foto: n.galeria?.[0]
         ? {
             src: urlFoto(n.galeria[0], 600),
+            srcSet: srcsetFoto(n.galeria[0]),
             alt: n.galeria[0].texto || `Foto de ${n.nombre}`,
           }
         : undefined,

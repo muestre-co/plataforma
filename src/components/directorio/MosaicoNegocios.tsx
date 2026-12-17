@@ -42,6 +42,8 @@ export function MosaicoNegocios({ negocios }: { negocios: TarjetaNegocio[] }) {
                 // eslint-disable-next-line @next/next/no-img-element -- foto ya optimizada por Supabase o Unsplash
                 <img
                   src={n.foto.src}
+                  srcSet={n.foto.srcSet}
+                  sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 95vw"
                   alt={n.foto.alt}
                   width={600}
                   height={338}

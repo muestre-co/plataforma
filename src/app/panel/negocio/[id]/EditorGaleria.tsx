@@ -6,17 +6,19 @@ import { clienteNavegador } from "@/lib/supabase/navegador";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { guardarGaleria } from "./acciones";
 
-type Foto = { ruta: string; texto?: string };
+type Foto = { ruta: string; texto?: string; miniatura?: boolean };
 const MAXIMO = 8;
 const LADO = 1600; // px del lado más largo después de comprimir
+const LADO_MINI = 600; // copia pequeña para el celular y el directorio
 
 const url = (ruta: string) =>
   `${SUPABASE_URL}/storage/v1/object/public/galeria/${ruta}`;
 
 // Reduce la foto a 1600 px y la pasa a WebP (unos 200-400 KB): carga rápido en el celular.
-async function comprimir(archivo: File): Promise<Blob> {
+// Con lado = 600 se hace la copia pequeña que usan el celular y el directorio.
+async function comprimir(archivo: File, lado = LADO): Promise<Blob> {
   const imagen = await createImageBitmap(archivo);
-  const escala = Math.min(1, LADO / Math.max(imagen.width, imagen.height));
+  const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height));
   const lienzo = document.createElement("canvas");
   lienzo.width = Math.round(imagen.width * escala);
   lienzo.height = Math.round(imagen.height * escala);
@@ -77,7 +79,15 @@ export function EditorGaleria({
             cacheControl: "31536000",
           });
         if (error) throw error;
-        nuevas.push({ ruta, texto: "" });
+        // Copia de 600 px: si falla, la foto queda sin ella y se usa la grande.
+        const mini = await comprimir(archivo, LADO_MINI);
+        const { error: errorMini } = await supabase.storage
+          .from("galeria")
+          .upload(ruta.replace(/\.webp$/, "-600.webp"), mini, {
+            contentType: "image/webp",
+            cacheControl: "31536000",
+          });
+        nuevas.push({ ruta, texto: "", ...(errorMini ? {} : { miniatura: true }) });
       } catch {
         setEstado({
           tipo: "error",
@@ -95,8 +105,9 @@ export function EditorGaleria({
   }
 
   function quitar(ruta: string) {
+    const foto = fotos.find((x) => x.ruta === ruta);
     setFotos((f) => f.filter((x) => x.ruta !== ruta));
-    setBorradas((b) => [...b, ruta]);
+    setBorradas((b) => [...b, ruta, ...(foto?.miniatura ? [ruta.replace(/\.webp$/, "-600.webp")] : [])]);
   }
 
   function mover(i: number, dir: -1 | 1) {

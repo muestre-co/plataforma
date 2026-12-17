@@ -17,7 +17,7 @@ export interface TarjetaNegocio {
   prueba?: boolean;
   enTejido?: boolean;
   // Primera foto de la galería (portada de la tarjeta), con su texto alternativo.
-  foto?: { src: string; alt: string };
+  foto?: { src: string; srcSet?: string; alt: string };
   ruta: string | null; // perfil público, si lo tiene
   estado?: { texto: string; clase: string; clave: string };
   creado?: string;

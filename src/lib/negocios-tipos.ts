@@ -63,6 +63,8 @@ export interface Foto {
   url?: string;
   usuario?: string;
   texto?: string;
+  // true si al subirla se guardó también una copia de 600 px (<ruta sin .webp>-600.webp).
+  miniatura?: boolean;
 }
 
 // Reseña de un negocio de Tejido que contrató a este negocio (única fuente de estrellas).

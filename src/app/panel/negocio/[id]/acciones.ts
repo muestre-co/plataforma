@@ -138,7 +138,7 @@ function leerEnlaces(texto: string): { lista: string[]; error?: string } {
 
 export async function guardarGaleria(
   id: string,
-  fotos: { ruta: string; texto?: string }[],
+  fotos: { ruta: string; texto?: string; miniatura?: boolean }[],
 ): Promise<{ ok: boolean; mensaje: string }> {
   if (!(await usuarioActual()))
     return { ok: false, mensaje: "Su sesión se cerró. Entre de nuevo." };
@@ -150,6 +150,7 @@ export async function guardarGaleria(
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 120),
+    ...(f.miniatura === true ? { miniatura: true } : {}),
   }));
   const supabase = (await clienteSupabase())!;
   // La base revisa que cada foto esté en la carpeta de este negocio.
