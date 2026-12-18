@@ -5,6 +5,7 @@ do $$ begin if not exists (select from pg_roles where rolname = 'service_role') 
 create schema auth;
 create function auth.uid() returns uuid language sql stable as
 $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create table auth.users (id uuid primary key, email text);
 grant usage on schema auth, public to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 -- Storage de Supabase (lo mínimo para probar las políticas de la galería).

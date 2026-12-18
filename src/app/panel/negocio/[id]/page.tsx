@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { EditorGaleria } from "./EditorGaleria";
 import { FormularioPerfil } from "./FormularioPerfil";
+import { Personas } from "./Personas";
 import { faltantesPerfil } from "@/lib/negocios";
 import type { Horario } from "@/lib/negocios-tipos";
 
@@ -14,10 +15,13 @@ export const metadata: Metadata = {
 
 export default async function EditarNegocio({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ personas?: string }>;
 }) {
   const { id } = await params;
+  const { personas: avisoPersonas } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const usuario = await usuarioActual();
   if (!usuario) redirect(`/entrar?siguiente=/panel/negocio/${id}`);
@@ -27,7 +31,7 @@ export default async function EditarNegocio({
   const { data } = await supabase
     .from("miembros")
     .select(
-      "negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido, enlaces, galeria, dueno_nombre, dueno_cargo, dueno_texto)",
+      "rol, negocios(id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, zona_servicio, telefono, whatsapp, horarios, direccion, verificado, autorizado, en_tejido, enlaces, galeria, dueno_nombre, dueno_cargo, dueno_texto)",
     )
     .eq("usuario_id", usuario.id)
     .eq("negocio_id", id)
@@ -54,7 +58,11 @@ export default async function EditarNegocio({
     dueno_texto: string | null;
     galeria: { ruta?: string; url?: string; texto?: string }[] | null;
   };
-  const fila = (data as unknown as { negocios: Fila | null } | null)?.negocios;
+  const miembro = data as unknown as {
+    rol: string;
+    negocios: Fila | null;
+  } | null;
+  const fila = miembro?.negocios;
   if (!fila) notFound();
   const n = {
     ...fila,
@@ -117,6 +125,12 @@ export default async function EditarNegocio({
           )}
         />
       </div>
+      <Personas
+        negocio={n.id}
+        esDueno={miembro?.rol === "dueno"}
+        yo={usuario.id}
+        aviso={avisoPersonas}
+      />
     </section>
   );
 }

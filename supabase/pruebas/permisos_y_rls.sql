@@ -499,3 +499,109 @@ exception when check_violation then raise notice 'ok: la presentación del dueñ
 end $$;
 reset role;
 select pg_temp.debe((select dueno_nombre = 'Marta Gómez' from negocios where id = 'a0000000-0000-0000-0000-000000000001'), 'el dueño escribe su presentación');
+
+-- ---------------------------------------------------------------------------
+-- Datos privados (NIT y plan) y invitaciones al negocio.
+update negocios set nit = '900111222', plan = 'crece' where id = '00000000-0000-0000-0000-00000000000a';
+insert into auth.users (id, email) values
+  ('11111111-1111-1111-1111-111111111111', 'dueno.a@ejemplo.com'),
+  ('22222222-2222-2222-2222-222222222222', 'dueno.b@ejemplo.com'),
+  ('33333333-3333-3333-3333-333333333333', 'ana@ejemplo.com')
+on conflict do nothing;
+
+-- Con "todos los permisos" Supabase daría la tabla completa; estas pruebas valen para los
+-- proyectos de Muestre, creados sin acceso automático.
+\if :{?todos}
+\else
+set role anon;
+select set_config('request.jwt.claim.sub','',false);
+do $$ begin
+  perform nit from negocios limit 1;
+  raise exception 'FALLÓ: un visitante leyó el NIT';
+exception when insufficient_privilege then raise notice 'ok: un visitante no lee el NIT';
+end $$;
+do $$ begin
+  perform plan from negocios limit 1;
+  raise exception 'FALLÓ: un visitante leyó el plan';
+exception when insufficient_privilege then raise notice 'ok: un visitante no lee el plan';
+end $$;
+select pg_temp.debe((select count(*) from negocios where id = '00000000-0000-0000-0000-00000000000a') = 1, 'el visitante sigue viendo el perfil público');
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select set_config('request.jwt.claims','{"email":"dueno.b@ejemplo.com"}',false);
+do $$ begin
+  perform nit from negocios where id = '00000000-0000-0000-0000-00000000000a';
+  raise exception 'FALLÓ: otro negocio leyó el NIT';
+exception when insufficient_privilege then raise notice 'ok: otro negocio no lee el NIT';
+end $$;
+reset role;
+\endif
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select set_config('request.jwt.claims','{"email":"dueno.b@ejemplo.com"}',false);
+select pg_temp.debe((select count(*) from mis_negocios_privado() where id = '00000000-0000-0000-0000-00000000000a') = 0, 'mis datos privados no traen negocios ajenos');
+do $$ begin
+  perform invitar_miembro('00000000-0000-0000-0000-00000000000a', 'ana@ejemplo.com', 'empleado');
+  raise exception 'FALLÓ: invitó a un negocio ajeno';
+exception when insufficient_privilege then raise notice 'ok: nadie invita a un negocio ajeno';
+end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false);
+select set_config('request.jwt.claims','{"email":"dueno.a@ejemplo.com"}',false);
+select pg_temp.debe((select plan = 'crece' and nit = '900111222' from mis_negocios_privado() where id = '00000000-0000-0000-0000-00000000000a'), 'el dueño ve su NIT y su plan');
+do $$ begin
+  perform equipo_negocios_privado();
+  raise exception 'FALLÓ: un dueño usó la vista del equipo';
+exception when insufficient_privilege then raise notice 'ok: solo el equipo ve los datos privados de todos';
+end $$;
+select pg_temp.debe(invitar_miembro('00000000-0000-0000-0000-00000000000a', ' Ana@Ejemplo.com ', 'empleado') > 0, 'el dueño invita por correo');
+select pg_temp.debe((select count(*) from equipo_del_negocio('00000000-0000-0000-0000-00000000000a') where tipo = 'invitacion' and correo = 'ana@ejemplo.com') = 1, 'el dueño ve la invitación pendiente');
+do $$ begin
+  perform invitar_miembro('00000000-0000-0000-0000-00000000000a', 'no-es-correo', 'empleado');
+  raise exception 'FALLÓ: invitó un correo mal escrito';
+exception when check_violation then raise notice 'ok: el correo de la invitación se valida';
+end $$;
+do $$ begin
+  perform quitar_miembro('00000000-0000-0000-0000-00000000000a', '11111111-1111-1111-1111-111111111111');
+  raise exception 'FALLÓ: el negocio quedó sin dueño';
+exception when check_violation then raise notice 'ok: el negocio nunca queda sin dueño';
+end $$;
+do $$ begin
+  insert into invitaciones (negocio_id, correo, invitado_por) values ('00000000-0000-0000-0000-00000000000a', 'x@ejemplo.com', auth.uid());
+  raise exception 'FALLÓ: escribió la tabla de invitaciones directo';
+exception when insufficient_privilege then raise notice 'ok: las invitaciones solo se crean con la función';
+end $$;
+reset role;
+
+-- Otra persona con otro correo no ve ni acepta la invitación.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+select set_config('request.jwt.claims','{"email":"dueno.b@ejemplo.com"}',false);
+select pg_temp.debe((select count(*) from mis_invitaciones()) = 0, 'una invitación ajena no se ve');
+do $$ begin
+  perform aceptar_invitacion((select max(id) from invitaciones));
+  raise exception 'FALLÓ: aceptó una invitación ajena';
+exception when insufficient_privilege then raise notice 'ok: solo el correo invitado acepta';
+end $$;
+reset role;
+
+-- Ana entra con su correo y acepta.
+set role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333',false);
+select set_config('request.jwt.claims','{"email":"ana@ejemplo.com"}',false);
+select pg_temp.debe((select count(*) from mis_invitaciones() where negocio = 'Ferretería A') = 1, 'la invitada ve su invitación');
+select pg_temp.debe(aceptar_invitacion((select id from mis_invitaciones() limit 1)) = '00000000-0000-0000-0000-00000000000a', 'la invitada acepta');
+select pg_temp.debe(es_miembro('00000000-0000-0000-0000-00000000000a'), 'la invitada ya administra el negocio');
+select pg_temp.debe(not es_dueno('00000000-0000-0000-0000-00000000000a'), 'la invitada entra como empleada');
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false);
+select set_config('request.jwt.claims','{"email":"dueno.a@ejemplo.com"}',false);
+select quitar_miembro('00000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-333333333333');
+reset role;
+select pg_temp.debe((select count(*) from miembros where negocio_id = '00000000-0000-0000-0000-00000000000a' and usuario_id = '33333333-3333-3333-3333-333333333333') = 0, 'el dueño quita a una persona');

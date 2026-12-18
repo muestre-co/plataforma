@@ -87,7 +87,11 @@ export function EditorGaleria({
             contentType: "image/webp",
             cacheControl: "31536000",
           });
-        nuevas.push({ ruta, texto: "", ...(errorMini ? {} : { miniatura: true }) });
+        nuevas.push({
+          ruta,
+          texto: "",
+          ...(errorMini ? {} : { miniatura: true }),
+        });
       } catch {
         setEstado({
           tipo: "error",
@@ -107,7 +111,11 @@ export function EditorGaleria({
   function quitar(ruta: string) {
     const foto = fotos.find((x) => x.ruta === ruta);
     setFotos((f) => f.filter((x) => x.ruta !== ruta));
-    setBorradas((b) => [...b, ruta, ...(foto?.miniatura ? [ruta.replace(/\.webp$/, "-600.webp")] : [])]);
+    setBorradas((b) => [
+      ...b,
+      ruta,
+      ...(foto?.miniatura ? [ruta.replace(/\.webp$/, "-600.webp")] : []),
+    ]);
   }
 
   function mover(i: number, dir: -1 | 1) {

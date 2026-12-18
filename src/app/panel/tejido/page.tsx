@@ -128,7 +128,7 @@ export default async function TejidoPanel({
   const { data: miembros } = await supabase
     .from("miembros")
     .select(
-      "negocios(id, nombre, plan, autorizado, retirado, en_tejido, categoria_slug)",
+      "negocios(id, nombre, autorizado, retirado, en_tejido, categoria_slug)",
     )
     .eq("usuario_id", usuario.id);
   const propios = (
@@ -136,6 +136,15 @@ export default async function TejidoPanel({
   )
     .map((m) => m.negocios)
     .filter(Boolean) as NegocioPropio[];
+  // El plan ya no se lee de la tabla pública: viene de los datos privados de sus negocios.
+  const { data: privados } = await supabase.rpc("mis_negocios_privado");
+  const planes = new Map(
+    ((privados ?? []) as { id: string; plan: string }[]).map((p) => [
+      p.id,
+      p.plan,
+    ]),
+  );
+  for (const n of propios) n.plan = planes.get(n.id) ?? "gratis";
   if (propios.length === 0) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-14">

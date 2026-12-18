@@ -30,8 +30,9 @@ export default function Sectores() {
         Seis sectores de Pereira que se compran entre sí
       </h1>
       <p className="mt-5 max-w-2xl text-lg text-gris">
-        Muestre arranca con negocios que se necesitan unos a otros. Así Tejido funciona desde el primer día. Escoja el suyo para ver qué
-        hacemos en su caso.
+        Muestre arranca con negocios que se necesitan unos a otros. Así Tejido
+        funciona desde el primer día. Escoja el suyo para ver qué hacemos en su
+        caso.
       </p>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SECTORES.map((s) => (
@@ -44,7 +45,10 @@ export default function Sectores() {
               <span className="mt-2 flex-1 text-gris">{s.resumen}</span>
               <span className="mt-4 text-sm font-semibold text-azul">
                 Ver el sector{" "}
-                <span aria-hidden="true" className="inline-block transition group-hover:translate-x-0.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition group-hover:translate-x-0.5"
+                >
                   →
                 </span>
               </span>

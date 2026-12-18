@@ -1,9 +1,14 @@
+import { FotoIlustrativa } from "@/components/FotoIlustrativa";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SECTORES, enFrase, rutaSector } from "@/lib/sectores";
 import { JsonLd } from "@/components/JsonLd";
 import { VisualRed } from "@/components/visuales/Visuales";
-import { schemaMigasRuta, schemaPreguntasLista, schemaServicio } from "@/lib/schema";
+import {
+  schemaMigasRuta,
+  schemaPreguntasLista,
+  schemaServicio,
+} from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Tejido: red de negocios verificados de Pereira",
@@ -28,7 +33,8 @@ const etapas = [
   {
     nombre: "Comprar juntos",
     cuando: "Después de probarlo con las fundadoras",
-    texto: "Varios negocios juntan un pedido para comprar con más volumen. Cada uno le paga directamente al proveedor.",
+    texto:
+      "Varios negocios juntan un pedido para comprar con más volumen. Cada uno le paga directamente al proveedor.",
   },
 ];
 
@@ -63,16 +69,19 @@ const reglas = [
   },
 ];
 
-const promesa = "No prometemos que todo salga más barato: le mostramos el ahorro cuando lo hay, medido.";
+const promesa =
+  "No prometemos que todo salga más barato: le mostramos el ahorro cuando lo hay, medido.";
 
 const preguntas = [
   {
     pregunta: "¿Tejido cobra comisión por los negocios que cierre?",
-    respuesta: "No. Tejido viene dentro de los planes. Muestre no cobra comisión sobre lo que usted venda o compre.",
+    respuesta:
+      "No. Tejido viene dentro de los planes. Muestre no cobra comisión sobre lo que usted venda o compre.",
   },
   {
     pregunta: "¿Puedo pagar para que me lleguen más pedidos?",
-    respuesta: "No. Los pedidos se reparten por turnos entre los negocios de la categoría que responden. El orden en Tejido no se vende.",
+    respuesta:
+      "No. Los pedidos se reparten por turnos entre los negocios de la categoría que responden. El orden en Tejido no se vende.",
   },
   {
     pregunta: "¿Desde qué plan puedo pedir y responder cotizaciones?",
@@ -87,7 +96,8 @@ export default function Tejido() {
       <JsonLd
         datos={schemaServicio({
           nombre: "Tejido, la red de negocios de Muestre",
-          descripcion: "Red de negocios verificados de Pereira para pedirse cotizaciones, ofrecerse beneficios y comprar juntos.",
+          descripcion:
+            "Red de negocios verificados de Pereira para pedirse cotizaciones, ofrecerse beneficios y comprar juntos.",
           ruta: "/tejido",
         })}
       />
@@ -101,17 +111,40 @@ export default function Tejido() {
       <section className="bg-white">
         <div className="contenedor grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="sello bg-blue-50 text-azul">Tejido, la red de Muestre</p>
-            <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">Encuentre con quién hacer negocios en Pereira</h1>
+            <p className="sello bg-blue-50 text-azul">
+              Tejido, la red de Muestre
+            </p>
+            <h1 className="mt-4 max-w-3xl text-3xl font-extrabold sm:text-4xl">
+              Encuentre con quién hacer negocios en Pereira
+            </h1>
             <p className="mt-4 max-w-2xl text-lg text-gris">
-              Un hotel necesita aseo y mantenimiento. Un contratista necesita materiales y un contador. Una ferretería necesita a quién
-              venderle. En Tejido se encuentran negocios verificados que se compran y se venden entre sí.
+              Un hotel necesita aseo y mantenimiento. Un contratista necesita
+              materiales y un contador. Una ferretería necesita a quién
+              venderle. En Tejido se encuentran negocios verificados que se
+              compran y se venden entre sí.
             </p>
             <Link href="/fundadores#diagnostico" className="boton mt-8">
               Quiero entrar a Tejido
             </Link>
           </div>
           <VisualRed className="mx-auto hidden w-full max-w-[460px] sm:block" />
+        </div>
+      </section>
+
+      <section className="contenedor grid items-center gap-10 pt-14 lg:grid-cols-2">
+        <FotoIlustrativa
+          nombre="tejido"
+          alt="Administradora de un hotel dándole la mano a un técnico en el lobby"
+        />
+        <div>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            El hotel necesita un técnico. El técnico necesita clientes.
+          </h2>
+          <p className="mt-3 text-gris">
+            En Tejido el pedido le llega a cinco negocios del sector, por
+            turnos, y la respuesta queda medida. Después de hacer negocio, quien
+            pidió le deja una reseña a quien contrató.
+          </p>
         </div>
       </section>
 
@@ -134,7 +167,10 @@ export default function Tejido() {
             </thead>
             <tbody>
               {SECTORES.map((s) => (
-                <tr key={s.slug} className="border-t border-slate-100 align-top">
+                <tr
+                  key={s.slug}
+                  className="border-t border-slate-100 align-top"
+                >
                   <th scope="row" className="px-4 py-3 font-semibold">
                     <Link href={rutaSector(s)}>{s.nombre}</Link>
                   </th>
@@ -152,7 +188,10 @@ export default function Tejido() {
           <h2 className="text-2xl font-bold">Cómo va a crecer</h2>
           <ol className="mt-6 grid gap-5 sm:grid-cols-3">
             {etapas.map((e, i) => (
-              <li key={e.nombre} className="rounded-2xl border border-slate-200 p-5">
+              <li
+                key={e.nombre}
+                className="rounded-2xl border border-slate-200 p-5"
+              >
                 <span className="text-sm font-semibold text-gris">
                   Etapa {i + 1} · {e.cuando}
                 </span>
@@ -166,13 +205,25 @@ export default function Tejido() {
 
       <section id="reglas" className="contenedor py-14">
         <p className="sello bg-green-50 text-verde">Así cuidamos la red</p>
-        <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Las reglas de Tejido</h2>
-        <p className="mt-2 max-w-2xl text-gris">Diez reglas que valen igual para todos los negocios, en cualquier plan.</p>
+        <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+          Las reglas de Tejido
+        </h2>
+        <p className="mt-2 max-w-2xl text-gris">
+          Diez reglas que valen igual para todos los negocios, en cualquier
+          plan.
+        </p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {reglas.map((g, i) => (
-            <section key={g.titulo} aria-labelledby={`regla-${i}`} className="rounded-2xl border border-slate-200 bg-white p-6">
+            <section
+              key={g.titulo}
+              aria-labelledby={`regla-${i}`}
+              className="rounded-2xl border border-slate-200 bg-white p-6"
+            >
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-azul">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-azul"
+                >
                   <svg
                     viewBox="0 0 24 24"
                     className="size-6"
@@ -192,7 +243,12 @@ export default function Tejido() {
               <ul className="mt-4 space-y-3">
                 {g.puntos.map((r) => (
                   <li key={r} className="flex gap-3 text-tinta">
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-verde" fill="currentColor">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      className="mt-0.5 size-5 shrink-0 text-verde"
+                      fill="currentColor"
+                    >
                       <path
                         fillRule="evenodd"
                         d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z"
@@ -234,10 +290,20 @@ export default function Tejido() {
       <section id="preguntas" className="bg-white">
         <div className="contenedor grid gap-8 py-14 lg:grid-cols-[1fr_2fr]">
           <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">Preguntas sobre Tejido</h2>
-            <p className="mt-3 text-gris">Lo que más nos preguntan los dueños antes de entrar.</p>
-            <p className="mt-6 text-sm text-gris">¿Tiene otra pregunta? Se la respondemos cuando le hagamos el diagnóstico.</p>
-            <Link href="/fundadores#diagnostico" className="enlace-secundario mt-3 w-fit">
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              Preguntas sobre Tejido
+            </h2>
+            <p className="mt-3 text-gris">
+              Lo que más nos preguntan los dueños antes de entrar.
+            </p>
+            <p className="mt-6 text-sm text-gris">
+              ¿Tiene otra pregunta? Se la respondemos cuando le hagamos el
+              diagnóstico.
+            </p>
+            <Link
+              href="/fundadores#diagnostico"
+              className="enlace-secundario mt-3 w-fit"
+            >
               Pedir mi diagnóstico gratis
             </Link>
           </div>
@@ -250,7 +316,14 @@ export default function Tejido() {
                     aria-hidden="true"
                     className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-azul transition group-open:rotate-45"
                   >
-                    <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="size-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    >
                       <path d="M10 4v12M4 10h12" />
                     </svg>
                   </span>

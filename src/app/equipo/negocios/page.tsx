@@ -111,14 +111,24 @@ export default async function NegociosRegistrados({
   const consulta = supabase
     .from("negocios")
     .select(
-      "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, telefono, horarios, direccion, verificado, autorizado, retirado, demo, prueba, en_tejido, plan, creado, actualizado, miembros(rol)",
+      "id, slug, ciudad_slug, categoria_slug, nombre, resumen, servicios, telefono, horarios, direccion, verificado, autorizado, retirado, demo, prueba, en_tejido, creado, actualizado, miembros(rol)",
     )
     .eq("demo", false)
     .order("creado", { ascending: false })
     .limit(1000);
   const { data, error } = await consulta;
   if (error) console.error("[equipo] negocios", error.message);
-  const filas = (data ?? []) as Fila[];
+  const { data: privados } = await supabase.rpc("equipo_negocios_privado");
+  const planes = new Map(
+    ((privados ?? []) as { id: string; plan: string }[]).map((p) => [
+      p.id,
+      p.plan,
+    ]),
+  );
+  const filas = ((data ?? []) as Fila[]).map((f) => ({
+    ...f,
+    plan: planes.get(f.id) ?? "gratis",
+  }));
   const todos: (TarjetaNegocio & { fila: Fila })[] = filas.map((n) => ({
     fila: n,
     id: n.id,

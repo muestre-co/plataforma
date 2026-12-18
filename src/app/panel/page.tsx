@@ -6,6 +6,7 @@ import { clienteSupabase, usuarioActual } from "@/lib/supabase/servidor";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { buscarSector } from "@/lib/sectores";
 import { personaDelEquipo } from "@/lib/equipo";
+import { aceptarInvitacion } from "./personas-acciones";
 
 export const metadata: Metadata = {
   title: "Su panel",
@@ -26,7 +27,6 @@ type Miembro = {
     nombre: string;
     categoria_slug: string;
     verificado: boolean;
-    plan: string;
   } | null;
 };
 type Reclamo = {
@@ -40,7 +40,7 @@ type Reclamo = {
 export default async function Panel({
   searchParams,
 }: {
-  searchParams: Promise<{ solicitud?: string }>;
+  searchParams: Promise<{ solicitud?: string; invitacion?: string }>;
 }) {
   // Siempre en el momento: depende de la sesión de quien entra.
   await connection();
@@ -57,13 +57,19 @@ export default async function Panel({
   }
   const usuario = await usuarioActual();
   if (!usuario) redirect("/entrar?siguiente=/panel");
-  const { solicitud } = await searchParams;
+  const { solicitud, invitacion } = await searchParams;
   const supabase = (await clienteSupabase())!;
 
-  const [{ data: miembros }, { data: reclamos }, equipo] = await Promise.all([
+  const [
+    { data: miembros },
+    { data: reclamos },
+    equipo,
+    { data: privados },
+    { data: invitaciones },
+  ] = await Promise.all([
     supabase
       .from("miembros")
-      .select("rol, negocios(id, nombre, categoria_slug, verificado, plan)")
+      .select("rol, negocios(id, nombre, categoria_slug, verificado)")
       .eq("usuario_id", usuario.id),
     supabase
       .from("reclamos")
@@ -71,7 +77,20 @@ export default async function Panel({
       .eq("usuario_id", usuario.id)
       .order("creado", { ascending: false }),
     personaDelEquipo(),
+    supabase.rpc("mis_negocios_privado"),
+    supabase.rpc("mis_invitaciones"),
   ]);
+  const planes = new Map(
+    ((privados ?? []) as { id: string; plan: string }[]).map((p) => [
+      p.id,
+      p.plan,
+    ]),
+  );
+  const pendientes = (invitaciones ?? []) as {
+    id: number;
+    negocio: string;
+    rol: string;
+  }[];
   const negocios = ((miembros ?? []) as unknown as Miembro[]).filter(
     (m) => m.negocios,
   );
@@ -107,6 +126,41 @@ export default async function Panel({
         </p>
       )}
 
+      {invitacion === "error" && (
+        <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-red-800">
+          No pudimos aceptar la invitación. Puede que la hayan cancelado. Pídale
+          al dueño que la envíe de nuevo.
+        </p>
+      )}
+
+      {pendientes.length > 0 && (
+        <div className="mt-8 rounded-2xl border border-azul/30 bg-blue-50 p-5">
+          <h2 className="text-xl font-bold">Lo invitaron a administrar</h2>
+          <ul className="mt-3 space-y-3">
+            {pendientes.map((i) => (
+              <li
+                key={i.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4"
+              >
+                <span>
+                  <span className="font-semibold">{i.negocio}</span>
+                  <span className="text-sm text-gris">
+                    {" "}
+                    · como {i.rol === "dueno" ? "dueño" : "empleado"}
+                  </span>
+                </span>
+                <form action={aceptarInvitacion}>
+                  <input type="hidden" name="invitacion" value={i.id} />
+                  <button type="submit" className="boton py-2 text-sm">
+                    Aceptar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <h2 className="mt-10 text-2xl font-bold">Sus negocios</h2>
       {negocios.length === 0 ? (
         <p className="mt-3 text-gris">
@@ -122,7 +176,8 @@ export default async function Panel({
               <p className="text-lg font-bold text-azul">{n!.nombre}</p>
               <p className="text-sm text-gris">
                 {buscarSector(n!.categoria_slug)?.nombre ?? n!.categoria_slug} ·
-                Plan {n!.plan} · {rol === "dueno" ? "Dueño" : "Empleado"}
+                Plan {planes.get(n!.id) ?? "gratis"} ·{" "}
+                {rol === "dueno" ? "Dueño" : "Empleado"}
               </p>
               {n!.verificado && (
                 <span className="sello mt-2 bg-green-50 text-verde">
