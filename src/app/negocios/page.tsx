@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listarNegocios, rutaNegocio, srcsetFoto, urlFoto } from "@/lib/negocios";
+import {
+  listarNegocios,
+  rutaNegocio,
+  srcsetFoto,
+  urlFoto,
+} from "@/lib/negocios";
 import { BarraFiltros } from "@/components/directorio/BarraFiltros";
 import { MosaicoNegocios } from "@/components/directorio/MosaicoNegocios";
 import {
@@ -14,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Negocios de Pereira y Dosquebradas",
   description:
-    "Directorio de negocios verificados de Pereira y Dosquebradas: construcción, ferreterías, hoteles, limpieza, contadores y comercio, con horario y contacto.",
+    "Directorio de negocios de Pereira y Dosquebradas que administran su propio perfil: construcción, ferreterías, hoteles, limpieza, contadores y comercio, con horario y contacto.",
   alternates: { canonical: "/negocios" },
 };
 
@@ -75,26 +80,56 @@ export default async function Directorio({
         Negocios independientes que administran su propio perfil en Muestre.
         Busque por nombre o por lo que necesita.
       </p>
-      <div className="mt-6">
-        <BarraFiltros
-          base="/negocios"
-          filtros={{ ...filtros, estado: "" }}
-          total={negocios.length}
-          conteos={conteos}
-        />
-      </div>
-      {negocios.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="font-semibold">
-            No encontramos negocios con esos filtros.
-          </p>
-          <p className="mt-1 text-sm text-gris">
-            Pruebe con otra palabra o <Link href="/negocios">vea todos</Link>.
-            ¿Tiene un negocio? <Link href="/reclamar">Regístrelo gratis</Link>.
-          </p>
+      {todos.length === 0 ? (
+        <div className="mt-8 grid gap-6 rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <p className="sello bg-amber-100 text-tinta">
+              Registro abierto
+            </p>
+            <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
+              Sea de los primeros negocios de Pereira en Muestre
+            </h2>
+            <p className="mt-3 max-w-xl text-gris">
+              El directorio se llena con negocios que registran y administran su
+              propio perfil. Registrar el suyo es gratis y toma unos minutos:
+              entra con su correo, firma la autorización y su perfil queda listo
+              para completar.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link href="/reclamar" className="boton text-center">
+              Registrar mi negocio gratis
+            </Link>
+            <Link href="/fundadores" className="enlace-secundario text-center">
+              Ver el programa de fundadores
+            </Link>
+          </div>
         </div>
       ) : (
-        <MosaicoNegocios negocios={negocios} />
+        <>
+          <div className="mt-6">
+            <BarraFiltros
+              base="/negocios"
+              filtros={{ ...filtros, estado: "" }}
+              total={negocios.length}
+              conteos={conteos}
+            />
+          </div>
+          {negocios.length === 0 ? (
+            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+              <p className="font-semibold">
+                No encontramos negocios con esos filtros.
+              </p>
+              <p className="mt-1 text-sm text-gris">
+                Pruebe con otra palabra o{" "}
+                <Link href="/negocios">vea todos</Link>. ¿Tiene un negocio?{" "}
+                <Link href="/reclamar">Regístrelo gratis</Link>.
+              </p>
+            </div>
+          ) : (
+            <MosaicoNegocios negocios={negocios} />
+          )}
+        </>
       )}
     </section>
   );
